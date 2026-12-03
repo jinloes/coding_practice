@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 155" width="420" height="155">
+  <title>Grid Snake Game: 3x2 board showing snake path and food items</title>
+  <rect width="420" height="155" rx="6" fill="#f8f9fa"/>
+  <text x="210" y="20" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#1e293b">Example 1: 3 × 2 board, food [(1,2), (0,1)], moves R, D, R, U, L, U</text>
+  <!-- Left panel: Start + food 1 -->
+  <text x="95" y="42" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#475569">Start (score 0)</text>
+  <g transform="translate(35, 50)">
+    <rect x="0" y="0" width="40" height="36" fill="#a7f3d0" stroke="#475569" stroke-width="1.2"/>
+    <rect x="40" y="0" width="40" height="36" fill="#fff" stroke="#475569" stroke-width="1.2"/>
+    <rect x="80" y="0" width="40" height="36" fill="#fff" stroke="#475569" stroke-width="1.2"/>
+    <rect x="0" y="36" width="40" height="36" fill="#fff" stroke="#475569" stroke-width="1.2"/>
+    <rect x="40" y="36" width="40" height="36" fill="#fff" stroke="#475569" stroke-width="1.2"/>
+    <rect x="80" y="36" width="40" height="36" fill="#fde68a" stroke="#475569" stroke-width="1.2"/>
+    <text x="20" y="22" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#065f46">S</text>
+    <text x="100" y="58" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#b45309">F1</text>
+  </g>
+  <text x="178" y="90" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#475569">R,D,R →</text>
+  <!-- Middle panel: Ate F1, F2 spawns -->
+  <text x="265" y="42" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#475569">Eat F1 (score 1)</text>
+  <g transform="translate(205, 50)">
+    <rect x="0" y="0" width="40" height="36" fill="#fff" stroke="#475569" stroke-width="1.2"/>
+    <rect x="40" y="0" width="40" height="36" fill="#fde68a" stroke="#475569" stroke-width="1.2"/>
+    <rect x="80" y="0" width="40" height="36" fill="#fff" stroke="#475569" stroke-width="1.2"/>
+    <rect x="0" y="36" width="40" height="36" fill="#fff" stroke="#475569" stroke-width="1.2"/>
+    <rect x="40" y="36" width="40" height="36" fill="#d1fae5" stroke="#475569" stroke-width="1.2"/>
+    <rect x="80" y="36" width="40" height="36" fill="#a7f3d0" stroke="#475569" stroke-width="1.2"/>
+    <text x="60" y="22" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#b45309">F2</text>
+    <text x="60" y="58" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#065f46">tail</text>
+    <text x="100" y="58" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#065f46">H</text>
+  </g>
+  <text x="368" y="84" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#dc2626">U, L → score 2</text>
+  <text x="368" y="100" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="#dc2626">U → wall (-1)</text>
+  <text x="210" y="142" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#64748b">Tail vacates its cell before self-collision is checked (unless eating food).</text>
+</svg>

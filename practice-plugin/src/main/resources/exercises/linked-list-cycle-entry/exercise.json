@@ -22,12 +22,28 @@
     }
   ],
   "hints": [
-    "Use two walkers moving at different speeds to detect whether a cycle exists.",
-    "After the walkers meet, reset one to the head and move both one step at a time.",
-    "The reset walker and the meeting walker meet at the cycle entry. Intended complexity: O(n) time and O(1) extra space."
+    "Walking from head, the first node you visit a second time is the exact entry point of the cycle.",
+    "Store visited node references in a HashSet as you follow next pointers; return the first repeated node (or null if you reach the end).",
+    "Interview-accepted complexity: O(n) time and O(n) space. Bonus optimal: after Floyd slow and fast pointers meet, reset one pointer to head and advance both by 1 to meet at the entry in O(n) time and O(1) extra space."
   ],
   "inputSyntax": "Input: list values followed by an optional cycle entry index, for example: [1, 2, 3, 4] cycle 1",
   "sampleInput": "[1, 2, 3, 4] cycle 1",
   "intendedTime": "O(n)",
-  "intendedSpace": "O(1)"
+  "intendedSpace": "O(1)",
+  "approaches": [
+    {
+      "name": "Visited Hash Set",
+      "tier": "interview-accepted",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Record visited nodes in a set and return the first node encountered twice."
+    },
+    {
+      "name": "Floyd Cycle Entry",
+      "tier": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "After slow and fast meet, reset one pointer to head and advance both by 1 until they meet at the entry."
+    }
+  ]
 }

@@ -31,5 +31,9 @@
   "inputSyntax": "Input: limit <maxRequests> <windowSeconds> followed by semicolon-separated allow <clientId> <timestamp>, for example: limit 2 10; allow api 1; allow api 5; allow api 10; allow api 11",
   "sampleInput": "limit 2 10; allow api 1; allow api 5; allow api 10; allow api 11",
   "intendedTime": "O(n)",
-  "intendedSpace": "O(n)"
+  "intendedSpace": "O(n)",
+  "similar": [
+    "credit-window-rate-limiter",
+    "rolling-hit-counter"
+  ]
 }

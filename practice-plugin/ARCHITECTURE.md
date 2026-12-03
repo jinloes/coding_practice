@@ -138,9 +138,9 @@ re-selected. There are two concrete implementations:
   `JBCefJSQuery`, forwarding JSON that `PageEvent` parses so the panel handles
   events on the EDT. A page can ask the panel to select an exercise, guide, or
   track, reset active filters, start or open the current attempt, run visible
-  examples or the manifest sample input, or trigger AI Coach actions (`coachDiagnose`,
-  `coachTranslate`, `coachCompare`, `coachFollowUp`, `coachCancel`, `coachClear`,
-  `coachSettings`); the page itself never executes code or
+  examples or the manifest sample input, or trigger AI Coach actions (`coachGuide`,
+  `coachTrace`, `coachDiagnose`, `coachTranslate`, `coachCompare`, `coachFollowUp`,
+  `coachCancel`, `coachClear`, `coachSettings`); the page itself never executes code or
   touches files directly.
 - `HtmlPageView` is the fallback: a non-interactive Swing `JEditorPane` that
   reuses `PracticeViews.problemText` (including metadata, target complexity,

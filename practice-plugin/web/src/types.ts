@@ -16,6 +16,15 @@ export type Link = { id: string; title: string };
 
 export type Example = { input: string; output: string };
 
+export type Diagram = { dataUri: string; alt: string };
+
+export type SimilarProblem = {
+  id: string;
+  title: string;
+  difficulty: string;
+  passed: boolean;
+};
+
 export type Problem = {
   id: string;
   title: string;
@@ -28,11 +37,17 @@ export type Problem = {
   sampleInput: string;
   intendedTime: string;
   intendedSpace: string;
+  acceptedTime?: string | null;
+  acceptedSpace?: string | null;
   hasAttempt: boolean;
   canRunExamples: boolean;
+  diagram?: Diagram | null;
+  similar?: SimilarProblem[];
   guides: Link[];
   tracks: Link[];
 };
+
+export type RecencyLevel = 'high' | 'medium' | 'low';
 
 export type GuideExercise = {
   id: string;
@@ -40,6 +55,7 @@ export type GuideExercise = {
   topics: string[];
   passed: boolean;
   selected: boolean;
+  recency?: RecencyLevel | null;
 };
 
 export type GuideLevel = { level: string; exercises: GuideExercise[] };
@@ -50,6 +66,8 @@ export type Guide = {
   kind: 'guide' | 'track';
   summary: string;
   lesson: string;
+  recencyUpdatedAt?: string | null;
+  recencyNote?: string | null;
   levels: GuideLevel[];
 };
 
@@ -74,6 +92,7 @@ export type Coach = {
   exerciseTitle: string | null;
   attemptId: string | null;
   unlocked: boolean;
+  hasChecked?: boolean;
   lockReason: string;
   running: boolean;
   checkSummary: string;
@@ -115,6 +134,7 @@ export type PageEvent = {
     | 'runSample'
     | 'revealHint'
     | 'openCoach'
+    | 'coachGuide'
     | 'coachDiagnose'
     | 'coachTrace'
     | 'coachTranslate'

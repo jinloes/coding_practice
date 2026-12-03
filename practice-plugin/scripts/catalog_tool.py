@@ -29,7 +29,7 @@ REQUIRED_EXERCISE_FILES = [
 ]
 TRACK_NOTE_SECTIONS = ("About this list", "What to expect", "How to prepare")
 GUIDE_LESSON_SECTIONS = ("How it works", "When to reach for it", "Common patterns", "Pitfalls")
-STUDY_LIST_IDS = {"blind-75", "neetcode-150"}
+STUDY_LIST_IDS = {"blind-75", "grind-75", "neetcode-150"}
 
 
 def plugin_root() -> Path:
@@ -197,6 +197,44 @@ def validate_exercises(root: Path, errors: list[str]) -> dict[str, dict]:
         if correctness_test_count <= 0:
             errors.append(f"{ex_id}: CorrectnessTest must have at least 1 @Test method")
 
+    for ex_id, data in manifests.items():
+        similar = data.get("similar")
+        if similar is None:
+            continue
+        if not isinstance(similar, list):
+            errors.append(f"{ex_id}: similar must be an array of exercise IDs")
+            continue
+        seen_sim: set[str] = set()
+        for sim_id in similar:
+            if not isinstance(sim_id, str) or not sim_id.strip():
+                errors.append(f"{ex_id}: similar contains non-string or blank ID")
+            elif sim_id == ex_id:
+                errors.append(f"{ex_id}: similar must not reference itself")
+            elif sim_id in seen_sim:
+                errors.append(f"{ex_id}: duplicate similar ID {sim_id!r}")
+            elif sim_id not in manifests:
+                errors.append(f"{ex_id}: unknown similar exercise {sim_id!r}")
+            else:
+                seen_sim.add(sim_id)
+
+    valid_tiers = {"interview-accepted", "optimal"}
+    for ex_id, data in manifests.items():
+        approaches = data.get("approaches")
+        if approaches is None:
+            continue
+        if not isinstance(approaches, list) or not approaches:
+            errors.append(f"{ex_id}: approaches must be a non-empty array")
+            continue
+        for idx, entry in enumerate(approaches):
+            if not isinstance(entry, dict):
+                errors.append(f"{ex_id}: approaches[{idx}] must be an object")
+                continue
+            for field in ("name", "tier", "time", "space", "summary"):
+                if not isinstance(entry.get(field), str) or not entry[field].strip():
+                    errors.append(f"{ex_id}: approaches[{idx}] missing non-blank {field}")
+            if entry.get("tier") not in valid_tiers:
+                errors.append(f"{ex_id}: approaches[{idx}] invalid tier {entry.get('tier')!r}")
+
     return manifests
 
 
@@ -293,6 +331,45 @@ def validate_guides(root: Path, manifests: dict[str, dict], errors: list[str]) -
     return len(indexed)
 
 
+def validate_recency(root: Path, errors: list[str]) -> int:
+    recency_dir = root / "src/main/resources/recency"
+    if not recency_dir.is_dir():
+        return 0
+    tracks_dir = root / "src/main/resources/tracks"
+    valid_levels = {"high", "medium", "low"}
+    files = sorted(recency_dir.glob("*.json"))
+    for path in files:
+        track_id = path.stem
+        track_path = tracks_dir / f"{track_id}.json"
+        if not track_path.is_file():
+            errors.append(f"recency/{path.name}: no matching track {track_id!r}")
+            continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            errors.append(f"recency/{path.name}: invalid JSON: {exc}")
+            continue
+        if data.get("trackId") != track_id:
+            errors.append(f"recency/{path.name}: trackId {data.get('trackId')!r} != {track_id!r}")
+        for field in ("updatedAt", "note"):
+            if not isinstance(data.get(field), str) or not data[field].strip():
+                errors.append(f"recency/{path.name}: missing non-blank {field}")
+        levels = data.get("levels")
+        if not isinstance(levels, dict):
+            errors.append(f"recency/{path.name}: levels must be an object")
+            continue
+        try:
+            track_exercises = set(json.loads(track_path.read_text(encoding="utf-8")).get("exercises", []))
+        except json.JSONDecodeError:
+            continue
+        for ex_id, level in levels.items():
+            if ex_id not in track_exercises:
+                errors.append(f"recency/{path.name}: exercise {ex_id!r} is not in track {track_id!r}")
+            if not isinstance(level, str) or level not in valid_levels:
+                errors.append(f"recency/{path.name}: invalid level {level!r} for {ex_id!r}")
+    return len(files)
+
+
 def cmd_validate(_: argparse.Namespace) -> int:
     start = time.monotonic()
     root = plugin_root()
@@ -300,13 +377,14 @@ def cmd_validate(_: argparse.Namespace) -> int:
     manifests = validate_exercises(root, errors)
     guide_count = validate_guides(root, manifests, errors)
     track_count = validate_tracks(root, manifests, errors)
+    recency_count = validate_recency(root, errors)
     elapsed_ms = int((time.monotonic() - start) * 1000)
     if errors:
-        print(f"FAIL ({len(errors)} issue(s) across {len(manifests)} exercises, {guide_count} guides, {track_count} tracks in {elapsed_ms} ms):")
+        print(f"FAIL ({len(errors)} issue(s) across {len(manifests)} exercises, {guide_count} guides, {track_count} tracks, {recency_count} recency files in {elapsed_ms} ms):")
         for err in errors:
             print(f"  - {err}")
         return 1
-    print(f"OK: validated {len(manifests)} exercises, {guide_count} guides, and {track_count} tracks in {elapsed_ms} ms.")
+    print(f"OK: validated {len(manifests)} exercises, {guide_count} guides, {track_count} tracks, and {recency_count} recency files in {elapsed_ms} ms.")
     return 0
 
 

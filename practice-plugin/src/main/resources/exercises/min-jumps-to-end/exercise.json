@@ -21,12 +21,28 @@
     }
   ],
   "hints": [
-    "Hopping to the stone with the largest own value is not always best; what matters is how far you can get from the stone you land on.",
-    "Think in waves: all stones reachable with k hops form a window. The next window ends at the farthest point any stone in the current window can reach.",
-    "Scan once, tracking the end of the current window and the farthest reach seen; each time the scan hits the window end, count a hop. Intended complexity: O(n) time and O(1) extra space for n stones."
+    "Ask for the fewest jumps needed to reach each index i from the start.",
+    "Use a 1D array dp initialized to infinity (with dp[0] = 0); for each index j, update dp[i] = min(dp[i], dp[j] + 1) for every i reachable in one jump from j.",
+    "Interview-accepted complexity: O(n^2) time and O(n) space. Bonus optimal: sweep greedily tracking the current jump window end and farthest next reach for O(n) time and O(1) extra space."
   ],
   "inputSyntax": "Input: the hop lengths, where the last index is reachable, for example: [3, 1, 1, 2, 1, 4]",
   "sampleInput": "[3, 1, 1, 2, 1, 4]",
   "intendedTime": "O(n)",
-  "intendedSpace": "O(1)"
+  "intendedSpace": "O(1)",
+  "approaches": [
+    {
+      "name": "Dynamic Programming",
+      "tier": "interview-accepted",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Compute the minimum jumps to reach each index from all earlier indices that can jump to it."
+    },
+    {
+      "name": "Greedy BFS-Level Windows",
+      "tier": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Track the current jump boundary and farthest next reach, incrementing jumps each time the boundary is reached."
+    }
+  ]
 }

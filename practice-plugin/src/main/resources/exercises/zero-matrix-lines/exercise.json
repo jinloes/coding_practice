@@ -21,12 +21,28 @@
     }
   ],
   "hints": [
-    "Copying the matrix works, but think about where the information 'this line must be cleared' could be stored instead.",
-    "Zeros you create while clearing must not be mistaken for original zeros. Record the flags first and clear only afterwards.",
-    "Use the first row and first column as the flag storage, remembering separately whether they originally held a zero. Intended complexity: O(n) time and O(1) extra space, where n is the number of cells in the matrix."
+    "Do not zero rows and columns while scanning, or newly written zeros will trigger extra rows and columns.",
+    "Record which rows and columns contain a 0 in two boolean arrays (zeroRow[m], zeroCol[n]), then zero every cell where zeroRow[r] || zeroCol[c] in a second pass.",
+    "Interview-accepted complexity: O(m * n) time and O(m + n) space. Bonus optimal: reuse row 0 and column 0 of the matrix itself as the marker arrays for O(m * n) time and O(1) extra space."
   ],
   "inputSyntax": "Input: the matrix as nested lists of integers, for example: [[1, 1, 1], [1, 0, 1], [1, 1, 1]]",
   "sampleInput": "[[1, 1, 1], [1, 0, 1], [1, 1, 1]]",
   "intendedTime": "O(n)",
-  "intendedSpace": "O(1)"
+  "intendedSpace": "O(1)",
+  "approaches": [
+    {
+      "name": "Row and Column Marker Sets",
+      "tier": "interview-accepted",
+      "time": "O(m * n)",
+      "space": "O(m + n)",
+      "summary": "Record which rows and columns contain zero in two boolean arrays, then zero them in a second pass."
+    },
+    {
+      "name": "In-Place First Row/Col Markers",
+      "tier": "optimal",
+      "time": "O(m * n)",
+      "space": "O(1)",
+      "summary": "Reuse row 0 and column 0 as the marker arrays, plus two booleans for row 0 and column 0 themselves."
+    }
+  ]
 }

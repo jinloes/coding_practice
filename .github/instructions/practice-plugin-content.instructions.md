@@ -22,6 +22,7 @@ src/main/resources/exercises/<id>/
   CorrectnessTest.java
   ExampleRunner.java
   Workload.java
+  diagram.svg          (optional offline SVG illustration with a <title> for alt text)
 src/test/resources/reference/<id>/Solution.java
 src/test/resources/known-wrong/<id>/Solution.java
 ```
@@ -59,6 +60,39 @@ least one of them; `KnownWrongSolutions` loads it from the test resources.
   every repetition, and complexity probes measure rather than assert.
 - Intended complexity strings must be compatible with the classifier labels in
   `ComplexityAnalysis`.
+- **Diagrams (`diagram.svg`):** When authoring or updating an exercise, always
+  evaluate whether a visual diagram makes the problem or its key invariant
+  significantly clearer (especially trees, graphs, 2D grids/matrices, intervals,
+  timelines, linked-list pointers, histograms, or water/elevation bars). When
+  helpful, add an original offline `diagram.svg` inside
+  `src/main/resources/exercises/<id>/`:
+  - Include a descriptive `<title>` tag (used as accessible `alt` text by
+    `ExerciseDiagrams`).
+  - Match the exact numbers/labels of one of the exercise's own visible
+    examples so the diagram and statement never disagree.
+  - Use a light `#f8f9fa` background and high-contrast strokes/labels so the
+    diagram is crisp in both dark and light IDE themes, with zero external
+    fonts, images, or scripts.
+- **Similar problems (`"similar"`):** `SimilarExercises` automatically computes
+  similar problems for every exercise using shared topics, guides, tracks, and
+  keywords. When adding a new exercise that is a direct follow-up or sibling of
+  existing exercises (for example, a variant rate limiter or DP sibling), add an
+  optional `"similar": ["<other-id>", ...]` array in its `exercise.json`
+  (links are treated symmetrically so existing siblings automatically pick up
+  the new problem, and `catalog_tool.py validate` checks every ID).
+- **Multiple approaches (`"approaches"`):** Whenever a problem has a standard
+  **interview-accepted** approach that is simpler than a bonus **optimal**
+  approach (for example, `O(n^2)` DP vs. `O(n log n)` patience sorting for LIS,
+  or heap vs. Quickselect, or `O(n)` space vs. Boyer-Moore / Floyd's `O(1)`
+  space), declare an `"approaches"` array in `exercise.json` with entries
+  `{ "name", "tier": "interview-accepted" | "optimal", "time", "space", "summary" }`.
+  `ProblemView` displays both targets, `ComplexityReport` recognizes
+  interview-accepted scaling, and `CoachPrompt` prioritizes helping learners
+  land the interview-accepted approach first. For multi-approach exercises,
+  structure the 3 hints to guide through the **interview-accepted** approach
+  (Hint 1: gentle nudge; Hint 2: state/data structure/transition; Hint 3:
+  interview-accepted complexity + a short **Bonus optimal** note).
+  `catalog_tool.py validate` validates every `"approaches"` entry.
 
 ## Study Guide Content Rules
 
@@ -98,4 +132,10 @@ Tracks are hand-curated problem lists such as Blind 75 or a company list.
 - Track IDs must not collide with guide IDs. `TrackCatalogTest` validates
   invariants directly from `tracks/index.txt` and manifests, and
   `python3 practice-plugin/scripts/catalog_tool.py validate` checks all
-  exercises and tracks statically in under a second.
+  exercises, tracks, and recency files statically in under a second.
+- Optional per-track recency files live at
+  `src/main/resources/recency/<trackId>.json` (`trackId`, `updatedAt`, `note`,
+  and `levels` mapping track exercise IDs to `high` / `medium` / `low` for the
+  Green / Yellow / Red meter). Keep recency ratings approximate from public
+  community discussion (via `.github/skills/refresh-track-recency/SKILL.md`);
+  never copy paid frequency tables.

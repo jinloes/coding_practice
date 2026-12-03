@@ -29,6 +29,8 @@
     "region-recolor",
     "bus-routes-min-transfers",
     "closest-common-org-group",
-    "currency-exchange-queries"
+    "currency-exchange-queries",
+    "merge-user-accounts",
+    "minimum-height-tree-roots"
   ]
 }

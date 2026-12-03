@@ -79,7 +79,7 @@ class StudyGuideViewTest {
                 .contains("<p>Unguided Sample is not part of any guide yet.</p>")
                 .doesNotContain("Practice tracks");
         assertThat(StudyGuideView.html(null, ExerciseCatalog.find("course-schedule"), Set.of()))
-                .contains("<p>Practice tracks: Blind 75, NeetCode 150, Google.</p>");
+                .contains("<p>Practice tracks: Blind 75, Grind 75, NeetCode 150, Google.</p>");
     }
 
     @Test
@@ -99,5 +99,12 @@ class StudyGuideViewTest {
         assertThat(StudyGuideView.html(sparseTrack, null, Set.of()))
                 .contains("No Easy problems in this track yet.")
                 .doesNotContain("in this guide yet.");
+
+        String atlassianHtml = StudyGuideView.html(TrackCatalog.find("atlassian"), null, Set.of());
+        assertThat(atlassianHtml)
+                .contains("Recency updated")
+                .contains("[Recent]")
+                .contains("[Moderate]")
+                .contains("[Older]");
     }
 }

@@ -22,12 +22,28 @@
     }
   ],
   "hints": [
-    "Every palindrome mirrors around its middle. Think about what the middle can look like for odd and even lengths.",
-    "Treat each character, and each gap between two characters, as a possible center and grow outward while the two ends match; remember the best span.",
-    "Track only start and length, and extract the substring once at the end. Intended complexity: O(n^2) time and O(n) space, where n is the length of the text (the O(n) space is the returned substring)."
+    "A substring s[l..r] is a palindrome when s[l] == s[r] and the inner substring s[l+1..r-1] is also a palindrome.",
+    "Fill a boolean 2D table dp[l][r] from shorter lengths to longer lengths (base cases: length 1 and length 2), tracking the longest valid span.",
+    "Interview-accepted complexity: O(n^2) time and O(n^2) space. Bonus optimal: expand outward from each of the 2n - 1 odd/even centers for O(n^2) time and O(1) extra space."
   ],
   "inputSyntax": "Input: one piece of text with no spaces, for example: xabbay",
   "sampleInput": "xabbay",
   "intendedTime": "O(n^2)",
-  "intendedSpace": "O(n)"
+  "intendedSpace": "O(n)",
+  "approaches": [
+    {
+      "name": "Dynamic Programming Table",
+      "tier": "interview-accepted",
+      "time": "O(n^2)",
+      "space": "O(n^2)",
+      "summary": "Fill a 2D table dp[l][r] indicating whether substring s[l..r] is a palindrome."
+    },
+    {
+      "name": "Expand Around Center",
+      "tier": "optimal",
+      "time": "O(n^2)",
+      "space": "O(1)",
+      "summary": "Expand outward from each odd and even center while characters match, tracking the longest span."
+    }
+  ]
 }

@@ -19,6 +19,8 @@ public final class ComplexityProbe {
     private static final long WARMUP_MIN_NANOS = 300_000_000L;
     private static final long WARMUP_MAX_NANOS = 2_000_000_000L;
     private static final int MEASURED_REPETITIONS = 7;
+    private static final int SLOW_REPETITIONS = 3;
+    private static final long SLOW_CALL_NANOS = 250_000_000L;
     private static final long BUDGET_NANOS = 6_000_000_000L;
 
     public static void main(String[] args) {
@@ -36,28 +38,39 @@ public final class ComplexityProbe {
                             + " sizes to stay within its time budget.";
                     break;
                 }
-                Measurement measurement = measure(size);
+                Measurement measurement = measure(size, deadline);
                 measurements.append("size=").append(size)
                         .append(" nanos=").append(measurement.nanos())
                         .append(" bytes=").append(measurement.bytes())
                         .append(" rawNanos=").append(measurement.rawNanos())
                         .append("\n");
                 completed++;
+                writeReport(directory, measurements, "failed",
+                        "Timed out after " + completed + " of " + Workload.SIZES.length + " sizes.");
             }
         } catch (RuntimeException | StackOverflowError | OutOfMemoryError failure) {
             status = "failed";
             message = failure.getClass().getSimpleName()
                     + (failure.getMessage() == null ? "" : ": " + failure.getMessage());
         }
-        String report = "schema=1\nunit=" + Workload.UNIT + "\n" + measurements
+        String report = formatReport(measurements, status, message);
+        writeReport(directory, measurements, status, message);
+        System.out.println(report);
+    }
+
+    private static String formatReport(StringBuilder measurements, String status, String message) {
+        return "schema=1\nunit=" + Workload.UNIT + "\n" + measurements
                 + "message=" + message.replace('\n', ' ') + "\nstatus=" + status + "\n";
+    }
+
+    private static void writeReport(Path directory, StringBuilder measurements, String status, String message) {
         try {
             Files.createDirectories(directory);
-            Files.writeString(directory.resolve("complexity.txt"), report, StandardCharsets.UTF_8);
+            Files.writeString(directory.resolve("complexity.txt"),
+                    formatReport(measurements, status, message), StandardCharsets.UTF_8);
         } catch (IOException exception) {
             System.out.println("Could not write the complexity report: " + exception.getMessage());
         }
-        System.out.println(report);
     }
 
     /**
@@ -91,12 +104,16 @@ public final class ComplexityProbe {
         }
     }
 
-    private static Measurement measure(int size) {
+    private static Measurement measure(int size, long deadline) {
         long units = Math.max(1, Workload.units(size));
         List<Long> times = new ArrayList<>();
         List<Long> rawTimes = new ArrayList<>();
         List<Long> allocations = new ArrayList<>();
-        for (int repetition = 0; repetition < MEASURED_REPETITIONS; repetition++) {
+        int targetRepetitions = MEASURED_REPETITIONS;
+        for (int repetition = 0; repetition < targetRepetitions; repetition++) {
+            if (repetition > 0 && System.nanoTime() > deadline) {
+                break;
+            }
             Object state = Workload.prepare(size);
             long allocatedBefore = allocatedBytes();
             long started = System.nanoTime();
@@ -107,6 +124,9 @@ public final class ComplexityProbe {
             rawTimes.add(elapsed);
             allocations.add(allocatedBefore < 0 || allocatedAfter < 0
                     ? -1 : Math.max(0, allocatedAfter - allocatedBefore) / units);
+            if (elapsed >= SLOW_CALL_NANOS) {
+                targetRepetitions = Math.min(targetRepetitions, SLOW_REPETITIONS);
+            }
         }
         return new Measurement(median(times), median(allocations), median(rawTimes));
     }

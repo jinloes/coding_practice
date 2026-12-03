@@ -21,6 +21,7 @@
     "guess-number-by-feedback",
     "k-closest-sorted-values",
     "snapshot-array",
-    "weighted-job-scheduling"
+    "weighted-job-scheduling",
+    "first-failing-version"
   ]
 }

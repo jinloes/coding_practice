@@ -51,12 +51,13 @@ sealed interface PracticePage {
         }
     }
 
-    /** The post-check AI Coach tab state for the selected attempt. */
+    /** The AI Coach tab state for the selected attempt (pre-submission and post-check). */
     record Coach(
             Exercise exercise,
             String attemptId,
             Set<String> passed,
             boolean unlocked,
+            boolean hasChecked,
             String lockReason,
             boolean running,
             String checkSummary,
@@ -72,6 +73,22 @@ sealed interface PracticePage {
             error = Objects.requireNonNullElse(error, "");
             modelLabel = Objects.requireNonNullElse(modelLabel, "");
             turns = turns == null ? List.of() : List.copyOf(turns);
+        }
+
+        Coach(
+                Exercise exercise,
+                String attemptId,
+                Set<String> passed,
+                boolean unlocked,
+                String lockReason,
+                boolean running,
+                String checkSummary,
+                boolean stale,
+                String error,
+                String modelLabel,
+                List<CoachTurn> turns) {
+            this(exercise, attemptId, passed, unlocked, unlocked, lockReason, running, checkSummary, stale, error,
+                    modelLabel, turns);
         }
     }
 

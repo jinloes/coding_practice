@@ -21,12 +21,28 @@
     }
   ],
   "hints": [
-    "Sorting the whole array answers the question, but you only need to know about the top k values.",
-    "Keep the k largest values seen so far in a structure that can quickly drop its smallest member; after one pass, that smallest member is the answer.",
-    "Scan with a min-heap capped at size k. Intended complexity: O(n log k) time, which is O(n log n) when k grows with n as in the workload, and O(k) space. Quickselect reaches O(n) average time at the cost of a working copy."
+    "You do not need the entire array sorted\u2014only the k largest elements matter.",
+    "Maintain a min-heap of size at most k. Push each value; whenever the heap grows past k, pop the smallest element. At the end, the heap root is the kth largest.",
+    "Interview-accepted complexity: O(n log k) time and O(k) space. Bonus optimal: Quickselect partitions around a random pivot for O(n) average time and O(1) extra space."
   ],
   "inputSyntax": "Input: k, then the values separated by spaces or commas, for example: 2; 9 4 7 1 8",
   "sampleInput": "2; 9 4 7 1 8",
   "intendedTime": "O(n log n)",
-  "intendedSpace": "O(n)"
+  "intendedSpace": "O(n)",
+  "approaches": [
+    {
+      "name": "Min-Heap of Size k",
+      "tier": "interview-accepted",
+      "time": "O(n log k)",
+      "space": "O(k)",
+      "summary": "Keep a min-heap of the k largest values seen so far; the root is the kth largest."
+    },
+    {
+      "name": "Quickselect",
+      "tier": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Partition around a random pivot and recurse only into the side containing index n - k."
+    }
+  ]
 }

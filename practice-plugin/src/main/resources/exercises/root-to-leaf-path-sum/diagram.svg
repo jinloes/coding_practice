@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 244" width="440" height="244">
+  <title>Root to Leaf Path Sum: path 5 -&gt; 4 -&gt; 11 -&gt; 2 sums to 22</title>
+  <rect width="440" height="244" rx="6" fill="#f8f9fa"/>
+  <text x="220.0" y="22" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#1e293b">Example 1: target = 22  →  true (5 + 4 + 11 + 2 = 22)</text>
+  <line x1="220.0" y1="54.0" x2="127.0" y2="106.0" stroke="#059669" stroke-width="2.2"/>
+  <line x1="220.0" y1="54.0" x2="313.0" y2="106.0" stroke="#64748b" stroke-width="1.5"/>
+  <line x1="127.0" y1="106.0" x2="80.5" y2="158.0" stroke="#059669" stroke-width="2.2"/>
+  <line x1="313.0" y1="106.0" x2="266.5" y2="158.0" stroke="#64748b" stroke-width="1.5"/>
+  <line x1="313.0" y1="106.0" x2="359.5" y2="158.0" stroke="#64748b" stroke-width="1.5"/>
+  <line x1="80.5" y1="158.0" x2="57.2" y2="210.0" stroke="#64748b" stroke-width="1.5"/>
+  <line x1="80.5" y1="158.0" x2="103.8" y2="210.0" stroke="#059669" stroke-width="2.2"/>
+  <circle cx="220.0" cy="54.0" r="14" fill="#a7f3d0" stroke="#059669" stroke-width="1.8"/>
+  <text x="220.0" y="58.0" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#065f46">5</text>
+  <circle cx="127.0" cy="106.0" r="14" fill="#a7f3d0" stroke="#059669" stroke-width="1.8"/>
+  <text x="127.0" y="110.0" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#065f46">4</text>
+  <circle cx="313.0" cy="106.0" r="14" fill="#e2e8f0" stroke="#475569" stroke-width="1.8"/>
+  <text x="313.0" y="110.0" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#1e293b">8</text>
+  <circle cx="80.5" cy="158.0" r="14" fill="#a7f3d0" stroke="#059669" stroke-width="1.8"/>
+  <text x="80.5" y="162.0" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#065f46">11</text>
+  <circle cx="266.5" cy="158.0" r="14" fill="#e2e8f0" stroke="#475569" stroke-width="1.8"/>
+  <text x="266.5" y="162.0" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#1e293b">13</text>
+  <circle cx="359.5" cy="158.0" r="14" fill="#e2e8f0" stroke="#475569" stroke-width="1.8"/>
+  <text x="359.5" y="162.0" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#1e293b">4</text>
+  <circle cx="57.2" cy="210.0" r="14" fill="#e2e8f0" stroke="#475569" stroke-width="1.8"/>
+  <text x="57.2" y="214.0" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#1e293b">7</text>
+  <circle cx="103.8" cy="210.0" r="14" fill="#a7f3d0" stroke="#059669" stroke-width="1.8"/>
+  <text x="103.8" y="214.0" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#065f46">2</text>
+</svg>

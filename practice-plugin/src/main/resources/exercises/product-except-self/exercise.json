@@ -22,12 +22,28 @@
     }
   ],
   "hints": [
-    "The answer at i is the product of everything to its left times the product of everything to its right.",
-    "Store the left products in the output array first, then sweep from the right keeping a running product.",
-    "Two sweeps over the output array suffice. Intended complexity: O(n) time and O(n) space for the required output, with O(1) work space beyond it, where n is the array length."
+    "The product of everything except index i is (product of everything left of i) times (product of everything right of i).",
+    "Build a prefix product array from left to right and a suffix product array from right to left, then set output[i] = prefix[i] * suffix[i].",
+    "Interview-accepted complexity: O(n) time and O(n) space. Bonus optimal: write prefix products directly into the output array and sweep right-to-left with a single running suffix variable for O(n) time and O(1) extra space."
   ],
   "inputSyntax": "Input: the array values, for example: [2, 3, 4]",
   "sampleInput": "[2, 3, 4]",
   "intendedTime": "O(n)",
-  "intendedSpace": "O(n)"
+  "intendedSpace": "O(n)",
+  "approaches": [
+    {
+      "name": "Prefix and Suffix Arrays",
+      "tier": "interview-accepted",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Precompute prefix products from the left and suffix products from the right, then multiply them per index."
+    },
+    {
+      "name": "Output Array + Running Suffix",
+      "tier": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Write prefix products directly into the output array, then sweep right-to-left with a single suffix scalar."
+    }
+  ]
 }

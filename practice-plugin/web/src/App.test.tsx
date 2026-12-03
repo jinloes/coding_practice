@@ -42,6 +42,12 @@ function problemState(
         intendedSpace: 'O(n)',
         hasAttempt,
         canRunExamples,
+        diagram: id === 'pair-sum'
+          ? { dataUri: 'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=', alt: 'Pair Sum diagram' }
+          : null,
+        similar: id === 'pair-sum'
+          ? [{ id: 'sorted-pair-sum', title: 'Sorted Pair Sum', difficulty: 'Medium', passed: false }]
+          : [],
         guides: [{ id: 'hash-maps', title: 'Hash Maps and Sets' }],
         tracks: [{ id: 'blind-75', title: 'Blind 75' }],
       },
@@ -96,8 +102,23 @@ describe('App', () => {
     expect(screen.getByText('Arrays')).toBeInTheDocument();
     expect(screen.getByText('Hash Maps')).toBeInTheDocument();
     expect(screen.getByLabelText('Passed')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Pair Sum diagram' })).toBeInTheDocument();
+    expect(screen.getByText('Similar problems')).toBeInTheDocument();
+    expect(screen.getByText('Sorted Pair Sum')).toBeInTheDocument();
     expect(screen.getByText('Target: O(n) time, O(n) space')).toBeInTheDocument();
     expect(document.documentElement.style.fontSize).toBe('16px');
+
+    act(() => {
+      const base = problemState('pair-sum');
+      if (base.page.kind === 'problem' && base.page.problem) {
+        base.page.problem.acceptedTime = 'O(n^2)';
+        base.page.problem.acceptedSpace = 'O(n)';
+      }
+      pushState(base);
+    });
+    expect(
+      screen.getByText('Interview-accepted: O(n^2) time, O(n) space · Optimal: O(n) time, O(n) space'),
+    ).toBeInTheDocument();
 
     act(() => {
       pushState({ ...problemState('pair-sum'), theme: { ...THEME, fontSize: 18 } });
@@ -223,18 +244,20 @@ describe('App', () => {
             kind: 'track',
             summary: 'Original practice problems.',
             lesson: 'About this list',
+            recencyUpdatedAt: '2026-12-02',
+            recencyNote: 'Approximate public signal.',
             levels: [
               {
                 level: 'Easy',
                 exercises: [
-                  { id: 'pair-sum', title: 'Pair Sum', topics: ['Arrays', 'Hash Maps'], passed: true, selected: true },
-                  { id: 'move-zeroes', title: 'Move Zeroes', topics: ['Arrays', 'Two Pointers'], passed: false, selected: false },
+                  { id: 'pair-sum', title: 'Pair Sum', topics: ['Arrays', 'Hash Maps'], passed: true, selected: true, recency: 'high' },
+                  { id: 'move-zeroes', title: 'Move Zeroes', topics: ['Arrays', 'Two Pointers'], passed: false, selected: false, recency: 'medium' },
                 ],
               },
               { level: 'Medium', exercises: [] },
               {
                 level: 'Hard',
-                exercises: [{ id: 'trapped-rainwater', title: 'Trapped Rainwater', topics: ['Arrays', 'Two Pointers'], passed: false, selected: false }],
+                exercises: [{ id: 'trapped-rainwater', title: 'Trapped Rainwater', topics: ['Arrays', 'Two Pointers'], passed: false, selected: false, recency: 'low' }],
               },
             ],
           },
@@ -243,6 +266,11 @@ describe('App', () => {
     });
 
     expect(screen.getByText('Practice track')).toBeInTheDocument();
+    expect(screen.getByText('Recency signal · updated 2026-12-02')).toBeInTheDocument();
+    expect(screen.getByText('Approximate public signal.')).toBeInTheDocument();
+    expect(screen.getAllByLabelText('Recency: Recent')).toHaveLength(2);
+    expect(screen.getAllByLabelText('Recency: Moderate')).toHaveLength(2);
+    expect(screen.getAllByLabelText('Recency: Older')).toHaveLength(2);
     expect(screen.getByText('1/3 passed')).toBeInTheDocument();
     expect(screen.getByText('1/2 passed')).toBeInTheDocument();
     expect(screen.getByText('0/1 passed')).toBeInTheDocument();
@@ -320,7 +348,7 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'Diagnose my attempt' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Translate my approach' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Compare with optimal' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Clear' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Clear chat' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Ask' })).toBeDisabled();
 
     await user.click(screen.getByRole('button', { name: 'Settings' }));
@@ -376,11 +404,12 @@ describe('App', () => {
     expect(screen.getByText('Bottom-up')).toBeInTheDocument();
     expect(screen.getByText('optimal').tagName).toBe('STRONG');
 
+    await user.click(screen.getByRole('button', { name: 'Guide me' }));
     await user.click(screen.getByRole('button', { name: 'Diagnose my attempt' }));
     await user.click(screen.getByRole('button', { name: 'Trace an example' }));
     await user.click(screen.getByRole('button', { name: 'Translate my approach' }));
     await user.click(screen.getByRole('button', { name: 'Compare with optimal' }));
-    await user.click(screen.getByRole('button', { name: 'Clear' }));
+    await user.click(screen.getByRole('button', { name: 'Clear chat' }));
 
     const textarea = screen.getByLabelText('Follow-up question');
     await user.type(textarea, '  How do I pick the loop order?  ');
@@ -388,6 +417,7 @@ describe('App', () => {
 
     expect(sent).toEqual([
       { type: 'coachSettings' },
+      { type: 'coachGuide' },
       { type: 'coachDiagnose' },
       { type: 'coachTrace' },
       { type: 'coachTranslate' },
@@ -396,9 +426,40 @@ describe('App', () => {
       { type: 'coachFollowUp', text: 'How do I pick the loop order?' },
     ]);
 
+    // Pre-submission coaching: Guide me, Trace, and Ask are enabled; Diagnose/Translate/Compare are disabled.
+    act(() => {
+      pushState({
+        theme: THEME,
+        page: {
+          kind: 'coach',
+          coach: {
+            exerciseId: 'coin-change',
+            exerciseTitle: 'Coin Change',
+            attemptId: 'att-pre',
+            unlocked: true,
+            hasChecked: false,
+            lockReason: '',
+            running: false,
+            checkSummary: 'Not checked yet',
+            stale: false,
+            error: '',
+            modelLabel: 'gpt-5',
+            turns: [],
+          },
+        },
+      });
+    });
+    expect(screen.getByText('Pre-submission coaching')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Guide me' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Trace an example' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Diagnose my attempt' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Translate my approach' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Compare with optimal' })).toBeDisabled();
+
     // Unsent draft resets when switching between two attempts of the same exercise.
-    await user.type(textarea, 'Unsent attempt-1 draft');
-    expect(textarea).toHaveValue('Unsent attempt-1 draft');
+    const preTextarea = screen.getByLabelText('Follow-up question');
+    await user.type(preTextarea, 'Unsent attempt-1 draft');
+    expect(preTextarea).toHaveValue('Unsent attempt-1 draft');
     act(() => {
       pushState({
         theme: THEME,

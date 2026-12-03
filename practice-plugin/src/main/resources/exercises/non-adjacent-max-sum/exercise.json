@@ -21,12 +21,28 @@
     }
   ],
   "hints": [
-    "Think about one position at a time: either you take it and must skip the previous one, or you leave it.",
-    "The best total up to position i depends only on the best totals up to i - 1 and i - 2, so older results never need to be kept.",
-    "Carry two running totals (best including/skipping the latest pairing) in `long` variables. Intended complexity: O(n) time and O(1) extra space, where n is the array length."
+    "At each index i, you have two choices: skip nums[i] (keeping the best total through i - 1) or take nums[i] (adding it to the best total through i - 2).",
+    "Build a 1D array dp where dp[i] = max(dp[i - 1], dp[i - 2] + nums[i]) after handling the base cases for 0, 1, and 2 elements.",
+    "Interview-accepted complexity: O(n) time and O(n) space. Bonus optimal: keep only the previous two values in two variables for O(n) time and O(1) extra space."
   ],
   "inputSyntax": "Input: the values in brackets or separated by spaces, for example: [4, 1, 7, 3]",
   "sampleInput": "[4, 1, 7, 3]",
   "intendedTime": "O(n)",
-  "intendedSpace": "O(1)"
+  "intendedSpace": "O(1)",
+  "approaches": [
+    {
+      "name": "1D DP Array",
+      "tier": "interview-accepted",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Store best sum up to each index i as max(dp[i - 1], dp[i - 2] + nums[i])."
+    },
+    {
+      "name": "Rolling Two Variables",
+      "tier": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Keep only the previous two best sums instead of the full DP array."
+    }
+  ]
 }

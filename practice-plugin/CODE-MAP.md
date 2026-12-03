@@ -33,6 +33,7 @@ practice-plugin/
     guides/<id>.json
     tracks/index.txt
     tracks/<id>.json
+    recency/<trackId>.json  (optional per-track recency signal)
     harness/ComplexityProbe.java
     META-INF/plugin.xml
   src/test/java/com/jinloes/practice_plugin/
@@ -47,8 +48,8 @@ practice-plugin/
 | Package | Responsibility | Important classes |
 |---|---|---|
 | `app` | Cross-package application use cases | `LegacyImportService` |
-| `catalog` | Exercise, study guide, and practice track registries, manifest parsing, bundled example/verification libraries | `ExerciseCatalog`, `GuideCatalog`, `TrackCatalog`, `ExampleLibraries` |
-| `coach` | Post-submission AI Coach prompt assembly and sandboxed Copilot CLI execution (`CopilotModels` comes from `plugin-common`) | `CoachPrompt`, `CopilotCoach` |
+| `catalog` | Exercise, study guide, practice track, optional recency, optional SVG diagram, multi-approach, and similar-exercise registries, manifest parsing, bundled example/verification libraries | `ExerciseCatalog`, `ExerciseApproaches`, `ExerciseDiagrams`, `SimilarExercises`, `GuideCatalog`, `TrackCatalog`, `TrackRecency`, `ExampleLibraries` |
+| `coach` | Pre-submission and post-check AI Coach prompt assembly and sandboxed Copilot CLI execution (`CopilotModels` comes from `plugin-common`) | `CoachPrompt`, `CopilotCoach` |
 | `platform` | OS differences (`OwnedDirectory` comes from `plugin-common`) | `Os` |
 | `run` | Run/debug/check lifecycle, process control, reports, complexity | `PracticeRunner`, `ExampleExecution`, `RunEvent`, `RunDecisions` (pure run messages/decisions), `RunSession`, `FullCheck`, `FullCheckLaunchCleanup`, `CheckRunConfigurations`, `ExampleRunConfigurations`, `CheckResult`, `TestReports`, `ComplexityAnalysis` |
 | `runner` (`verificationRunner`) | Java 17 child-JVM coordinator and JUnit Platform XML runner packaged into `verification-runner.jar` | `VerificationMain`, `JUnitSuiteRunner` |
@@ -197,7 +198,9 @@ also run after test failures with `--continue`.
    - exactly three progressive hints;
    - exact `inputSyntax` and a matching `sampleInput`;
    - intended time and space labels compatible with `ComplexityAnalysis`.
-3. Add the five shipped Java files:
+3. Add the five shipped Java files (plus an optional `diagram.svg` when a
+   visual illustration clarifies the problem—see `.github/instructions/practice-plugin-content.instructions.md`
+   or the `author-practice-exercise` skill in `.github/skills/author-practice-exercise/SKILL.md`):
    - `Solution.java`: learner API and throwing starter only;
    - `ExamplesTest.java`: one plain `@Test` per visible example;
    - `CorrectnessTest.java`: deterministic additional coverage;
@@ -251,6 +254,11 @@ also run after test failures with `--continue`.
    track list if needed, and run `python3 scripts/catalog_tool.py validate` and
    `TrackCatalogTest` (which checks manifest invariants rather than hardcoded
    membership lists).
+5. Optional recency ratings for a track live in `src/main/resources/recency/<trackId>.json`
+   (and can be overridden locally at `~/.practice-plugin/recency/<trackId>.json`
+   without rebuilding the plugin). Use the repo-local `refresh-track-recency`
+   skill (`.github/skills/refresh-track-recency/SKILL.md`) to refresh a track's
+   approximate Green/Yellow/Red (`high`/`medium`/`low`) recency meter.
 
 ### Exercise Assertions
 

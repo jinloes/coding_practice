@@ -10,10 +10,18 @@ import com.intellij.ui.ColorUtil;
 import com.intellij.ui.JBColor;
 import com.intellij.util.ui.JBUI;
 import com.intellij.util.ui.UIUtil;
+import com.jinloes.practice_plugin.catalog.ExerciseApproaches;
+import com.jinloes.practice_plugin.catalog.ExerciseApproaches.Approach;
 import com.jinloes.practice_plugin.catalog.ExerciseCatalog.Exercise;
+import com.jinloes.practice_plugin.catalog.ExerciseDiagrams;
+import com.jinloes.practice_plugin.catalog.ExerciseDiagrams.Diagram;
 import com.jinloes.practice_plugin.catalog.GuideCatalog;
 import com.jinloes.practice_plugin.catalog.GuideCatalog.Guide;
+import com.jinloes.practice_plugin.catalog.SimilarExercises;
 import com.jinloes.practice_plugin.catalog.TrackCatalog;
+import com.jinloes.practice_plugin.catalog.TrackRecency;
+import com.jinloes.practice_plugin.catalog.TrackRecency.Level;
+import com.jinloes.practice_plugin.catalog.TrackRecency.Recency;
 
 import java.awt.Color;
 import java.awt.Font;
@@ -98,20 +106,46 @@ final class PageJson {
         problem.addProperty("sampleInput", exercise.sampleInput());
         problem.addProperty("intendedTime", exercise.intendedTime());
         problem.addProperty("intendedSpace", exercise.intendedSpace());
+        Approach accepted = ExerciseApproaches.interviewAccepted(exercise).orElse(null);
+        problem.addProperty("acceptedTime", accepted == null ? null : accepted.time());
+        problem.addProperty("acceptedSpace", accepted == null ? null : accepted.space());
         problem.addProperty("hasAttempt", source.hasAttempt());
         problem.addProperty("canRunExamples", source.canRunExamples());
+        Diagram diagram = ExerciseDiagrams.forExercise(exercise.id()).orElse(null);
+        if (diagram == null) {
+            problem.add("diagram", null);
+        } else {
+            JsonObject diag = new JsonObject();
+            diag.addProperty("dataUri", diagram.dataUri());
+            diag.addProperty("alt", diagram.alt());
+            problem.add("diagram", diag);
+        }
+        JsonArray similar = new JsonArray();
+        for (Exercise related : SimilarExercises.forExercise(exercise)) {
+            JsonObject item = new JsonObject();
+            item.addProperty("id", related.id());
+            item.addProperty("title", related.title());
+            item.addProperty("difficulty", related.difficulty());
+            item.addProperty("passed", source.passed().contains(related.id()));
+            similar.add(item);
+        }
+        problem.add("similar", similar);
         addMemberships(problem, exercise);
         page.add("problem", problem);
         return page;
     }
 
     private static JsonObject guidePage(Guide guide, Exercise selected, Set<String> passed) {
+        boolean isTrack = TrackCatalog.isTrack(guide.id());
+        Recency recency = isTrack ? TrackRecency.forTrack(guide.id()).orElse(null) : null;
         JsonObject body = new JsonObject();
         body.addProperty("id", guide.id());
         body.addProperty("title", guide.title());
-        body.addProperty("kind", TrackCatalog.isTrack(guide.id()) ? "track" : "guide");
+        body.addProperty("kind", isTrack ? "track" : "guide");
         body.addProperty("summary", guide.summary());
         body.addProperty("lesson", guide.lesson());
+        body.addProperty("recencyUpdatedAt", recency == null ? null : recency.updatedAt());
+        body.addProperty("recencyNote", recency == null ? null : recency.note());
         JsonArray levels = new JsonArray();
         for (String difficulty : GuideCatalog.DIFFICULTIES) {
             JsonArray exercises = new JsonArray();
@@ -122,6 +156,8 @@ final class PageJson {
                 item.add("topics", stringArray(exercise.topics()));
                 item.addProperty("passed", passed.contains(exercise.id()));
                 item.addProperty("selected", exercise.equals(selected));
+                Level level = recency == null ? null : recency.levelOf(exercise.id());
+                item.addProperty("recency", level == null ? null : level.key());
                 exercises.add(item);
             }
             JsonObject level = new JsonObject();
@@ -207,6 +243,7 @@ final class PageJson {
             coach.addProperty("attemptId", source.attemptId());
         }
         coach.addProperty("unlocked", source.unlocked());
+        coach.addProperty("hasChecked", source.hasChecked());
         coach.addProperty("lockReason", source.lockReason());
         coach.addProperty("running", source.running());
         coach.addProperty("checkSummary", source.checkSummary());

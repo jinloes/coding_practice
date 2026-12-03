@@ -23,6 +23,7 @@
     "reverse-linked-list-subrange",
     "kth-node-from-end",
     "deduplicate-linked-list",
-    "lfu-cache"
+    "lfu-cache",
+    "linked-list-middle"
   ]
 }

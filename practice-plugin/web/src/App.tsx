@@ -39,9 +39,15 @@ export function App() {
   }
   return (
     <MantineProvider theme={mantine} cssVariablesResolver={resolver} forceColorScheme={theme.dark ? 'dark' : 'light'}>
-      <Box p="md">
-        <PageView page={state.page} />
-      </Box>
+      {state.page.kind === 'coach' ? (
+        <Box className="coach-shell">
+          <PageView page={state.page} />
+        </Box>
+      ) : (
+        <Box p="md">
+          <PageView page={state.page} />
+        </Box>
+      )}
     </MantineProvider>
   );
 }

@@ -3,7 +3,7 @@ package com.jinloes.practice;
 /** Scaling workload for Zero-Sum Triplets; input construction happens outside the timed region. */
 final class Workload {
     static final String UNIT = "call";
-    static final int[] SIZES = {512, 1024, 2048, 4096, 8192};
+    static final int[] SIZES = {256, 512, 1024, 2048, 4096};
 
     private Workload() {}
 

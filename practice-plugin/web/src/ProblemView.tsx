@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Accordion, Badge, Button, Code, Group, Paper, Stack, Text, ThemeIcon, Title, Tooltip } from '@mantine/core';
-import { IconCheck } from '@tabler/icons-react';
+import { Accordion, Badge, Button, Code, Group, NavLink, Paper, Stack, Text, ThemeIcon, Title, Tooltip } from '@mantine/core';
+import { IconCheck, IconCircle, IconCircleCheckFilled } from '@tabler/icons-react';
 import { send } from './bridge';
 import { DifficultyBadge, Markdown, Memberships, SectionLabel } from './common';
 import type { Problem } from './types';
@@ -52,7 +52,9 @@ export function ProblemView({ problem }: { problem: Problem | null }) {
           ))}
         </Group>
         <Text size="sm" c="dimmed">
-          Target: {problem.intendedTime} time, {problem.intendedSpace} space
+          {problem.acceptedTime
+            ? `Interview-accepted: ${problem.acceptedTime} time, ${problem.acceptedSpace} space · Optimal: ${problem.intendedTime} time, ${problem.intendedSpace} space`
+            : `Target: ${problem.intendedTime} time, ${problem.intendedSpace} space`}
         </Text>
         <Group gap="xs" mt={4}>
           <Button size="sm" onClick={() => send({ type: 'startOrOpen' })}>
@@ -74,6 +76,19 @@ export function ProblemView({ problem }: { problem: Problem | null }) {
       </Stack>
 
       <Markdown content={problem.statement} />
+
+      {problem.diagram && (
+        <Stack gap="xs">
+          <SectionLabel>Illustration</SectionLabel>
+          <Paper withBorder p="xs" className="problem-diagram-frame">
+            <img
+              src={problem.diagram.dataUri}
+              alt={problem.diagram.alt}
+              className="problem-diagram-img"
+            />
+          </Paper>
+        </Stack>
+      )}
 
       <Stack gap="xs">
         <SectionLabel>Visible examples</SectionLabel>
@@ -141,6 +156,28 @@ export function ProblemView({ problem }: { problem: Problem | null }) {
           </Accordion.Panel>
         </Accordion.Item>
       </Accordion>
+
+      {problem.similar && problem.similar.length > 0 && (
+        <Stack gap={4}>
+          <SectionLabel>Similar problems</SectionLabel>
+          {problem.similar.map((item) => (
+            <NavLink
+              key={item.id}
+              label={item.title}
+              variant="light"
+              leftSection={
+                item.passed ? (
+                  <IconCircleCheckFilled size={16} color="var(--mantine-color-teal-6)" aria-label="Passed" />
+                ) : (
+                  <IconCircle size={16} color="var(--mantine-color-dimmed)" aria-label="Not passed" />
+                )
+              }
+              rightSection={<DifficultyBadge difficulty={item.difficulty} />}
+              onClick={() => send({ type: 'selectExercise', id: item.id })}
+            />
+          ))}
+        </Stack>
+      )}
 
       <Memberships guides={problem.guides} tracks={problem.tracks} />
     </Stack>

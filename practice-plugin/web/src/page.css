@@ -1,3 +1,9 @@
+/* Prevent accidental trackpad/touch pinch-zoom in embedded JCEF browsers while keeping scrolling smooth. */
+html,
+body {
+  touch-action: pan-x pan-y;
+}
+
 /* Readable prose and inline/block code typography inside IDE tool windows. */
 .mantine-Typography-root {
   line-height: 1.6;
@@ -121,6 +127,90 @@
   user-select: none;
   font-size: 0.85rem;
   color: var(--mantine-color-dimmed);
+}
+
+/* Track recency meter: 3-bar signal (green = recent, yellow = moderate, red = older). */
+.recency-meter {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+  padding: 0 2px;
+}
+
+.recency-bar {
+  width: 4px;
+  border-radius: 1px;
+  background-color: color-mix(in srgb, var(--mantine-color-default-border) 80%, transparent);
+}
+
+.recency-bar:nth-child(1) {
+  height: 5px;
+}
+
+.recency-bar:nth-child(2) {
+  height: 9px;
+}
+
+.recency-bar:nth-child(3) {
+  height: 13px;
+}
+
+.recency-meter--high .recency-bar--filled {
+  background-color: var(--mantine-color-green-6);
+}
+
+.recency-meter--medium .recency-bar--filled {
+  background-color: var(--mantine-color-yellow-6);
+}
+
+.recency-meter--low .recency-bar--filled {
+  background-color: var(--mantine-color-red-6);
+}
+
+/* Problem illustration card: light surface guarantees high contrast in both dark and light IDE themes. */
+.problem-diagram-frame {
+  background-color: #f8f9fa;
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+}
+
+.problem-diagram-img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Fixed-header, scrollable-chat, fixed-composer layout for AI Coach. */
+.coach-shell {
+  height: 100vh;
+  overflow: hidden;
+}
+
+.coach-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.coach-header {
+  flex: 0 0 auto;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.coach-messages {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 0.75rem 1rem;
+}
+
+.coach-composer {
+  flex: 0 0 auto;
+  padding: 0.65rem 1rem 0.75rem;
+  border-top: 1px solid var(--mantine-color-default-border);
 }
 
 /* Thin IDE-like scrollbars instead of Chromium's default arrowed ones. */

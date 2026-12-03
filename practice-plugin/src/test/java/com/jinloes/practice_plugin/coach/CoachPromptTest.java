@@ -13,17 +13,33 @@ class CoachPromptTest {
 
     @Test
     void buildsEachModeWithDelimitedUntrustedSectionsAndExpectedGuidance() {
+        String guideMe = CoachPrompt.build(new CoachPrompt.Request(
+                EXERCISE, CoachPrompt.Mode.GUIDE_ME, "class Solution {}", "NOT_CHECKED",
+                "", "", List.of(), ""));
+        assertThat(guideMe)
+                .contains("Socratic, progressive nudge")
+                .contains("Do NOT dump a complete solution")
+                .contains("Status: NOT_CHECKED")
+                .contains("Action: Guide me");
+        assertThat(CoachPrompt.Mode.GUIDE_ME.requiresCheck()).isFalse();
+        assertThat(CoachPrompt.Mode.TRACE_EXAMPLE.requiresCheck()).isFalse();
+        assertThat(CoachPrompt.Mode.FOLLOW_UP.requiresCheck()).isFalse();
+        assertThat(CoachPrompt.Mode.DIAGNOSE.requiresCheck()).isTrue();
+        assertThat(CoachPrompt.Mode.TRANSLATE.requiresCheck()).isTrue();
+        assertThat(CoachPrompt.Mode.COMPARE_OPTIMAL.requiresCheck()).isTrue();
+
         String diagnose = CoachPrompt.build(new CoachPrompt.Request(
                 EXERCISE, CoachPrompt.Mode.DIAGNOSE, "class Solution {}", "ASSERTION_FAILED",
                 "Expected [0, 1] but got [1, 0]", "", List.of(), ""));
         assertThat(diagnose)
                 .contains("Do NOT dump a complete optimal solution.")
+                .contains("Do NOT use LaTeX math syntax")
                 .contains("trust <learner_code> as the source of truth.")
                 .contains("step-by-step Markdown trace table")
                 .contains("<learner_code>\nclass Solution {}\n</learner_code>")
                 .contains("<check_output>\nExpected [0, 1] but got [1, 0]\n</check_output>")
                 .contains("Action: Diagnose my attempt")
-                .doesNotContain("Dynamic Programming coaching note:")
+                .doesNotContain("Dynamic Programming ELI5 coaching note:")
                 .doesNotContain("Measured complexity:")
                 .doesNotContain("## Prior Conversation");
 
@@ -33,9 +49,33 @@ class CoachPromptTest {
                 "Expected 24 but got 40", "", List.of(), ""));
         assertThat(trace)
                 .contains("Walk through one small, concrete example")
-                .contains("Dynamic Programming coaching note:")
-                .contains("what question the DP state answers at step i")
+                .contains("Dynamic Programming ELI5 coaching note:")
+                .contains("sticky note / cheat sheet")
                 .contains("Action: Trace an example");
+
+        ExerciseCatalog.Exercise graphExercise = ExerciseCatalog.find("course-schedule");
+        String graphPrompt = CoachPrompt.build(new CoachPrompt.Request(
+                graphExercise, CoachPrompt.Mode.GUIDE_ME, "class Solution {}", "NOT_CHECKED",
+                "", "", List.of(), ""));
+        assertThat(graphPrompt)
+                .contains("Difficult-topic ELI5 coaching note:")
+                .doesNotContain("Dynamic Programming ELI5 coaching note:");
+
+        ExerciseCatalog.Exercise lis = ExerciseCatalog.find("longest-increasing-subsequence");
+        String lisPrompt = CoachPrompt.build(new CoachPrompt.Request(
+                lis, CoachPrompt.Mode.COMPARE_OPTIMAL, "class Solution {}", "PASSED",
+                "All passed", "O(n^2)", List.of(), ""));
+        assertThat(lisPrompt)
+                .contains("Known approaches")
+                .contains("[Interview-accepted] Dynamic Programming (O(n^2) time, O(n) space)")
+                .contains("[Optimal] Patience Sorting + Binary Search (O(n log n) time, O(n) space)");
+
+        ExerciseCatalog.Exercise hardExercise = ExerciseCatalog.find("trapped-rainwater");
+        String hardPrompt = CoachPrompt.build(new CoachPrompt.Request(
+                hardExercise, CoachPrompt.Mode.GUIDE_ME, "class Solution {}", "NOT_CHECKED",
+                "", "", List.of(), ""));
+        assertThat(hardPrompt)
+                .contains("Difficult-topic ELI5 coaching note:");
 
         String translate = CoachPrompt.build(new CoachPrompt.Request(
                 EXERCISE, CoachPrompt.Mode.TRANSLATE, "int f() { return 0; }", "TIMED_OUT",
@@ -49,7 +89,8 @@ class CoachPromptTest {
                 EXERCISE, CoachPrompt.Mode.COMPARE_OPTIMAL, "int f() { return 1; }", "PASSED",
                 "All passed", "O(n)", List.of(), ""));
         assertThat(compare)
-                .contains("model-inferred optimal approach, not a bundled")
+                .contains("model-inferred optimal approach")
+                .contains("not a bundled reference solution")
                 .contains("Intended time: " + EXERCISE.intendedTime())
                 .contains("Intended space: " + EXERCISE.intendedSpace())
                 .contains("Action: Compare with optimal");

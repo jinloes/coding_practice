@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 165" width="420" height="165">
+  <title>Merge Intervals: [[1, 3], [2, 6], [8, 10]] merge into [[1, 6], [8, 10]]</title>
+  <rect width="420" height="165" rx="6" fill="#f8f9fa"/>
+  <text x="210" y="20" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#1e293b">Example 1: sorted [[1,3], [2,6], [8,10]]  →  [[1,6], [8,10]]</text>
+  <!-- x = 60 + v * 30 -->
+  <text x="52" y="54" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#475569">Input</text>
+  <rect x="90" y="38" width="60" height="18" rx="4" fill="#93c5fd" stroke="#2563eb" stroke-width="1.2"/>
+  <text x="120" y="51" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#1e3a8a">[1, 3]</text>
+  <rect x="120" y="62" width="120" height="18" rx="4" fill="#93c5fd" stroke="#2563eb" stroke-width="1.2"/>
+  <text x="180" y="75" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#1e3a8a">[2, 6]</text>
+  <rect x="300" y="50" width="60" height="18" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="1.2"/>
+  <text x="330" y="63" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#1e293b">[8, 10]</text>
+  <!-- Merged row -->
+  <text x="52" y="114" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#047857">Merged</text>
+  <rect x="90" y="98" width="150" height="22" rx="4" fill="#a7f3d0" stroke="#059669" stroke-width="1.5"/>
+  <text x="165" y="113" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#065f46">[1, 6]</text>
+  <rect x="300" y="98" width="60" height="22" rx="4" fill="#a7f3d0" stroke="#059669" stroke-width="1.5"/>
+  <text x="330" y="113" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#065f46">[8, 10]</text>
+  <!-- Axis -->
+  <line x1="60" y1="136" x2="380" y2="136" stroke="#1e293b" stroke-width="1.2"/>
+  <g font-family="ui-monospace, monospace" font-size="10" fill="#475569" text-anchor="middle">
+    <text x="90" y="150">1</text><text x="120" y="150">2</text><text x="150" y="150">3</text>
+    <text x="240" y="150">6</text><text x="300" y="150">8</text><text x="360" y="150">10</text>
+  </g>
+</svg>

@@ -22,12 +22,28 @@
     }
   ],
   "hints": [
-    "Merging both arrays and picking the middle works but costs time linear in both lengths. Ask which values would land on the left half of the merged order.",
-    "Choose how many values `i` of the shorter array go to the left half; the longer array then supplies exactly `half - i` of them. The split is right when every value on the left is at most every value on the right.",
-    "Binary search `i` on the shorter array, comparing the four border values and treating missing borders as minus or plus infinity. Odd total: the answer is the larger left border; even total: average it with the smaller right border. Intended complexity: O(log min(m, n)) time and O(1) extra space for arrays of lengths m and n."
+    "The median sits at the middle position(s) of the combined sorted order of length m + n, so you only need to walk halfway.",
+    "Use two pointers across both sorted arrays, advancing the smaller element until you reach index (m + n) / 2 while remembering the previous and current values.",
+    "Interview-accepted complexity: O(n + m) time and O(1) space. Bonus optimal: binary-search the partition cut in the shorter array for O(log(min(n, m))) time and O(1) space."
   ],
   "inputSyntax": "Input: the first sorted array, then the second, for example: [1, 3] [2]",
   "sampleInput": "[1, 3] [2]",
   "intendedTime": "O(log n)",
-  "intendedSpace": "O(1)"
+  "intendedSpace": "O(1)",
+  "approaches": [
+    {
+      "name": "Two-Pointer Merge to Midpoint",
+      "tier": "interview-accepted",
+      "time": "O(n + m)",
+      "space": "O(1)",
+      "summary": "Advance two pointers across both sorted arrays up to the median index without allocating a merged array."
+    },
+    {
+      "name": "Binary Search on Partition",
+      "tier": "optimal",
+      "time": "O(log(min(n, m)))",
+      "space": "O(1)",
+      "summary": "Binary-search the cut index in the shorter array so left-half elements are all <= right-half elements."
+    }
+  ]
 }

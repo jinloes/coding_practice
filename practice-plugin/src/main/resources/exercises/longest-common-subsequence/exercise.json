@@ -21,12 +21,28 @@
     }
   ],
   "hints": [
-    "Compare the last characters. If they match they can both be part of the answer; if not, one of them must be dropped.",
-    "Let table[i][j] be the answer for the first i and first j characters. A match extends table[i-1][j-1] by one; otherwise take the larger of table[i-1][j] and table[i][j-1].",
-    "Each row depends only on the previous row, so two rows are enough. Intended complexity: O(n^2) time and O(n) space, where n is the length of each string."
+    "Ask for the longest common subsequence between the first i characters of text1 and the first j characters of text2.",
+    "Fill a 2D table dp[i][j] (or memoized recursion): if characters match, 1 + dp[i-1][j-1]; otherwise max(dp[i-1][j], dp[i][j-1]).",
+    "Interview-accepted complexity: O(n * m) time and O(n * m) space. Bonus optimal: keep only two rolling 1D rows for O(n * m) time and O(min(n, m)) space."
   ],
   "inputSyntax": "Input: the two strings separated by a space, for example: abcde ace",
   "sampleInput": "abcde ace",
   "intendedTime": "O(n^2)",
-  "intendedSpace": "O(n)"
+  "intendedSpace": "O(n)",
+  "approaches": [
+    {
+      "name": "2D DP Table / Memoized Recursion",
+      "tier": "interview-accepted",
+      "time": "O(n * m)",
+      "space": "O(n * m)",
+      "summary": "Compute the LCS length for every prefix pair (i, j) in a 2D table."
+    },
+    {
+      "name": "Rolling Row DP",
+      "tier": "optimal",
+      "time": "O(n * m)",
+      "space": "O(min(n, m))",
+      "summary": "Reduce space to two 1D rows since each cell only reads the previous row and left neighbor."
+    }
+  ]
 }

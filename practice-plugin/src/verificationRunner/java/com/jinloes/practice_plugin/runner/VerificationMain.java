@@ -101,6 +101,7 @@ public final class VerificationMain {
         return List.of(
                 executable(javaHome, "java"),
                 "-Xmx" + heapMb + "m",
+                "-Xss8m",
                 "-classpath", classes.toString(),
                 "com.jinloes.practice.ComplexityProbe",
                 results.toString());
@@ -170,7 +171,7 @@ public final class VerificationMain {
                 }
             }
         }
-        if (!finished) {
+        if (!finished && !Files.isRegularFile(results.resolve("complexity.txt"))) {
             writeAtomic(results.resolve("complexity.txt"),
                     "schema=1\nstatus=unavailable\nmessage=Scaling measurement unavailable: advisory probe exceeded 10 seconds.\n");
         }

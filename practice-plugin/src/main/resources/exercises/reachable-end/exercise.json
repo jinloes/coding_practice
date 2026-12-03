@@ -22,12 +22,28 @@
     }
   ],
   "hints": [
-    "A zero in the array is not automatically a dead end: an earlier cell may jump over it.",
-    "Track the furthest index reachable so far while scanning left to right; if the scan reaches an index beyond that frontier, you are stuck.",
-    "One left-to-right pass with a single `long` (or overflow-safe) frontier is enough. Intended complexity: O(n) time and O(1) extra space, where n is the array length."
+    "An index i is reachable if some earlier reachable index j can jump at least as far as i (j + nums[j] >= i).",
+    "Track a boolean array reachable[] with reachable[0] = true; for each reachable index j, mark indices up to j + nums[j] as reachable.",
+    "Interview-accepted complexity: O(n^2) time and O(n) space. Bonus optimal: sweep once left-to-right maintaining only the single farthest reachable index for O(n) time and O(1) extra space."
   ],
   "inputSyntax": "Input: the jump lengths in brackets or separated by spaces, for example: [2, 3, 1, 1, 4]",
   "sampleInput": "[2, 3, 1, 1, 4]",
   "intendedTime": "O(n)",
-  "intendedSpace": "O(1)"
+  "intendedSpace": "O(1)",
+  "approaches": [
+    {
+      "name": "Dynamic Programming",
+      "tier": "interview-accepted",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Mark each reachable index from earlier reachable indices."
+    },
+    {
+      "name": "Greedy Farthest Reach",
+      "tier": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Track the farthest reachable index in one left-to-right pass."
+    }
+  ]
 }

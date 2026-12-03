@@ -1,0 +1,38 @@
+{
+  "id": "longest-buildable-palindrome",
+  "title": "Longest Buildable Palindrome",
+  "topics": [
+    "Hash Maps",
+    "Greedy",
+    "Strings"
+  ],
+  "difficulty": "Easy",
+  "statement": "Given a string of ASCII letters, find the length of the longest palindrome that can be built using those letters (case-sensitive).\n\nContract\n- `text` is non-null and may be empty. Uppercase and lowercase letters are distinct (`'A' != 'a'`).\n- Each character in `text` may be used at most as many times as it appears.\n- Return the maximum length of any palindrome that can be formed.\n\nExamples\n- `longestPalindrome(\"abccccdd\")` returns `7` (for example `\"dccaccd\"`).\n- `longestPalindrome(\"a\")` returns `1`.\n- `longestPalindrome(\"Aa\")` returns `1`.\n",
+  "examples": [
+    {
+      "input": "text = \"abccccdd\"",
+      "output": "7"
+    },
+    {
+      "input": "text = \"a\"",
+      "output": "1"
+    },
+    {
+      "input": "text = \"Aa\"",
+      "output": "1"
+    }
+  ],
+  "hints": [
+    "Every pair of identical letters can be placed symmetrically on the left and right sides of the palindrome.",
+    "Count each character's frequency. For every count `c`, you can contribute `(c / 2) * 2` characters in pairs.",
+    "If at least one character has an odd count, you may place one single character in the middle (`+1`). Intended complexity: O(n) time and O(1) space (fixed ASCII table)."
+  ],
+  "inputSyntax": "Input: letters only, for example: abccccdd",
+  "sampleInput": "abccccdd",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(1)",
+  "similar": [
+    "palindrome-permutation-check",
+    "valid-palindrome"
+  ]
+}

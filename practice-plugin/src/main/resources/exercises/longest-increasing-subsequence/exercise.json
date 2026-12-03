@@ -21,12 +21,28 @@
     }
   ],
   "hints": [
-    "For each position, ask for the longest increasing subsequence that ends exactly there. That is a correct O(n^2) approach.",
-    "Keep, for each length L, the smallest value that can end an increasing subsequence of length L. These end values are always sorted.",
-    "For each number, binary search the first end value that is not smaller than it and replace it, or append when none exists. Intended complexity: O(n log n) time and O(n) space, where n is the array length."
+    "For each position i, ask a simple question: what is the longest strictly increasing subsequence that ends right at index i?",
+    "Store an array dp where every dp[i] starts at 1 (just the element itself). For each earlier index j < i with numbers[j] < numbers[i], update dp[i] = max(dp[i], dp[j] + 1), and return the largest value in dp.",
+    "Interview-accepted complexity: O(n^2) time and O(n) space. Bonus optimal: maintain the smallest tail value for each length in a sorted array and binary-search where each element fits for O(n log n) time and O(n) space."
   ],
   "inputSyntax": "Input: the array values, for example: [4, 10, 5, 8, 6, 9]",
   "sampleInput": "[4, 10, 5, 8, 6, 9]",
   "intendedTime": "O(n log n)",
-  "intendedSpace": "O(n)"
+  "intendedSpace": "O(n)",
+  "approaches": [
+    {
+      "name": "Dynamic Programming",
+      "tier": "interview-accepted",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Track the longest increasing subsequence ending at each index i by checking all earlier smaller elements."
+    },
+    {
+      "name": "Patience Sorting + Binary Search",
+      "tier": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Maintain the smallest possible tail value for each subsequence length and binary-search where each element fits."
+    }
+  ]
 }

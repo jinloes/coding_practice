@@ -1,0 +1,37 @@
+{
+  "id": "studio-booking-scheduler",
+  "title": "Studio Booking Scheduler",
+  "topics": [
+    "Intervals",
+    "Heaps"
+  ],
+  "difficulty": "Medium",
+  "statement": "Assign recording-studio bookings to the lowest-numbered available studio (`0, 1, 2, ...`), opening a new studio only when every existing studio is busy, in reset, or undergoing scheduled maintenance.\n\nContract\n- `bookings` is non-null, unsorted, and may be empty. Each entry is `{start, end}` representing a half-open interval `[start, end)` with `0 <= start < end`. Do not mutate `bookings`.\n- `resetGap >= 0`, `maintenanceEvery >= 0`, and `maintenanceTime >= 0`.\n- Process bookings in ascending `start` order; break ties by smaller `end`, then by smaller original index.\n- After a studio hosts a booking ending at `end`, increment its completed booking count. It becomes available again at `end + resetGap + (isMaintenance ? maintenanceTime : 0)`, where `isMaintenance` is true when `maintenanceEvery > 0` and the studio's completed count is a multiple of `maintenanceEvery`.\n- Compute readiness times in 64-bit arithmetic (`long`) so large timestamps or gaps do not overflow `int`.\n- Any studio whose readiness time is `<= booking.start` is available. Pick the available studio with the lowest 0-based ID; if none is available, open the next studio ID.\n- Return an `int[]` of length `bookings.length` where `result[i]` is the studio ID assigned to `bookings[i]`.\n\nExamples\n- `assignStudios([[0, 4], [2, 5], [5, 8], [6, 9]], 1, 0, 0)` returns `[0, 1, 0, 1]`.\n- `assignStudios([[0, 2], [3, 5], [6, 8], [11, 13]], 1, 2, 4)` returns `[0, 0, 1, 0]`.\n- `assignStudios([[5, 8], [0, 5], [0, 3], [4, 7]], 1, 0, 0)` returns `[2, 1, 0, 0]`.\n",
+  "examples": [
+    {
+      "input": "bookings = [[0, 4], [2, 5], [5, 8], [6, 9]], resetGap = 1, maintenanceEvery = 0, maintenanceTime = 0",
+      "output": "[0, 1, 0, 1]"
+    },
+    {
+      "input": "bookings = [[0, 2], [3, 5], [6, 8], [11, 13]], resetGap = 1, maintenanceEvery = 2, maintenanceTime = 4",
+      "output": "[0, 0, 1, 0]"
+    },
+    {
+      "input": "bookings = [[5, 8], [0, 5], [0, 3], [4, 7]], resetGap = 1, maintenanceEvery = 0, maintenanceTime = 0",
+      "output": "[2, 1, 0, 0]"
+    }
+  ],
+  "hints": [
+    "You cannot assign studios in input order because earlier-starting bookings must be scheduled first. Keep each booking's original index alongside its start and end times when sorting.",
+    "Track busy studios in a min-heap ordered by `readyAt` and currently available studios in a second min-heap ordered by `studioId`. Before scheduling a booking at `start`, pop every busy studio with `readyAt <= start` into the available heap.",
+    "Store each studio's booking count so you can add `maintenanceTime` when `maintenanceEvery > 0 && count % maintenanceEvery == 0`, using `long` for `readyAt`. Intended complexity: O(n log n) time and O(n) space, where n is the number of bookings."
+  ],
+  "inputSyntax": "Input: resetGap maintenanceEvery maintenanceTime | bookings, for example: 1 2 4 | [[0, 2], [3, 5], [6, 8], [11, 13]]",
+  "sampleInput": "1 2 4 | [[0, 2], [3, 5], [6, 8], [11, 13]]",
+  "intendedTime": "O(n log n)",
+  "intendedSpace": "O(n)",
+  "similar": [
+    "minimum-meeting-rooms",
+    "weighted-server-task-assignment"
+  ]
+}

@@ -293,3 +293,11 @@ token-ttl-manager
 subscription-cost-explorer
 longest-word-chain
 text-line-justification
+studio-booking-scheduler
+queue-from-stacks
+first-failing-version
+longest-buildable-palindrome
+add-binary-strings
+linked-list-middle
+merge-user-accounts
+minimum-height-tree-roots

@@ -176,6 +176,19 @@ class ComplexityAnalysisTest {
                 """);
         assertThat(defaultFailure.unit()).isEqualTo("call");
         assertThat(defaultFailure.note()).isEqualTo("The probe did not finish.");
+
+        ComplexityReport partialFailure = parse("""
+                schema=1
+                unit=call
+                size=256 nanos=12000000 bytes=6000000 rawNanos=12000000
+                size=512 nanos=48000000 bytes=24000000 rawNanos=48000000
+                size=1024 nanos=192000000 bytes=96000000 rawNanos=192000000
+                message=StackOverflowError
+                status=failed
+                """);
+        assertThat(partialFailure.timeClass()).isEqualTo("O(n^2)");
+        assertThat(partialFailure.spaceClass()).isEqualTo("O(n^2)");
+        assertThat(partialFailure.note()).isEqualTo("The probe stopped: StackOverflowError");
     }
 
     @Test
@@ -258,6 +271,18 @@ class ComplexityAnalysisTest {
     void renderingComparesTheMeasurementWithTheIntendedComplexity() {
         ComplexityReport report = new ComplexityReport("call", "O(n) or O(n log n)", "O(1)",
                 List.of(new ComplexityReport.Sample(1000, 250_000, 512, 250_000)), "");
+
+        ComplexityReport quadratic = new ComplexityReport("call", "O(n^2)", "O(n)",
+                List.of(new ComplexityReport.Sample(1000, 250_000, 512, 250_000)), "");
+        assertThat(quadratic.render("O(n log n)", "O(n)", "O(n^2)", "O(n)"))
+                .contains("consistent with interview-accepted O(n^2); optimal is O(n log n)")
+                .contains("consistent with the intended O(n)");
+        assertThat(quadratic.render("O(n log n)", "O(1)", "  ", "O(n)"))
+                .contains("Time:  O(n^2) (intended O(n log n))")
+                .contains("consistent with interview-accepted O(n); optimal is O(1)");
+        assertThat(quadratic.render("O(n log n)", "O(1)", "O(n)", "O(log n)"))
+                .contains("Time:  O(n^2) (intended O(n log n))")
+                .contains("Space: O(n) (intended O(1))");
 
         String linear = report.render("O(n)", "O(1)");
         assertThat(linear).as("a matching measurement should say so")

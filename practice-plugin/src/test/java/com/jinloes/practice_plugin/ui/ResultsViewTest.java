@@ -157,19 +157,31 @@ class ResultsViewTest {
                 (prompt, settings, canceled) -> "## Coach Reply\nUse a table.",
                 ignored -> "class Solution {}", pendingBackground::addLast, Runnable::run);
 
-        assertThat(controller.isUnlocked()).isFalse();
+        // Pre-submission coaching is unlocked once an attempt exists, while post-check actions stay gated.
+        assertThat(controller.isUnlocked()).isTrue();
+        assertThat(controller.hasChecked()).isFalse();
         controller.ask(com.jinloes.practice_plugin.coach.CoachPrompt.Mode.DIAGNOSE, "");
         assertThat(pendingBackground).isEmpty();
-        assertThat(rendered.get().unlocked()).isFalse();
+        assertThat(rendered.get().unlocked()).isTrue();
+        assertThat(rendered.get().hasChecked()).isFalse();
+        assertThat(rendered.get().error()).contains("Run Check");
+
+        // Pre-submission Guide me works before any Check runs.
+        controller.ask(com.jinloes.practice_plugin.coach.CoachPrompt.Mode.GUIDE_ME, "");
+        assertThat(pendingBackground).hasSize(1);
+        pendingBackground.removeFirst().run();
+        assertThat(progress.coachHistory(attemptA.id(), pairSum.id())).hasSize(2);
+        controller.clear();
+        assertThat(progress.coachHistory(attemptA.id(), pairSum.id())).isEmpty();
 
         progress.record(attemptA.id(), pairSum.id(), "fp-cancel",
                 new com.jinloes.practice_plugin.run.CheckResult(
                         com.jinloes.practice_plugin.run.CheckResult.Status.CANCELLED, 0, 0, "cancelled"));
-        assertThat(controller.isUnlocked()).isFalse();
+        assertThat(controller.hasChecked()).isFalse();
         progress.record(attemptA.id(), pairSum.id(), "fp-err",
                 new com.jinloes.practice_plugin.run.CheckResult(
                         com.jinloes.practice_plugin.run.CheckResult.Status.RUNNER_ERROR, 0, 0, "runner error"));
-        assertThat(controller.isUnlocked()).isFalse();
+        assertThat(controller.hasChecked()).isFalse();
 
         progress.record(attemptA.id(), pairSum.id(), "fp-fail",
                 new com.jinloes.practice_plugin.run.CheckResult(
@@ -178,6 +190,7 @@ class ResultsViewTest {
                 new com.jinloes.practice_plugin.run.CheckResult(
                         com.jinloes.practice_plugin.run.CheckResult.Status.PASSED, 5, 0, "all passed"));
         assertThat(controller.isUnlocked()).isTrue();
+        assertThat(controller.hasChecked()).isTrue();
 
         // Switch attempts mid-flight; reply binds to attemptA and does not leak to attemptB.
         controller.ask(com.jinloes.practice_plugin.coach.CoachPrompt.Mode.TRANSLATE, "");

@@ -49,10 +49,20 @@ class PageJsonTest {
         assertThat(problem.get("sampleInput").getAsString()).isEqualTo(exercise.sampleInput());
         assertThat(problem.get("hasAttempt").getAsBoolean()).isTrue();
         assertThat(problem.get("canRunExamples").getAsBoolean()).isFalse();
+        assertThat(problem.get("diagram").isJsonNull()).isTrue();
+        assertThat(problem.getAsJsonArray("similar")).isNotEmpty();
         assertThat(ids(problem, "guides"))
                 .containsExactlyElementsOf(GuideCatalog.containing(exercise.id()).stream().map(GuideCatalog.Guide::id).toList());
         assertThat(ids(problem, "tracks"))
                 .containsExactlyElementsOf(TrackCatalog.containing(exercise.id()).stream().map(GuideCatalog.Guide::id).toList());
+
+        JsonObject visual = render(new PracticePage.Problem(ExerciseCatalog.find("trapped-rainwater"), Set.of()))
+                .getAsJsonObject("page").getAsJsonObject("problem");
+        JsonObject diagram = visual.getAsJsonObject("diagram");
+        assertThat(diagram.get("dataUri").getAsString()).startsWith("data:image/svg+xml;base64,");
+        assertThat(diagram.get("alt").getAsString()).contains("Trapped Rainwater");
+        assertThat(visual.get("acceptedTime").getAsString()).isEqualTo("O(n)");
+        assertThat(visual.get("acceptedSpace").getAsString()).isEqualTo("O(n)");
     }
 
     @Test
@@ -90,11 +100,24 @@ class PageJsonTest {
     }
 
     @Test
-    void labelsPracticeTracksAsTracks() {
-        JsonObject body = render(new PracticePage.Study(TrackCatalog.find("google"), null, Set.of()))
+    void labelsPracticeTracksAsTracksAndIncludesRecencyWhenPresent() {
+        JsonObject google = render(new PracticePage.Study(TrackCatalog.find("google"), null, Set.of()))
                 .getAsJsonObject("page").getAsJsonObject("guide");
 
-        assertThat(body.get("kind").getAsString()).isEqualTo("track");
+        assertThat(google.get("kind").getAsString()).isEqualTo("track");
+        assertThat(google.get("recencyUpdatedAt").isJsonNull()).isTrue();
+        assertThat(google.get("recencyNote").isJsonNull()).isTrue();
+
+        JsonObject atlassian = render(new PracticePage.Study(TrackCatalog.find("atlassian"), null, Set.of()))
+                .getAsJsonObject("page").getAsJsonObject("guide");
+        assertThat(atlassian.get("kind").getAsString()).isEqualTo("track");
+        assertThat(atlassian.get("recencyUpdatedAt").getAsString()).isNotBlank();
+        assertThat(atlassian.get("recencyNote").getAsString()).isNotBlank();
+        JsonObject firstEasy = atlassian.getAsJsonArray("levels")
+                .get(0).getAsJsonObject()
+                .getAsJsonArray("exercises")
+                .get(0).getAsJsonObject();
+        assertThat(firstEasy.get("recency").getAsString()).isIn("high", "medium", "low");
     }
 
     @Test
@@ -106,7 +129,7 @@ class PageJsonTest {
         JsonObject selected = render(new PracticePage.Study(null, ExerciseCatalog.find("course-schedule"), Set.of()))
                 .getAsJsonObject("page").getAsJsonObject("selected");
         assertThat(selected.get("title").getAsString()).isEqualTo("Course Schedule");
-        assertThat(ids(selected, "tracks")).containsExactly("blind-75", "neetcode-150", "google");
+        assertThat(ids(selected, "tracks")).containsExactly("blind-75", "grind-75", "neetcode-150", "google");
     }
 
     @Test

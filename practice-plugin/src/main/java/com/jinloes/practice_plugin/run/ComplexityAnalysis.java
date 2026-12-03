@@ -68,9 +68,12 @@ public final class ComplexityAnalysis {
             throw new IOException("Unsupported complexity report.");
         }
         if (!"ok".equals(status)) {
+            String note = message.isBlank() ? "The probe did not finish." : "The probe stopped: " + message;
+            if (samples.size() >= MIN_SAMPLES) {
+                return Optional.of(classify(unit, samples, note));
+            }
             return Optional.of(new ComplexityReport(unit, ComplexityReport.INCONCLUSIVE,
-                    ComplexityReport.INCONCLUSIVE, samples,
-                    message.isBlank() ? "The probe did not finish." : "The probe stopped: " + message));
+                    ComplexityReport.INCONCLUSIVE, samples, note));
         }
         return Optional.of(classify(unit, samples, message));
     }

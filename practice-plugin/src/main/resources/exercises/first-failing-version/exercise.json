@@ -1,0 +1,36 @@
+{
+  "id": "first-failing-version",
+  "title": "First Failing Version",
+  "topics": [
+    "Binary Search"
+  ],
+  "difficulty": "Easy",
+  "statement": "Software releases are numbered `1 .. totalVersions`. Once a release fails a check, every later release also fails. Given `totalVersions` and a predicate `isFailing`, find the earliest failing version number while minimizing calls to `isFailing`.\n\nContract\n- `totalVersions >= 1` (may be up to `Integer.MAX_VALUE`).\n- `isFailing` is a monotonic `java.util.function.IntPredicate`: if `isFailing.test(v)` is true, then it is true for all `w > v`.\n- Return the smallest version in `[1, totalVersions]` for which `isFailing.test(v)` is true, or `-1` if no version fails.\n\nExamples\n- `firstFailing(5, v -> v >= 4)` returns `4`.\n- `firstFailing(1, v -> v >= 1)` returns `1`.\n- `firstFailing(5, v -> false)` returns `-1`.\n",
+  "examples": [
+    {
+      "input": "totalVersions = 5, firstFailing = 4",
+      "output": "4"
+    },
+    {
+      "input": "totalVersions = 1, firstFailing = 1",
+      "output": "1"
+    },
+    {
+      "input": "totalVersions = 5, none failing",
+      "output": "-1"
+    }
+  ],
+  "hints": [
+    "Because failures are monotonic (all false, then all true), checking the midpoint immediately eliminates half of the remaining versions.",
+    "Maintain `low = 1` and `high = totalVersions`. Compute `mid = low + (high - low) / 2` to avoid 32-bit overflow. If `isFailing.test(mid)` is true, record `mid` and search left (`high = mid - 1`); otherwise search right (`low = mid + 1`).",
+    "Intended complexity: O(log n) time and O(1) space, where n is `totalVersions`."
+  ],
+  "inputSyntax": "Input: <totalVersions> <firstFailingOr0>, for example: 5 4",
+  "sampleInput": "5 4",
+  "intendedTime": "O(log n)",
+  "intendedSpace": "O(1)",
+  "similar": [
+    "binary-search",
+    "guess-number-by-feedback"
+  ]
+}

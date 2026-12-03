@@ -23,6 +23,7 @@
     "pascal-triangle-rows",
     "string-integer-conversion",
     "credit-window-rate-limiter",
-    "roman-to-integer"
+    "roman-to-integer",
+    "add-binary-strings"
   ]
 }

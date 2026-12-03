@@ -33,6 +33,7 @@
     "binary-root-path-sum",
     "binary-tree-traversal-orders",
     "link-tree-level-neighbors",
-    "closest-common-org-group"
+    "closest-common-org-group",
+    "minimum-height-tree-roots"
   ]
 }

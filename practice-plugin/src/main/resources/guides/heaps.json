@@ -26,6 +26,7 @@
     "reorganize-adjacent-characters",
     "collection-storage-report",
     "commodity-price-tracker",
-    "limit-order-book"
+    "limit-order-book",
+    "studio-booking-scheduler"
   ]
 }

@@ -22,12 +22,28 @@
     }
   ],
   "hints": [
-    "Sorting makes runs easy to see but costs more than linear time.",
-    "Put every value in a hash set. A value starts a run only when value - 1 is not in the set.",
-    "From each run start, count upward while the next value is present; each value is visited a constant number of times. Intended complexity: expected O(n) time and O(n) extra space, where n is the array length."
+    "Consecutive numbers become adjacent once the values are in sorted order.",
+    "Sort a copy of the array and sweep once, skipping duplicates, extending the current streak when nums[i] == nums[i - 1] + 1, and resetting to 1 otherwise.",
+    "Interview-accepted complexity: O(n log n) time and O(n) space. Bonus optimal: put all numbers in a HashSet and only count upward from numbers where (x - 1) is absent for O(n) time and O(n) space."
   ],
   "inputSyntax": "Input: the array values, for example: [31, 8, 9, 30, 10, 32, 7]",
   "sampleInput": "[31, 8, 9, 30, 10, 32, 7]",
   "intendedTime": "O(n)",
-  "intendedSpace": "O(n)"
+  "intendedSpace": "O(n)",
+  "approaches": [
+    {
+      "name": "Sort + Linear Scan",
+      "tier": "interview-accepted",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sort a copy of the array and scan consecutive distinct values to track the longest run."
+    },
+    {
+      "name": "Hash Set Run Starts",
+      "tier": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Put all values in a set and only count upward from numbers whose predecessor (x - 1) is absent."
+    }
+  ]
 }

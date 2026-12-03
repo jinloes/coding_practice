@@ -27,6 +27,8 @@ class PageEventTest {
                 .isEqualTo(new PageEvent(PageEvent.Type.REVEAL_HINT, ""));
         assertThat(PageEvent.parse("{\"type\":\"openCoach\"}"))
                 .isEqualTo(new PageEvent(PageEvent.Type.OPEN_COACH, ""));
+        assertThat(PageEvent.parse("{\"type\":\"coachGuide\"}"))
+                .isEqualTo(new PageEvent(PageEvent.Type.COACH_GUIDE, ""));
         assertThat(PageEvent.parse("{\"type\":\"coachDiagnose\"}"))
                 .isEqualTo(new PageEvent(PageEvent.Type.COACH_DIAGNOSE, ""));
         assertThat(PageEvent.parse("{\"type\":\"coachTrace\"}"))

@@ -32,6 +32,7 @@
     "reverse-word-order",
     "valid-palindrome-one-deletion",
     "string-list-codec",
-    "longest-common-prefix"
+    "longest-common-prefix",
+    "linked-list-middle"
   ]
 }

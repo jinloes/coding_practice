@@ -102,18 +102,22 @@ downloading the pinned SDK).
    **Check Solution**, and **Stop Practice Run** from **Tools > Algorithm
    Practice**, **Find Action**, or custom **Settings > Keymap** shortcuts.
 6. **AI Coach** (available on the **Coach** tab and via **Ask AI Coach** on the
-   **Results** tab) unlocks for an attempt once at least one full **Check
-   Solution** finishes with a terminal result (`PASSED`, `ASSERTION_FAILED`,
-   `COMPILATION_FAILED`, `RUNTIME_ERROR`, or `TIMED_OUT`) and stays locked while
-   no check has run or while a check is running. Choose **Diagnose my attempt**,
-   **Translate my approach** (for example, turning top-down recursion into
-   bottom-up DP), **Compare with optimal** (a model-inferred optimal approach,
-   since bundled reference solutions are never sent), or ask a follow-up
-   question. Each request runs the local GitHub Copilot CLI (`copilot`) in an
-   isolated empty scratch directory with tools, file access, URL fetches, and
-   custom instructions disabled, using the current editor buffer (including
-   unsaved edits). Configure the CLI path, model (fetched dynamically via the
-   Copilot SDK), and timeout (`15`–`600` seconds) from **AI Coach Settings**.
+   **Results** tab) is available as soon as you start or resume an attempt:
+   before running **Check Solution**, you can use **Guide me** (Socratic nudge
+   without spoilers), **Trace an example**, or ask a free-form question (with
+   automatic ELI5-style coaching for DP, graphs, backtracking, tries, bit
+   manipulation, and Hard problems). Once at
+   least one full **Check Solution** finishes with a terminal result (`PASSED`,
+   `ASSERTION_FAILED`, `COMPILATION_FAILED`, `RUNTIME_ERROR`, or `TIMED_OUT`),
+   post-check actions also unlock: **Diagnose my attempt**, **Translate my
+   approach** (for example, turning top-down recursion into bottom-up DP), and
+   **Compare with optimal** (a model-inferred optimal approach, since bundled
+   reference solutions are never sent). Each request runs the local GitHub
+   Copilot CLI (`copilot`) in an isolated empty scratch directory with tools,
+   file access, URL fetches, and custom instructions disabled, using the current
+   editor buffer (including unsaved edits). Configure the CLI path, model
+   (fetched dynamically via the Copilot SDK), and timeout (`15`–`600` seconds)
+   from **AI Coach Settings**.
 
 The catalog is defined in `src/main/resources/exercises/index.txt` (which lists
 every exercise ID in display order) and spans Easy, Medium, and Hard problems
@@ -139,12 +143,19 @@ problem.
 ## Practice tracks
 
 Pick a list in the **Track** selector next to the guide selector to work
-through a curated set of problems. Bundled tracks:
+through a curated set of problems. Tracks can also include an optional
+approximate recency meter (**Green** = Recent, **Yellow** = Moderate,
+**Red** = Older) backed by `src/main/resources/recency/<trackId>.json` (or a
+local override in `~/.practice-plugin/recency/<trackId>.json` refreshed with
+the `refresh-track-recency` skill without rebuilding the plugin). Bundled
+tracks:
 
 - **Blind 75**: original practice versions of the 75 problems on the widely
   shared Blind 75 interview list, covering arrays, binary, dynamic programming,
   graphs, intervals, linked lists, matrices, strings, trees, and heaps. The
   statements, examples, and tests are written for this plugin, not copied.
+- **Grind 75**: original practice versions of the 75 problems on the widely
+  shared Grind 75 study plan, with balanced Easy, Medium, and Hard coverage.
 - **NeetCode 150**: original practice versions of the NeetCode 150 study list,
   which keeps the Blind 75 and adds 75 more problems on stacks, backtracking,
   advanced graphs, two-dimensional dynamic programming, greedy, and math.

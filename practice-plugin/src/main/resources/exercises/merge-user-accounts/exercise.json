@@ -1,0 +1,37 @@
+{
+  "id": "merge-user-accounts",
+  "title": "Merge User Accounts",
+  "topics": [
+    "Graphs",
+    "Hash Maps"
+  ],
+  "difficulty": "Medium",
+  "statement": "Given a list of user accounts where each entry is `[name, email1, email2, ...]`, merge any two accounts that share at least one email address (even transitively through another account).\n\nContract\n- Two accounts with the same `name` but no shared emails (directly or transitively) belong to different people and must remain separate.\n- Accounts that share an email always have the same `name`.\n- Return the merged accounts where each merged entry is `[name, sortedUniqueEmail1, sortedUniqueEmail2, ...]`, with emails sorted lexicographically.\n- Order the returned list of accounts lexicographically by `(name, firstEmail)` so the result is deterministic.\n\nExamples\n- `[[Ana, a@x, b@x], [Ana, b@x, c@x], [Ana, d@x]]` returns `[[Ana, a@x, b@x, c@x], [Ana, d@x]]`.\n- `[[Bob, x@y]]` returns `[[Bob, x@y]]`.\n- `[]` returns `[]`.\n",
+  "examples": [
+    {
+      "input": "Ana:a@x,b@x | Ana:b@x,c@x | Ana:d@x",
+      "output": "[[Ana, a@x, b@x, c@x], [Ana, d@x]]"
+    },
+    {
+      "input": "Bob:x@y",
+      "output": "[[Bob, x@y]]"
+    },
+    {
+      "input": "empty",
+      "output": "[]"
+    }
+  ],
+  "hints": [
+    "Treat each email as a node in an undirected graph, or union all emails that appear in the same account.",
+    "With Union-Find (Disjoint Set Union), map each email to its owner name and union every email in an account with the first email of that account.",
+    "Group all unique emails by their Union-Find root, sort each group's emails, prepend the owner name, and sort the resulting accounts. Intended complexity: O(n log n) time and O(n) space, where n is the total number of email occurrences."
+  ],
+  "inputSyntax": "Input: Name:email1,email2 | ... (or empty), for example: Ana:a@x,b@x | Ana:b@x,c@x | Ana:d@x",
+  "sampleInput": "Ana:a@x,b@x | Ana:b@x,c@x | Ana:d@x",
+  "intendedTime": "O(n log n)",
+  "intendedSpace": "O(n)",
+  "similar": [
+    "connected-component-count",
+    "redundant-edge"
+  ]
+}

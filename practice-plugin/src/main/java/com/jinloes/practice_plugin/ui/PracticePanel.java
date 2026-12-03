@@ -238,6 +238,7 @@ final class PracticePanel extends JPanel implements Disposable, PracticeActions.
                 case RUN_SAMPLE -> runSample();
                 case REVEAL_HINT -> revealHint();
                 case OPEN_COACH -> openCoachTab();
+                case COACH_GUIDE -> coachController.ask(CoachPrompt.Mode.GUIDE_ME, "");
                 case COACH_DIAGNOSE -> coachController.ask(CoachPrompt.Mode.DIAGNOSE, "");
                 case COACH_TRACE -> coachController.ask(CoachPrompt.Mode.TRACE_EXAMPLE, "");
                 case COACH_TRANSLATE -> coachController.ask(CoachPrompt.Mode.TRANSLATE, "");

@@ -40,14 +40,18 @@ public record ComplexityReport(
     }
 
     public String render(String intendedTime, String intendedSpace) {
+        return render(intendedTime, intendedSpace, null, null);
+    }
+
+    public String render(String intendedTime, String intendedSpace, String acceptedTime, String acceptedSpace) {
         StringBuilder text = new StringBuilder("Measured scaling (per ").append(unit).append(")\n");
         text.append(String.format("%10s  %14s  %14s%n", "n", "time", "allocated"));
         for (Sample sample : samples) {
             text.append(String.format("%10d  %14s  %14s%n",
                     sample.size(), time(sample.nanos()), bytes(sample.bytes())));
         }
-        text.append("\nTime:  ").append(timeClass).append(compare(timeClass, intendedTime))
-                .append("\nSpace: ").append(spaceClass).append(compare(spaceClass, intendedSpace));
+        text.append("\nTime:  ").append(timeClass).append(compare(timeClass, intendedTime, acceptedTime))
+                .append("\nSpace: ").append(spaceClass).append(compare(spaceClass, intendedSpace, acceptedSpace));
         if (!note.isBlank()) {
             text.append("\n").append(note);
         }
@@ -55,16 +59,20 @@ public record ComplexityReport(
         return text.toString();
     }
 
-    private static String compare(String measured, String intended) {
+    private static String compare(String measured, String intended, String accepted) {
         if (intended == null || intended.isBlank()) {
             return "";
         }
         if (INCONCLUSIVE.equals(measured)) {
             return " (intended " + intended + "; measurement was inconclusive)";
         }
-        return measured.contains(intended)
-                ? " (consistent with the intended " + intended + ")"
-                : " (intended " + intended + ")";
+        if (measured.contains(intended)) {
+            return " (consistent with the intended " + intended + ")";
+        }
+        if (accepted != null && !accepted.isBlank() && measured.contains(accepted)) {
+            return " (consistent with interview-accepted " + accepted + "; optimal is " + intended + ")";
+        }
+        return " (intended " + intended + ")";
     }
 
     private static String time(long nanos) {

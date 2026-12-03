@@ -41,6 +41,8 @@
     "longest-word-chain",
     "roman-to-integer",
     "token-ttl-manager",
-    "transactional-kv-store"
+    "transactional-kv-store",
+    "longest-buildable-palindrome",
+    "merge-user-accounts"
   ]
 }

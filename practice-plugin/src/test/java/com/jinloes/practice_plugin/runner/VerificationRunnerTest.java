@@ -50,7 +50,7 @@ class VerificationRunnerTest {
                 .contains("-Xmx256m", "-Djunit.jupiter.execution.timeout.default=5s",
                         JUnitSuiteRunner.class.getName(), results.toString());
         assertThat(VerificationMain.probeCommand(javaHome, classes, results, 256))
-                .contains("-Xmx256m", "-classpath", classes.toString(),
+                .contains("-Xmx256m", "-Xss8m", "-classpath", classes.toString(),
                         "com.jinloes.practice.ComplexityProbe", results.toString());
     }
 

@@ -1,0 +1,37 @@
+{
+  "id": "queue-from-stacks",
+  "title": "Queue From Two Stacks",
+  "topics": [
+    "Stacks",
+    "Queues"
+  ],
+  "difficulty": "Easy",
+  "statement": "Implement a first-in, first-out (FIFO) integer queue using only two LIFO stacks.\n\nContract\n- `push(int value)` appends `value` to the back of the queue.\n- `pop()` removes and returns the element at the front of the queue; throw `java.util.NoSuchElementException` if empty.\n- `peek()` returns the element at the front without removing it; throw `java.util.NoSuchElementException` if empty.\n- `isEmpty()` returns `true` when the queue holds no elements.\n\nExamples\n- `push(1), push(2), peek(), pop(), isEmpty()` yields `peek() = 1`, `pop() = 1`, `isEmpty() = false`.\n- `push(5), pop(), isEmpty()` yields `pop() = 5`, `isEmpty() = true`.\n- `push(1), push(2), pop(), push(3), pop(), pop()` pops `[1, 2, 3]`.\n",
+  "examples": [
+    {
+      "input": "push 1, push 2, peek, pop, empty",
+      "output": "[1, 1, false]"
+    },
+    {
+      "input": "push 5, pop, empty",
+      "output": "[5, true]"
+    },
+    {
+      "input": "push 1, push 2, pop, push 3, pop, pop",
+      "output": "[1, 2, 3]"
+    }
+  ],
+  "hints": [
+    "A stack reverses order. Moving elements from one stack into a second stack reverses them a second time, restoring FIFO order.",
+    "Keep an `in` stack for `push` and an `out` stack for `pop`/`peek`. Only pour `in` into `out` when `out` is empty.",
+    "Each element is pushed to `in`, moved once to `out`, and popped once from `out`. Intended complexity: O(1) amortized time per operation (O(n) total for n operations) and O(n) space."
+  ],
+  "inputSyntax": "Input: comma-separated ops (push <n>, pop, peek, empty), for example: push 1, push 2, peek, pop, empty",
+  "sampleInput": "push 1, push 2, peek, pop, empty",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(n)",
+  "similar": [
+    "array-stack",
+    "min-tracking-stack"
+  ]
+}

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 175" width="460" height="175">
+  <title>Studio Booking Scheduler: Example 2 timeline with reset gap and maintenance break</title>
+  <rect width="460" height="175" rx="6" fill="#f8f9fa"/>
+  <text x="230" y="20" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#1e293b">Example 2: resetGap=1, maintenanceEvery=2, maintenanceTime=4 → [0, 0, 1, 0]</text>
+  <!-- Timeline x = 75 + t * 24 (t from 0 to 14 -> x=75..411) -->
+  <text x="64" y="64" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#1e293b">Studio 0</text>
+  <text x="64" y="114" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#1e293b">Studio 1</text>
+  <!-- Studio 0: [0,2] booking, [2,3] reset, [3,5] booking (#2), [5,6] reset, [6,10] maint, [11,13] booking, [13,14] reset -->
+  <rect x="75" y="46" width="48" height="26" rx="3" fill="#3b82f6"/>
+  <text x="99" y="63" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#fff">[0,2]</text>
+  <rect x="123" y="46" width="24" height="26" rx="2" fill="#fde68a" stroke="#d97706" stroke-width="1"/>
+  <rect x="147" y="46" width="48" height="26" rx="3" fill="#3b82f6"/>
+  <text x="171" y="63" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#fff">[3,5]</text>
+  <rect x="195" y="46" width="24" height="26" rx="2" fill="#fde68a" stroke="#d97706" stroke-width="1"/>
+  <rect x="219" y="46" width="96" height="26" rx="2" fill="#fecaca" stroke="#dc2626" stroke-width="1"/>
+  <text x="267" y="63" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#991b1b">maint (+4)</text>
+  <rect x="339" y="46" width="48" height="26" rx="3" fill="#3b82f6"/>
+  <text x="363" y="63" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#fff">[11,13]</text>
+  <rect x="387" y="46" width="24" height="26" rx="2" fill="#fde68a" stroke="#d97706" stroke-width="1"/>
+  <!-- Studio 1: [6,8] booking, [8,9] reset -->
+  <rect x="219" y="96" width="48" height="26" rx="3" fill="#10b981"/>
+  <text x="243" y="113" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#fff">[6,8]</text>
+  <rect x="267" y="96" width="24" height="26" rx="2" fill="#fde68a" stroke="#d97706" stroke-width="1"/>
+  <!-- Time axis -->
+  <line x1="75" y1="138" x2="425" y2="138" stroke="#1e293b" stroke-width="1.2"/>
+  <g font-family="ui-monospace, monospace" font-size="10" fill="#475569" text-anchor="middle">
+    <text x="75" y="152">0</text><text x="123" y="152">2</text><text x="147" y="152">3</text>
+    <text x="195" y="152">5</text><text x="219" y="152">6</text><text x="267" y="152">8</text>
+    <text x="315" y="152">10</text><text x="339" y="152">11</text><text x="387" y="152">13</text><text x="411" y="152">14</text>
+  </g>
+  <!-- Legend -->
+  <g font-family="system-ui, sans-serif" font-size="10" fill="#334155">
+    <rect x="75" y="160" width="10" height="10" rx="2" fill="#3b82f6"/><text x="89" y="169">Booking</text>
+    <rect x="145" y="160" width="10" height="10" rx="2" fill="#fde68a" stroke="#d97706" stroke-width="0.8"/><text x="159" y="169">Reset gap (+1)</text>
+    <rect x="245" y="160" width="10" height="10" rx="2" fill="#fecaca" stroke="#dc2626" stroke-width="0.8"/><text x="259" y="169">Maintenance (+4 after 2nd booking)</text>
+  </g>
+</svg>

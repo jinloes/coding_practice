@@ -1,0 +1,38 @@
+{
+  "id": "linked-list-middle",
+  "title": "Linked List Middle",
+  "topics": [
+    "Linked Lists",
+    "Two Pointers"
+  ],
+  "difficulty": "Easy",
+  "statement": "Return the middle node of a singly linked list. When the list has an even number of nodes, return the second of the two middle nodes.\n\nContract\n- `head` may be `null`; return `null` for an empty list.\n- Return the actual `ListNode` reference from the list (do not allocate a new node).\n- Do not mutate the list.\n\nExamples\n- For `1 -> 2 -> 3 -> 4 -> 5`, return node `3`.\n- For `1 -> 2 -> 3 -> 4 -> 5 -> 6`, return node `4`.\n- For `7`, return node `7`.\n",
+  "examples": [
+    {
+      "input": "list = [1, 2, 3, 4, 5]",
+      "output": "3"
+    },
+    {
+      "input": "list = [1, 2, 3, 4, 5, 6]",
+      "output": "4"
+    },
+    {
+      "input": "list = [7]",
+      "output": "7"
+    }
+  ],
+  "hints": [
+    "If you know the length `n`, the middle node is at index `n / 2`. Can you find it in one pass without counting first?",
+    "Start `slow` and `fast` at `head`. Each step, advance `slow` by 1 node and `fast` by 2 nodes while `fast != null && fast.next != null`.",
+    "When `fast` reaches the end, `slow` sits at index `n / 2` (the second middle for even lengths). Intended complexity: O(n) time and O(1) space."
+  ],
+  "inputSyntax": "Input: list values, for example: [1, 2, 3, 4, 5]",
+  "sampleInput": "[1, 2, 3, 4, 5]",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(1)",
+  "similar": [
+    "linked-list-cycle",
+    "reverse-linked-list",
+    "kth-node-from-end"
+  ]
+}

@@ -22,12 +22,28 @@
     }
   ],
   "hints": [
-    "Look at one bar at a time: the water above it depends only on the tallest bars on each side.",
-    "Precomputing the tallest bar to the left and to the right of every position gives a simple linear solution with extra arrays.",
-    "To drop the arrays, move two pointers inward and always advance the side whose running maximum is smaller, since that side's water level is already known. Intended complexity: O(n) time and O(1) extra space, where n is the number of bars."
+    "Look at one bar at a time: the water above index i is limited by the shorter of the tallest bar to its left and the tallest bar to its right.",
+    "Precompute leftMax[i] (tallest bar in 0..i) and rightMax[i] (tallest bar in i..n-1), then sum max(0, min(leftMax[i], rightMax[i]) - heights[i]) using long.",
+    "Interview-accepted complexity: O(n) time and O(n) space. Bonus optimal: move two pointers inward from both ends, advancing the side with the smaller running maximum for O(n) time and O(1) extra space."
   ],
   "inputSyntax": "Input: the bar heights, for example: [0, 2, 0, 3, 1, 0, 2]",
   "sampleInput": "[0, 2, 0, 3, 1, 0, 2]",
   "intendedTime": "O(n)",
-  "intendedSpace": "O(1)"
+  "intendedSpace": "O(1)",
+  "approaches": [
+    {
+      "name": "Prefix & Suffix Max Arrays",
+      "tier": "interview-accepted",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Precompute the tallest bar to the left and right of each index, then sum min(leftMax, rightMax) - height."
+    },
+    {
+      "name": "Two Pointers",
+      "tier": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Move left and right pointers inward, advancing whichever side has the smaller running max."
+    }
+  ]
 }

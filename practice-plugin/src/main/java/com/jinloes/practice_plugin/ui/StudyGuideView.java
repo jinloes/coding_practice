@@ -1,6 +1,9 @@
 package com.jinloes.practice_plugin.ui;
 
 import com.jinloes.practice_plugin.catalog.TrackCatalog;
+import com.jinloes.practice_plugin.catalog.TrackRecency;
+import com.jinloes.practice_plugin.catalog.TrackRecency.Level;
+import com.jinloes.practice_plugin.catalog.TrackRecency.Recency;
 import com.jinloes.practice_plugin.catalog.ExerciseCatalog.Exercise;
 import com.jinloes.practice_plugin.catalog.GuideCatalog;
 import com.jinloes.practice_plugin.catalog.GuideCatalog.Guide;
@@ -24,10 +27,18 @@ final class StudyGuideView {
             return chooser(selected);
         }
         boolean track = TrackCatalog.isTrack(guide.id());
+        Recency recency = track ? TrackRecency.forTrack(guide.id()).orElse(null) : null;
         StringBuilder html = new StringBuilder()
                 .append("<h2>").append(MarkdownHtml.inline(guide.title())).append("</h2>")
-                .append("<p><i>").append(MarkdownHtml.inline(guide.summary())).append("</i></p>")
-                .append(MarkdownHtml.toHtml(guide.lesson()));
+                .append("<p><i>").append(MarkdownHtml.inline(guide.summary())).append("</i></p>");
+        if (recency != null) {
+            html.append("<p><b>Recency updated ")
+                    .append(MarkdownHtml.inline(recency.updatedAt()))
+                    .append(":</b> ")
+                    .append(MarkdownHtml.inline(recency.note()))
+                    .append("</p>");
+        }
+        html.append(MarkdownHtml.toHtml(guide.lesson()));
         for (String level : GuideCatalog.DIFFICULTIES) {
             List<Exercise> exercises = guide.exercisesAt(level);
             long done = exercises.stream().filter(exercise -> passed.contains(exercise.id())).count();
@@ -40,8 +51,12 @@ final class StudyGuideView {
             }
             html.append("<ul>");
             for (Exercise exercise : exercises) {
-                html.append("<li>").append(MarkdownHtml.inline(exercise.title()))
-                        .append(passed.contains(exercise.id()) ? " (passed)" : "").append("</li>");
+                Level recencyLevel = recency == null ? null : recency.levelOf(exercise.id());
+                html.append("<li>").append(MarkdownHtml.inline(exercise.title()));
+                if (recencyLevel != null) {
+                    html.append(" [").append(recencyLevel.label()).append(']');
+                }
+                html.append(passed.contains(exercise.id()) ? " (passed)" : "").append("</li>");
             }
             html.append("</ul>");
         }

@@ -21,12 +21,28 @@
     }
   ],
   "hints": [
-    "Ask what the answer is for a prefix of `from` and a prefix of `to`; the last letters either already agree or need one edit.",
-    "Let `cost[i][j]` be the edits for the first `i` letters of `from` and the first `j` of `to`. A match copies the diagonal; otherwise take 1 plus the best of insert, delete, or replace neighbours.",
-    "Each row depends only on the row above, so two rows are enough. Intended complexity: O(n*m) time and O(m) space for words of length n and m; the workload uses n = m, so it is reported as O(n^2) time and O(n) space."
+    "Ask for the minimum edits to transform the first i characters of word1 into the first j characters of word2.",
+    "Fill a 2D table dp[i][j] (or memoized recursion): if characters match, take dp[i-1][j-1]; otherwise take 1 + min(dp[i-1][j] delete, dp[i][j-1] insert, dp[i-1][j-1] replace).",
+    "Interview-accepted complexity: O(n * m) time and O(n * m) space. Bonus optimal: keep only two rolling 1D rows for O(n * m) time and O(min(n, m)) space."
   ],
   "inputSyntax": "Input: two lowercase words separated by a comma, for example: planet, plant",
   "sampleInput": "planet, plant",
   "intendedTime": "O(n^2)",
-  "intendedSpace": "O(n)"
+  "intendedSpace": "O(n)",
+  "approaches": [
+    {
+      "name": "2D DP Table / Memoized Recursion",
+      "tier": "interview-accepted",
+      "time": "O(n * m)",
+      "space": "O(n * m)",
+      "summary": "Compute min edits for every prefix pair (i, j) via insert, delete, or replace."
+    },
+    {
+      "name": "Rolling Row DP",
+      "tier": "optimal",
+      "time": "O(n * m)",
+      "space": "O(min(n, m))",
+      "summary": "Keep only the previous and current rows of the DP table."
+    }
+  ]
 }

@@ -22,12 +22,28 @@
     }
   ],
   "hints": [
-    "Walking forward forever will not terminate on a cycle, so you need two walkers moving at different speeds.",
-    "Advance one walker one step and the other two steps per round; if the fast one reaches null there is no cycle.",
-    "If the walkers ever stand on the same node, the list has a cycle. Intended complexity: O(n) time and O(1) extra space, where n is the number of nodes before the walk repeats or ends."
+    "A cycle exists if walking next pointers ever brings you back to a node reference you already visited.",
+    "Walk the list from head while storing visited node references in a HashSet (by object identity); if you see a node already in the set, return true.",
+    "Interview-accepted complexity: O(n) time and O(n) space. Bonus optimal: Floyd tortoise-and-hare moves slow by 1 and fast by 2 for O(n) time and O(1) extra space."
   ],
   "inputSyntax": "Input: the list values followed by the index the tail links back to (-1 for none), for example: [3, 2, 0, -4] 1",
   "sampleInput": "[3, 2, 0, -4] 1",
   "intendedTime": "O(n)",
-  "intendedSpace": "O(1)"
+  "intendedSpace": "O(1)",
+  "approaches": [
+    {
+      "name": "Visited Hash Set",
+      "tier": "interview-accepted",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Store visited node references in a set and report a cycle if any node repeats."
+    },
+    {
+      "name": "Floyd Tortoise and Hare",
+      "tier": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Advance slow by 1 and fast by 2; they meet if and only if the list contains a cycle."
+    }
+  ]
 }

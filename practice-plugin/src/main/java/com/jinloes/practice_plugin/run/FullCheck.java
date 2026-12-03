@@ -279,7 +279,13 @@ final class FullCheck {
         if (result.status() != CheckResult.Status.PASSED) {
             return result;
         }
-        return withMeasuredComplexity(result, exercise.intendedTime(), exercise.intendedSpace(),
+        var accepted = com.jinloes.practice_plugin.catalog.ExerciseApproaches.interviewAccepted(exercise);
+        return withMeasuredComplexity(
+                result,
+                exercise.intendedTime(),
+                exercise.intendedSpace(),
+                accepted.map(com.jinloes.practice_plugin.catalog.ExerciseApproaches.Approach::time).orElse(null),
+                accepted.map(com.jinloes.practice_plugin.catalog.ExerciseApproaches.Approach::space).orElse(null),
                 workspace.resultDirectory());
     }
 
@@ -289,13 +295,24 @@ final class FullCheck {
             String intendedSpace,
             Path resultDirectory
     ) {
+        return withMeasuredComplexity(result, intendedTime, intendedSpace, null, null, resultDirectory);
+    }
+
+    static CheckResult withMeasuredComplexity(
+            CheckResult result,
+            String intendedTime,
+            String intendedSpace,
+            String acceptedTime,
+            String acceptedSpace,
+            Path resultDirectory
+    ) {
         if (result.status() != CheckResult.Status.PASSED) {
             return result;
         }
         try {
             return ComplexityAnalysis.read(resultDirectory)
                     .map(report -> result.withComplexity(
-                            report.render(intendedTime, intendedSpace)))
+                            report.render(intendedTime, intendedSpace, acceptedTime, acceptedSpace)))
                     .orElseGet(() -> result.withComplexity(
                             "Scaling measurement unavailable: the advisory probe did not produce a report."));
         } catch (IOException | RuntimeException failure) {

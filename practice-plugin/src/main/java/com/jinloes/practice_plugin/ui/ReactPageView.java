@@ -67,12 +67,21 @@ final class ReactPageView implements PageView {
                             + "if (window.practiceAttachSend) { window.practiceAttachSend(send); }"
                             + "else { window.practiceSend = send; }", cef.getURL(), 0);
                     ApplicationManager.getApplication().invokeLater(() -> {
-                        loaded = true;
-                        push();
+                        if (!disposed) {
+                            browser.setZoomLevel(1.0);
+                            loaded = true;
+                            push();
+                        }
                     });
                 }
             }
         }, browser.getCefBrowser());
+        browser.getComponent().addMouseWheelListener(event -> {
+            if (event.isControlDown() || event.isMetaDown()) {
+                event.consume();
+                resetZoom();
+            }
+        });
         var connection = ApplicationManager.getApplication().getMessageBus().connect(browser);
         connection.subscribe(LafManagerListener.TOPIC, source -> push());
         connection.subscribe(EditorColorsManager.TOPIC, (EditorColorsListener) scheme -> push());
@@ -94,9 +103,16 @@ final class ReactPageView implements PageView {
         if (!loaded || disposed || shown == null) {
             return;
         }
+        resetZoom();
         String state = PageJson.toJson(shown, PageJson.Theme.current());
         CefBrowser cef = browser.getCefBrowser();
         cef.executeJavaScript("window.practiceRender(" + state + ");", cef.getURL(), 0);
+    }
+
+    private void resetZoom() {
+        if (!disposed && browser.getZoomLevel() != 1.0) {
+            browser.setZoomLevel(1.0);
+        }
     }
 
     /** The bundled page, read once and shared by every view. */

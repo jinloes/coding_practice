@@ -21,12 +21,28 @@
     }
   ],
   "hints": [
-    "Rank points by squared distance; the square root is monotonic so it adds nothing.",
-    "Sorting everything finds the answer but does more work than needed. Keep only the best k candidates seen so far, ready to evict the worst of them.",
-    "Hold a max-heap of size k keyed by squared distance: a new point replaces the heap's farthest point when it is nearer. Intended complexity: O(n log k) time, which is O(n log n) when k grows with n as in the workload, and O(k) extra space."
+    "Compare squared distances x^2 + y^2 (in long to avoid overflow) so you never need a square root.",
+    "Maintain a max-heap of size at most k ordered by squared distance. Add each point and pop the farthest whenever the heap grows past k.",
+    "Interview-accepted complexity: O(n log k) time and O(k) space. Bonus optimal: Quickselect on squared distance finds the k closest points in O(n) average time and O(1) extra space."
   ],
   "inputSyntax": "Input: k, then the points as (x,y) pairs, for example: 2; (3,3) (1,-2) (-1,0) (5,1)",
   "sampleInput": "2; (3,3) (1,-2) (-1,0) (5,1)",
   "intendedTime": "O(n log n)",
-  "intendedSpace": "O(n)"
+  "intendedSpace": "O(n)",
+  "approaches": [
+    {
+      "name": "Max-Heap of Size k",
+      "tier": "interview-accepted",
+      "time": "O(n log k)",
+      "space": "O(k)",
+      "summary": "Maintain a max-heap of the k closest points by squared distance, evicting the farthest when size exceeds k."
+    },
+    {
+      "name": "Quickselect on Squared Distance",
+      "tier": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Partition the points array around a random pivot distance until the first k elements are the closest."
+    }
+  ]
 }

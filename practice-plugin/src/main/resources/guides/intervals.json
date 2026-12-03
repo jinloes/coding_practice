@@ -15,6 +15,7 @@
     "tweet-counts-by-frequency",
     "cinema-schedule-gaps",
     "range-module",
-    "subscription-cost-explorer"
+    "subscription-cost-explorer",
+    "studio-booking-scheduler"
   ]
 }

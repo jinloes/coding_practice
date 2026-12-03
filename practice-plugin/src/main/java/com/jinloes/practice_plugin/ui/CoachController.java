@@ -119,7 +119,15 @@ final class CoachController {
     }
 
     boolean isUnlocked(ManagedPracticeWorkspace.Attempt attempt, Exercise exercise) {
-        if (attempt == null || exercise == null || runnerRunning.getAsBoolean()) {
+        return attempt != null && exercise != null && !runnerRunning.getAsBoolean();
+    }
+
+    boolean hasChecked() {
+        return hasChecked(selectedAttempt.get(), selectedExercise.get());
+    }
+
+    boolean hasChecked(ManagedPracticeWorkspace.Attempt attempt, Exercise exercise) {
+        if (!isUnlocked(attempt, exercise)) {
             return false;
         }
         ManagedPracticeProgress.Entry entry = progress.entry(attempt.id(), exercise.id());
@@ -128,19 +136,20 @@ final class CoachController {
 
     String lockReason(ManagedPracticeWorkspace.Attempt attempt, Exercise exercise) {
         if (attempt == null || exercise == null) {
-            return "Start or resume an attempt and run Check to unlock the AI Coach.";
+            return "Start or resume an attempt to use the AI Coach.";
         }
         if (runnerRunning.getAsBoolean()) {
             return "Wait for the active check to finish before asking the AI Coach.";
         }
+        return "";
+    }
+
+    String postCheckLockReason(ManagedPracticeWorkspace.Attempt attempt, Exercise exercise) {
         ManagedPracticeProgress.Entry entry = progress.entry(attempt.id(), exercise.id());
         if ("CANCELLED".equals(entry.status) || "RUNNER_ERROR".equals(entry.status)) {
-            return "The last check did not complete. Run Check again to unlock the AI Coach.";
+            return "The last check did not complete. Run Check again to unlock Diagnose, Translate, and Compare.";
         }
-        if (entry.checkedFingerprint.isEmpty() || !isEligibleStatus(entry.status)) {
-            return "Run Check on this attempt at least once to unlock the AI Coach.";
-        }
-        return "";
+        return "Run Check on this attempt at least once to unlock Diagnose, Translate, and Compare.";
     }
 
     void ask(CoachPrompt.Mode mode, String followUp) {
@@ -150,6 +159,12 @@ final class CoachController {
             if (attempt != null) {
                 errorsByAttempt.put(attempt.id(), lockReason(attempt, exercise));
             }
+            refresh();
+            return;
+        }
+        boolean checked = hasChecked(attempt, exercise);
+        if (mode.requiresCheck() && !checked) {
+            errorsByAttempt.put(attempt.id(), postCheckLockReason(attempt, exercise));
             refresh();
             return;
         }
@@ -179,9 +194,11 @@ final class CoachController {
         List<CoachPrompt.Turn> history = progress.coachHistory(attempt.id(), exercise.id()).stream()
                 .map(turn -> new CoachPrompt.Turn(turn.role, turn.text))
                 .toList();
+        String status = checked ? entry.status : "NOT_CHECKED";
+        String details = checked ? entry.details : "";
+        String complexity = checked ? entry.complexity : "";
         String prompt = CoachPrompt.build(new CoachPrompt.Request(
-                exercise, mode, sourceCode, entry.status, entry.details, entry.complexity,
-                history, trimmedFollowUp));
+                exercise, mode, sourceCode, status, details, complexity, history, trimmedFollowUp));
 
         ManagedPracticeProgress.Data data = progress.getState();
         int timeout = ManagedPracticeProgress.validCoachTimeout(data.coachTimeoutSeconds)
@@ -347,9 +364,10 @@ final class CoachController {
         Exercise exercise = selectedExercise.get();
         ManagedPracticeWorkspace.Attempt attempt = selectedAttempt.get();
         boolean unlocked = isUnlocked(attempt, exercise);
+        boolean checked = hasChecked(attempt, exercise);
         String reason = unlocked ? "" : lockReason(attempt, exercise);
         boolean running = attempt != null && attempt.id().equals(activeAttemptId);
-        boolean stale = unlocked && (staleAttempts.contains(attempt.id()) || AttemptFiles.hasUnsavedChanges(attempt));
+        boolean stale = checked && (staleAttempts.contains(attempt.id()) || AttemptFiles.hasUnsavedChanges(attempt));
         String summary = "";
         List<PracticePage.CoachTurn> turns = List.of();
         String error = "";
@@ -365,7 +383,8 @@ final class CoachController {
         String modelLabel = model == null || model.isBlank() ? "CLI default" : model.strip();
         String attemptId = attempt == null ? null : attempt.id();
         return new PracticePage.Coach(
-                exercise, attemptId, passedIds.get(), unlocked, reason, running, summary, stale, error, modelLabel, turns);
+                exercise, attemptId, passedIds.get(), unlocked, checked, reason, running, summary, stale, error,
+                modelLabel, turns);
     }
 
     private static String checkSummary(ManagedPracticeProgress.Entry entry) {

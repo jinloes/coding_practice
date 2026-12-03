@@ -21,12 +21,28 @@
     }
   ],
   "hints": [
-    "Think about the very last move: it climbed either one stair or two. What does that say about the stair you came from?",
-    "The count for a staircase is the count for one stair fewer plus the count for two stairs fewer. Define the base cases for 0 and 1 stairs.",
-    "Roll two variables forward instead of storing a table, and use `long` arithmetic. Intended complexity: O(n) time and O(1) space for one call, where n is the number of stairs; the probe batches many maximum-size calls, so its size axis is the number of calls."
+    "To land on step i, your last move had to come from either step i - 1 or step i - 2.",
+    "Use a 1D array dp (or memoized recursion) where dp[0] = 1, dp[1] = 1, and dp[i] = dp[i - 1] + dp[i - 2].",
+    "Interview-accepted complexity: O(n) time and O(n) space. Bonus optimal: track only the last two step counts in two variables for O(n) time and O(1) extra space."
   ],
   "inputSyntax": "Input: the number of stairs from 0 to 90, for example: 10",
   "sampleInput": "10",
   "intendedTime": "O(n)",
-  "intendedSpace": "O(1)"
+  "intendedSpace": "O(1)",
+  "approaches": [
+    {
+      "name": "1D DP Array / Memoized Recursion",
+      "tier": "interview-accepted",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Compute ways(i) = ways(i - 1) + ways(i - 2) using memoization or a 1D array."
+    },
+    {
+      "name": "Rolling Two Variables",
+      "tier": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Track only the last two step counts in two variables."
+    }
+  ]
 }

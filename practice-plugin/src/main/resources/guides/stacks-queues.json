@@ -22,6 +22,7 @@
     "sliding-window-rate-limiter",
     "grid-snake-game",
     "nested-list-iterator",
-    "transactional-kv-store"
+    "transactional-kv-store",
+    "queue-from-stacks"
   ]
 }

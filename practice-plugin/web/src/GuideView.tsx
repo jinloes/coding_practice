@@ -1,8 +1,34 @@
-import { Badge, Group, NavLink, Paper, Progress, Stack, Text, Title } from '@mantine/core';
+import { Badge, Group, NavLink, Paper, Progress, Stack, Text, Title, Tooltip } from '@mantine/core';
 import { IconCircle, IconCircleCheckFilled } from '@tabler/icons-react';
 import { send } from './bridge';
 import { difficultyColor, Markdown, Memberships, SectionLabel } from './common';
-import type { Guide, GuideLevel, Membership } from './types';
+import type { Guide, GuideLevel, Membership, RecencyLevel } from './types';
+
+const RECENCY_META: Record<RecencyLevel, { label: string; filled: number; className: string }> = {
+  high: { label: 'Recent', filled: 3, className: 'recency-meter--high' },
+  medium: { label: 'Moderate', filled: 2, className: 'recency-meter--medium' },
+  low: { label: 'Older', filled: 1, className: 'recency-meter--low' },
+};
+
+function RecencyMeter({ level }: { level: RecencyLevel }) {
+  const meta = RECENCY_META[level];
+  return (
+    <Tooltip label={`Recency: ${meta.label}`} withArrow>
+      <span
+        className={`recency-meter ${meta.className}`}
+        role="img"
+        aria-label={`Recency: ${meta.label}`}
+      >
+        {[1, 2, 3].map((bar) => (
+          <span
+            key={bar}
+            className={bar <= meta.filled ? 'recency-bar recency-bar--filled' : 'recency-bar'}
+          />
+        ))}
+      </span>
+    </Tooltip>
+  );
+}
 
 export function GuideView({ guide }: { guide: Guide }) {
   const exercises = guide.levels.flatMap((level) => level.exercises);
@@ -33,6 +59,35 @@ export function GuideView({ guide }: { guide: Guide }) {
           aria-label="Guide progress"
         />
       </Paper>
+
+      {guide.recencyUpdatedAt && (
+        <Paper withBorder p="xs">
+          <Group justify="space-between" gap="xs" wrap="wrap">
+            <Text size="xs" fw={600}>
+              Recency signal · updated {guide.recencyUpdatedAt}
+            </Text>
+            <Group gap="xs">
+              <Group gap={4}>
+                <RecencyMeter level="high" />
+                <Text size="xs" c="dimmed">Recent</Text>
+              </Group>
+              <Group gap={4}>
+                <RecencyMeter level="medium" />
+                <Text size="xs" c="dimmed">Moderate</Text>
+              </Group>
+              <Group gap={4}>
+                <RecencyMeter level="low" />
+                <Text size="xs" c="dimmed">Older</Text>
+              </Group>
+            </Group>
+          </Group>
+          {guide.recencyNote && (
+            <Text size="xs" c="dimmed" mt={4}>
+              {guide.recencyNote}
+            </Text>
+          )}
+        </Paper>
+      )}
 
       <Markdown content={guide.lesson} />
 
@@ -72,6 +127,7 @@ function LevelSection({ level, kind }: { level: GuideLevel; kind: Guide['kind'] 
                 <IconCircle size={16} color="var(--mantine-color-dimmed)" aria-label="Not passed" />
               )
             }
+            rightSection={exercise.recency ? <RecencyMeter level={exercise.recency} /> : undefined}
             onClick={() => send({ type: 'selectExercise', id: exercise.id })}
           />
         ))

@@ -22,12 +22,28 @@
     }
   ],
   "hints": [
-    "Counting occurrences first reduces the problem to ranking distinct values by count.",
-    "Sorting every distinct value costs more than needed; keep only the best k seen so far in a min-heap ordered by count and evict the smallest when it grows past k.",
-    "Alternatively bucket values by their count and read buckets from the highest count down. Intended complexity: O(n log k) time, which is O(n) for a fixed k, and O(n) extra space for the counts; n is the length of the array."
+    "First count how many times each distinct value appears using a hash map.",
+    "Keep a min-heap of size at most k ordered by frequency, pushing each distinct entry and popping the least frequent whenever the heap exceeds k.",
+    "Interview-accepted complexity: O(n log k) time and O(n) space. Bonus optimal: group values into frequency buckets indexed 1..n and collect from the highest bucket down for O(n) time and O(n) space."
   ],
   "inputSyntax": "Input: the values followed by k, for example: [1, 1, 1, 2, 2, 3] 2",
   "sampleInput": "[1, 1, 1, 2, 2, 3] 2",
   "intendedTime": "O(n)",
-  "intendedSpace": "O(n)"
+  "intendedSpace": "O(n)",
+  "approaches": [
+    {
+      "name": "Frequency Map + Min-Heap",
+      "tier": "interview-accepted",
+      "time": "O(n log k)",
+      "space": "O(n)",
+      "summary": "Count frequencies in a hash map and retain the top k entries using a size-k min-heap."
+    },
+    {
+      "name": "Bucket Sort by Frequency",
+      "tier": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Group elements into frequency buckets indexed from 1..n and collect from the highest bucket down."
+    }
+  ]
 }
