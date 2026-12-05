@@ -1,0 +1,38 @@
+{
+  "id": "concatenated-words",
+  "title": "Concatenated Words",
+  "topics": [
+    "Dynamic Programming",
+    "Tries",
+    "Strings"
+  ],
+  "difficulty": "Hard",
+  "statement": "Given a list of distinct words, find the ones that are built entirely out of other words from the same list.\n\nContract\n- `List<String> findConcatenated(String[] words)` takes distinct non-empty lowercase words.\n- A word qualifies if it can be split into two or more pieces and every piece is a different, shorter word from the array (the word itself never counts as a piece).\n- A piece may be used any number of times within one word.\n- The result lists the qualifying words in ascending lexicographic order.\n- If no word qualifies, return an empty list.\n\nExamples\n- `[\"cat\", \"dog\", \"catdog\", \"dogcat\", \"catdogcat\", \"bird\"]` returns `[\"catdog\", \"catdogcat\", \"dogcat\"]`.\n- `[\"a\", \"b\", \"c\"]` returns `[]`.\n- `[\"x\", \"xx\", \"xxx\", \"xxxx\"]` returns `[\"xx\", \"xxx\", \"xxxx\"]`.\n",
+  "examples": [
+    {
+      "input": "words = [\"cat\", \"dog\", \"catdog\", \"dogcat\", \"catdogcat\", \"bird\"]",
+      "output": "[\"catdog\", \"catdogcat\", \"dogcat\"]"
+    },
+    {
+      "input": "words = [\"a\", \"b\", \"c\"]",
+      "output": "[]"
+    },
+    {
+      "input": "words = [\"x\", \"xx\", \"xxx\", \"xxxx\"]",
+      "output": "[\"xx\", \"xxx\", \"xxxx\"]"
+    }
+  ],
+  "hints": [
+    "For one word, ask: can the prefix of length i be split into array words? That is a classic segmentation DP.",
+    "Put all words in a hash set. For each word, run dp[i] = true if some j < i has dp[j] true and word[j..i) is in the set, while never using the whole word as a single piece.",
+    "Taking the longest or shortest matching piece greedily can fail (for example \"abcd\" with pieces ab, abc, cd). Use the DP, then sort the qualifying words at the end."
+  ],
+  "similar": [
+    "word-segmentation",
+    "prefix-tree"
+  ],
+  "inputSyntax": "Input: comma-separated words, for example: cat,dog,catdog,dogcat,catdogcat,bird",
+  "sampleInput": "cat,dog,catdog,dogcat,catdogcat,bird",
+  "intendedTime": "O(n^2)",
+  "intendedSpace": "O(n)"
+}

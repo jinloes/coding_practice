@@ -20,6 +20,15 @@
     "unique-permutations",
     "fixed-size-combinations",
     "subset-sum-decision",
-    "binary-wildcard-expansion"
+    "binary-wildcard-expansion",
+    "root-to-leaf-sum-paths",
+    "all-root-to-leaf-paths",
+    "sudoku-solver",
+    "fixed-count-combination-sum",
+    "factor-combinations",
+    "word-abbreviations",
+    "letter-case-permutations",
+    "partition-k-equal-subsets",
+    "word-squares"
   ]
 }

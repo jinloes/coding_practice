@@ -1,0 +1,53 @@
+{
+  "id": "find-all-duplicates",
+  "title": "Find All Duplicates in Range",
+  "topics": [
+    "Arrays",
+    "Hash Maps"
+  ],
+  "difficulty": "Medium",
+  "statement": "Report every value that shows up twice in an array whose values all fit its index range.\n\nContract\n- `numbers` has length `n` and every value lies in `1..n`; each value appears once or twice.\n- Return a `List<Integer>` of the values that appear twice, in ascending order. Return an empty list when there are none.\n- You may modify `numbers` in place; callers do not reuse it afterwards.\n- Throw `IllegalArgumentException` when `numbers` is null.\n\nExamples\n- `findDuplicates(new int[]{4, 3, 2, 7, 8, 2, 3, 1})` returns `[2, 3]`.\n- `findDuplicates(new int[]{1, 1, 2})` returns `[1]`.\n- `findDuplicates(new int[]{1})` returns `[]`.\n",
+  "examples": [
+    {
+      "input": "numbers = [4, 3, 2, 7, 8, 2, 3, 1]",
+      "output": "[2, 3]"
+    },
+    {
+      "input": "numbers = [1, 1, 2]",
+      "output": "[1]"
+    },
+    {
+      "input": "numbers = [1]",
+      "output": "[]"
+    }
+  ],
+  "hints": [
+    "Each value v in 1..n can be mapped to index v - 1, so the array itself can remember which values were already seen.",
+    "Keep a HashSet of seen values and record a value the second time it appears. Sort or scan to get ascending order.",
+    "Interview-accepted: HashSet of seen values, O(n) time and O(n) extra space. Bonus optimal: mark index v - 1 by adding n (or negating); a slot that is marked twice belongs to a duplicate. Scanning slots in order yields ascending output with O(1) extra space."
+  ],
+  "inputSyntax": "Input: the array values, for example: [4, 3, 2, 7, 8, 2, 3, 1]",
+  "sampleInput": "[4, 3, 2, 7, 8, 2, 3, 1]",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(1)",
+  "similar": [
+    "duplicate-in-range",
+    "duplicate-check"
+  ],
+  "approaches": [
+    {
+      "name": "Hash set of seen values",
+      "tier": "interview-accepted",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Track seen values in a set, collect a value when it is seen again, then sort the collected values."
+    },
+    {
+      "name": "In-place index marking",
+      "tier": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Mark slot v - 1 for each value v (add n or negate); slots marked twice identify duplicates, and a final scan emits them in ascending order."
+    }
+  ]
+}

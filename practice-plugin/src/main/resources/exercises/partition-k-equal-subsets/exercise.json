@@ -1,0 +1,38 @@
+{
+  "id": "partition-k-equal-subsets",
+  "title": "Partition Into K Equal Subsets",
+  "topics": [
+    "Backtracking",
+    "Dynamic Programming",
+    "Bit Manipulation"
+  ],
+  "difficulty": "Medium",
+  "statement": "Decide whether a list of positive integers can be split into exactly `k` groups that all have the same sum, using every number once.\n\nContract\n- `numbers` has between 1 and 16 elements, each between 1 and 10000; throw `IllegalArgumentException` for null, an empty array, a longer array, or an element outside that range.\n- `k` must be at least 1; throw `IllegalArgumentException` otherwise.\n- Every number belongs to exactly one group, and each of the `k` groups must be non-empty.\n- Return `true` when such a split exists with all group sums equal, otherwise `false`. When `k` exceeds the number of elements the answer is `false`.\n- The input array is not modified.\n\nExamples\n- `canPartition([4, 3, 2, 3, 5, 2, 1], 4)` returns `true` (groups `{5}`, `{1, 4}`, `{2, 3}`, `{2, 3}`).\n- `canPartition([1, 2, 3, 4], 3)` returns `false`.\n- `canPartition([7], 1)` returns `true`.\n",
+  "examples": [
+    {
+      "input": "numbers = [4, 3, 2, 3, 5, 2, 1], k = 4",
+      "output": "true"
+    },
+    {
+      "input": "numbers = [1, 2, 3, 4], k = 3",
+      "output": "false"
+    },
+    {
+      "input": "numbers = [7], k = 1",
+      "output": "true"
+    }
+  ],
+  "hints": [
+    "The total must be divisible by k, and no single number may exceed the target sum total / k. Check those first.",
+    "Track which numbers are already used in a bitmask. For each mask store how much of the current group is filled, and extend with any unused number that does not overflow the target.",
+    "A fully used mask means every group closed exactly. The scaling probe repeats one small fixed instance, so time grows linearly with size."
+  ],
+  "inputSyntax": "Input: k followed by the numbers, separated by spaces, for example: 4 4 3 2 3 5 2 1",
+  "sampleInput": "4 4 3 2 3 5 2 1",
+  "intendedTime": "O(1)",
+  "intendedSpace": "O(1)",
+  "similar": [
+    "equal-subset-partition",
+    "matchstick-square"
+  ]
+}

@@ -43,6 +43,15 @@
     "token-ttl-manager",
     "transactional-kv-store",
     "longest-buildable-palindrome",
-    "merge-user-accounts"
+    "merge-user-accounts",
+    "first-missing-positive",
+    "find-all-duplicates",
+    "missing-range-values",
+    "two-type-fruit-window",
+    "sort-chars-by-frequency",
+    "any-downward-path-sum-count",
+    "maximum-frequency-stack",
+    "longest-buildable-word",
+    "prefix-suffix-word-filter"
   ]
 }

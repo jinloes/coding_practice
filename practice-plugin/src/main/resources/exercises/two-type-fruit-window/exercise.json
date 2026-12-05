@@ -1,0 +1,37 @@
+{
+  "id": "two-type-fruit-window",
+  "title": "Two-Type Fruit Window",
+  "topics": [
+    "Sliding Window",
+    "Hash Maps"
+  ],
+  "difficulty": "Medium",
+  "statement": "A picker walks along a row of trees and carries two baskets, each holding one type of fruit. Find the longest stretch of consecutive trees that can be picked.\n\nContract\n- `trees[i]` is the integer fruit type of tree `i`; types may be negative or zero. The array may be empty.\n- Return the length of the longest contiguous subarray containing at most 2 distinct values.\n- Return `0` for an empty array.\n- Do not mutate the input array.\n\nExamples\n- `longestTwoTypes(new int[]{1, 2, 1})` returns `3`.\n- `longestTwoTypes(new int[]{0, 1, 2, 2})` returns `3`.\n- `longestTwoTypes(new int[]{1, 2, 3, 2, 2})` returns `4`.\n",
+  "examples": [
+    {
+      "input": "trees = [1, 2, 1]",
+      "output": "3"
+    },
+    {
+      "input": "trees = [0, 1, 2, 2]",
+      "output": "3"
+    },
+    {
+      "input": "trees = [1, 2, 3, 2, 2]",
+      "output": "4"
+    }
+  ],
+  "hints": [
+    "A window is valid when it holds at most two distinct values. Valid windows stay valid when you shrink them.",
+    "Expand the right end, tracking how many times each value occurs in the window. When a third value appears, advance the left end until one value disappears.",
+    "Use a map of counts and remove an entry when its count reaches zero; the map size is the number of distinct values. Intended complexity: O(n) time and O(1) extra space, since the map never holds more than three entries."
+  ],
+  "inputSyntax": "Input: the type IDs, for example: [1, 2, 3, 2, 2]",
+  "sampleInput": "[1, 2, 3, 2, 2]",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(1)",
+  "similar": [
+    "longest-k-distinct-substring",
+    "longest-unique-substring"
+  ]
+}

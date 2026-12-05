@@ -16,6 +16,8 @@
     "cinema-schedule-gaps",
     "range-module",
     "subscription-cost-explorer",
-    "studio-booking-scheduler"
+    "studio-booking-scheduler",
+    "interval-list-intersections",
+    "employee-free-time"
   ]
 }

@@ -1,0 +1,37 @@
+{
+  "id": "reshape-1d-to-2d",
+  "title": "Reshape 1D Array to 2D",
+  "topics": [
+    "Arrays",
+    "Matrices"
+  ],
+  "difficulty": "Easy",
+  "statement": "Arrange a flat list of values into a grid with a requested shape, filling one row at a time.\n\nContract\n- `values` may be empty; `rows` and `cols` are positive `int`s.\n- When `values.length == rows * cols`, return a new `rows x cols` array where `result[r][c] == values[r * cols + c]`.\n- Otherwise return an empty `new int[0][0]`.\n- Compute `rows * cols` without 32-bit overflow, and do not allocate the grid unless the shape fits.\n- Do not modify `values`, and do not share rows with it.\n- Throw `IllegalArgumentException` when `values` is null or `rows` or `cols` is not positive.\n\nExamples\n- `reshape(new int[]{1, 2, 3, 4, 5, 6}, 2, 3)` returns `[[1, 2, 3], [4, 5, 6]]`.\n- `reshape(new int[]{1, 2, 3}, 1, 3)` returns `[[1, 2, 3]]`.\n- `reshape(new int[]{1, 2, 3, 4}, 3, 2)` returns `[]` because 4 values cannot fill 3 x 2 cells.\n",
+  "examples": [
+    {
+      "input": "values = [1, 2, 3, 4, 5, 6], rows = 2, cols = 3",
+      "output": "[[1, 2, 3], [4, 5, 6]]"
+    },
+    {
+      "input": "values = [1, 2, 3], rows = 1, cols = 3",
+      "output": "[[1, 2, 3]]"
+    },
+    {
+      "input": "values = [1, 2, 3, 4], rows = 3, cols = 2",
+      "output": "[]"
+    }
+  ],
+  "hints": [
+    "First check that the number of cells equals the number of values; if not, there is nothing to build.",
+    "Cell (r, c) comes from index r * cols + c of the flat array.",
+    "Multiply rows and cols as long values before comparing, so huge shapes cannot overflow int, and only allocate the result after the check passes."
+  ],
+  "inputSyntax": "Input: the array values, then rows and cols, for example: [1, 2, 3, 4, 5, 6] 2 3",
+  "sampleInput": "[1, 2, 3, 4, 5, 6] 2 3",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(n)",
+  "similar": [
+    "spiral-order",
+    "zero-matrix-lines"
+  ]
+}

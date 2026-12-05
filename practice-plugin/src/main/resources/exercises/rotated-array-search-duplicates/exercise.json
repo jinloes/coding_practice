@@ -1,0 +1,37 @@
+{
+  "id": "rotated-array-search-duplicates",
+  "title": "Rotated Array Search With Duplicates",
+  "topics": [
+    "Binary Search",
+    "Arrays"
+  ],
+  "difficulty": "Medium",
+  "statement": "Search a rotated sorted array that may contain repeated values.\n\nContract\n- `numbers` was sorted in non-decreasing order and then rotated at an unknown pivot; it may be empty and may contain duplicates.\n- Return `true` if `target` appears in `numbers`, otherwise `false`.\n- Do not modify `numbers`.\n- Duplicates can hide which half is sorted, so the worst case (for example all values equal) is O(n); inputs with few duplicates should run in O(log n).\n\nExamples\n- `contains([2, 5, 6, 0, 0, 1, 2], 0)` returns `true`.\n- `contains([2, 5, 6, 0, 0, 1, 2], 3)` returns `false`.\n- `contains([1, 0, 1, 1, 1], 0)` returns `true`.\n",
+  "examples": [
+    {
+      "input": "numbers = [2, 5, 6, 0, 0, 1, 2], target = 0",
+      "output": "true"
+    },
+    {
+      "input": "numbers = [2, 5, 6, 0, 0, 1, 2], target = 3",
+      "output": "false"
+    },
+    {
+      "input": "numbers = [1, 0, 1, 1, 1], target = 0",
+      "output": "true"
+    }
+  ],
+  "hints": [
+    "In a rotated array without duplicates, at least one half around mid is sorted; compare numbers[lo] with numbers[mid] to find it.",
+    "With duplicates, numbers[lo] == numbers[mid] == numbers[hi] tells you nothing about which half is sorted.",
+    "When lo, mid and hi hold equal values (and none is the target), shrink both ends by one and continue. Typical inputs are O(log n); all-equal input degrades to O(n) with O(1) space."
+  ],
+  "inputSyntax": "Input: the rotated values followed by the target, for example: [2, 5, 6, 0, 0, 1, 2] 0",
+  "sampleInput": "[2, 5, 6, 0, 0, 1, 2] 0",
+  "intendedTime": "O(log n)",
+  "intendedSpace": "O(1)",
+  "similar": [
+    "rotated-array-search",
+    "rotated-array-minimum"
+  ]
+}

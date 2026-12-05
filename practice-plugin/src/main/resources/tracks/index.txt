@@ -1,6 +1,7 @@
 blind-75
 grind-75
 neetcode-150
+coding-patterns
 google
 apple
 atlassian

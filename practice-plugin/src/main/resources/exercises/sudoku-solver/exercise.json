@@ -1,0 +1,37 @@
+{
+  "id": "sudoku-solver",
+  "title": "Sudoku Solver",
+  "topics": [
+    "Backtracking",
+    "Matrices"
+  ],
+  "difficulty": "Hard",
+  "statement": "Complete a partly filled 9-by-9 Sudoku board in place, or report that it cannot be completed.\n\nContract\n- `board` is a 9-by-9 grid of characters: `'1'` to `'9'` for a given digit and `'.'` for an empty cell. Throw `IllegalArgumentException` if the board is null, is not 9 rows of 9 characters, or contains any other character.\n- A solved board has every row, every column and every one of the nine 3-by-3 boxes holding each digit `'1'` to `'9'` exactly once, and keeps every given digit.\n- If a solution exists, fill every empty cell of `board` with one valid solution and return `true`. If several solutions exist, any one is accepted.\n- If no solution exists (including when the given digits already repeat in a row, column or box), return `false` and leave `board` exactly as it was passed in.\n- A board that is already completely and validly filled returns `true` unchanged.\n\nExamples\n- A typical puzzle with 42 empty cells returns `true` and the board becomes a complete valid grid that keeps the givens.\n- A board whose first row is `12345678.` and whose last column contains a `9` in row 1 has an empty cell that no digit can fill, so it returns `false` and stays unchanged.\n- A full valid grid returns `true` and is unchanged.\n",
+  "examples": [
+    {
+      "input": "board = [\"34....7.5\", \"19.765...\", \"7.5..2...\", \"42..8..53\", \"...65..2.\", \"..3421987\", \".19.7.534\", \".76...2..\", \"5..2...7.\"]",
+      "output": "true, with every empty cell filled so that rows, columns and boxes each hold 1-9 once"
+    },
+    {
+      "input": "board = [\"12345678.\", \"........9\", \".........\", \".........\", \".........\", \".........\", \".........\", \".........\", \".........\"]",
+      "output": "false, board unchanged"
+    },
+    {
+      "input": "board = a complete valid grid",
+      "output": "true, board unchanged"
+    }
+  ],
+  "hints": [
+    "Find an empty cell, try each digit that does not already appear in its row, column or box, and recurse on the next empty cell.",
+    "If the recursion fails, put '.' back in the cell and try the next digit. Keeping boolean lookups for each row, column and box makes the legality check constant time. Remember to check that the given digits are consistent before starting, and return false without touching the board if they are not.",
+    "Choosing the empty cell with the fewest candidates prunes the search sharply. The search is exponential in the number of empty cells in the worst case, but the board is fixed at 81 cells. The scaling probe repeatedly solves one fixed puzzle (size repeats), so time grows linearly in size with constant extra space."
+  ],
+  "inputSyntax": "Input: nine 9-character rows separated by spaces, using digits 1-9 and . for blanks, for example: 34....7.5 19.765... 7.5..2... 42..8..53 ...65..2. ..3421987 .19.7.534 .76...2.. 5..2...7.",
+  "sampleInput": "34....7.5 19.765... 7.5..2... 42..8..53 ...65..2. ..3421987 .19.7.534 .76...2.. 5..2...7.",
+  "intendedTime": "O(1)",
+  "intendedSpace": "O(1)",
+  "similar": [
+    "sudoku-board-check",
+    "queens-placement"
+  ]
+}

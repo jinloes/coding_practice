@@ -1,0 +1,38 @@
+{
+  "id": "word-squares",
+  "title": "Word Squares",
+  "topics": [
+    "Backtracking",
+    "Tries",
+    "Strings"
+  ],
+  "difficulty": "Hard",
+  "statement": "Stack words into a square so that every row reads the same as the column with the same number.\n\nContract\n- `List<List<String>> wordSquares(String[] words)` takes distinct lowercase words that all have the same length `L`.\n- A word square is a sequence of exactly `L` words such that, for every `0 <= k < L`, the `k`-th word (row `k`) equals the string formed by the `k`-th character of each word from top to bottom (column `k`).\n- A word from the array may be used any number of times in one square.\n- Return every valid square, each as a list of its rows from top to bottom. Squares may be returned in any order; two squares are different if they differ in any row.\n- If there is no valid square, return an empty list.\n\nExamples\n- `[\"ab\", \"ba\"]` returns `[[\"ab\", \"ba\"], [\"ba\", \"ab\"]]`.\n- `[\"tap\", \"ape\", \"pea\", \"eat\", \"tea\"]` returns `[[\"tap\", \"ape\", \"pea\"], [\"ape\", \"pea\", \"eat\"], [\"eat\", \"ape\", \"tea\"]]` in any order.\n- `[\"aa\"]` returns `[[\"aa\", \"aa\"]]`.\n",
+  "examples": [
+    {
+      "input": "words = [\"ab\", \"ba\"]",
+      "output": "[[\"ab\", \"ba\"], [\"ba\", \"ab\"]]"
+    },
+    {
+      "input": "words = [\"tap\", \"ape\", \"pea\", \"eat\", \"tea\"]",
+      "output": "[[\"tap\", \"ape\", \"pea\"], [\"ape\", \"pea\", \"eat\"], [\"eat\", \"ape\", \"tea\"]] (any order)"
+    },
+    {
+      "input": "words = [\"aa\"]",
+      "output": "[[\"aa\", \"aa\"]]"
+    }
+  ],
+  "hints": [
+    "Once the first k rows are fixed, the next row must start with the k-th characters... read down: its first k letters are the (k+1)-th character of each placed row.",
+    "Build a map from every prefix to the words that start with it (or a trie storing the same lists). At depth k, form the required prefix from the placed rows and try only the words stored under it.",
+    "Backtrack: place a word, recurse, remove it. Stop when L rows are placed and record a copy. Prune immediately when the required prefix has no words."
+  ],
+  "similar": [
+    "grid-multi-word-search",
+    "prefix-tree"
+  ],
+  "inputSyntax": "Input: comma-separated words of equal length, for example: tap,ape,pea,eat,tea",
+  "sampleInput": "tap,ape,pea,eat,tea",
+  "intendedTime": "O(2^n)",
+  "intendedSpace": "O(n)"
+}

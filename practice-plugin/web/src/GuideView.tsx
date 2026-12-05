@@ -1,8 +1,13 @@
-import { Badge, Group, NavLink, Paper, Progress, Stack, Text, Title, Tooltip } from '@mantine/core';
+import { useState } from 'react';
+import { Badge, Group, NavLink, Paper, Progress, SegmentedControl, Stack, Text, Title, Tooltip } from '@mantine/core';
 import { IconCircle, IconCircleCheckFilled } from '@tabler/icons-react';
 import { send } from './bridge';
 import { difficultyColor, Markdown, Memberships, SectionLabel } from './common';
-import type { Guide, GuideLevel, Membership, RecencyLevel } from './types';
+import type { Guide, GuideExercise, GuideLevel, Membership, RecencyLevel } from './types';
+
+type SortMode = 'difficulty' | 'recency';
+
+const RECENCY_ORDER: RecencyLevel[] = ['high', 'medium', 'low'];
 
 const RECENCY_META: Record<RecencyLevel, { label: string; filled: number; className: string }> = {
   high: { label: 'Recent', filled: 3, className: 'recency-meter--high' },
@@ -31,8 +36,13 @@ function RecencyMeter({ level }: { level: RecencyLevel }) {
 }
 
 export function GuideView({ guide }: { guide: Guide }) {
-  const exercises = guide.levels.flatMap((level) => level.exercises);
-  const passed = exercises.filter((exercise) => exercise.passed).length;
+  const [sortBy, setSortBy] = useState<SortMode>('difficulty');
+  const exercisesWithDifficulty = guide.levels.flatMap((level) =>
+    level.exercises.map((exercise) => ({ ...exercise, difficulty: level.level })),
+  );
+  const passed = exercisesWithDifficulty.filter((exercise) => exercise.passed).length;
+  const hasRecency = exercisesWithDifficulty.some((exercise) => exercise.recency != null);
+  const effectiveSort: SortMode = hasRecency ? sortBy : 'difficulty';
   return (
     <Stack gap="md">
       <Stack gap={4}>
@@ -49,13 +59,13 @@ export function GuideView({ guide }: { guide: Guide }) {
             Progress
           </Text>
           <Text size="sm" c="dimmed">
-            {passed}/{exercises.length} passed
+            {passed}/{exercisesWithDifficulty.length} passed
           </Text>
         </Group>
         <Progress
           mt={6}
           color="teal"
-          value={exercises.length === 0 ? 0 : (100 * passed) / exercises.length}
+          value={exercisesWithDifficulty.length === 0 ? 0 : (100 * passed) / exercisesWithDifficulty.length}
           aria-label="Guide progress"
         />
       </Paper>
@@ -91,10 +101,118 @@ export function GuideView({ guide }: { guide: Guide }) {
 
       <Markdown content={guide.lesson} />
 
-      {guide.levels.map((level) => (
-        <LevelSection key={level.level} level={level} kind={guide.kind} />
-      ))}
+      {hasRecency && (
+        <Group justify="space-between" align="center" gap="xs">
+          <Text size="xs" fw={600} c="dimmed">
+            Sort problems
+          </Text>
+          <SegmentedControl
+            size="xs"
+            aria-label="Sort problems"
+            value={effectiveSort}
+            onChange={(value) => setSortBy(value as SortMode)}
+            data={[
+              { value: 'difficulty', label: 'Difficulty' },
+              { value: 'recency', label: 'Most recent' },
+            ]}
+          />
+        </Group>
+      )}
+
+      {effectiveSort === 'recency' ? (
+        <RecencySections exercises={exercisesWithDifficulty} />
+      ) : (
+        guide.levels.map((level) => (
+          <LevelSection key={level.level} level={level} kind={guide.kind} />
+        ))
+      )}
     </Stack>
+  );
+}
+
+type RatedExercise = GuideExercise & { difficulty: string };
+
+function RecencySections({ exercises }: { exercises: RatedExercise[] }) {
+  const unrated = exercises.filter((exercise) => exercise.recency == null);
+  return (
+    <>
+      {RECENCY_ORDER.map((level) => {
+        const items = exercises.filter((exercise) => exercise.recency === level);
+        const passed = items.filter((exercise) => exercise.passed).length;
+        const meta = RECENCY_META[level];
+        return (
+          <Stack key={level} gap={4}>
+            <Group gap="xs">
+              <RecencyMeter level={level} />
+              <Title order={5}>{meta.label}</Title>
+              <Badge color="gray" variant="light">
+                {passed}/{items.length} passed
+              </Badge>
+            </Group>
+            {items.length === 0 ? (
+              <Text size="sm" c="dimmed">
+                No {meta.label.toLowerCase()} problems in this track yet.
+              </Text>
+            ) : (
+              items.map((exercise) => (
+                <NavLink
+                  key={exercise.id}
+                  label={exercise.title}
+                  description={exercise.topics.join(' · ')}
+                  active={exercise.selected}
+                  variant="light"
+                  leftSection={
+                    exercise.passed ? (
+                      <IconCircleCheckFilled size={16} color="var(--mantine-color-teal-6)" aria-label="Passed" />
+                    ) : (
+                      <IconCircle size={16} color="var(--mantine-color-dimmed)" aria-label="Not passed" />
+                    )
+                  }
+                  rightSection={
+                    <Badge color={difficultyColor(exercise.difficulty)} variant="light" size="xs">
+                      {exercise.difficulty}
+                    </Badge>
+                  }
+                  onClick={() => send({ type: 'selectExercise', id: exercise.id })}
+                />
+              ))
+            )}
+          </Stack>
+        );
+      })}
+      {unrated.length > 0 && (
+        <Stack gap={4}>
+          <Group gap="xs">
+            <Title order={5}>Unrated</Title>
+            <Badge color="gray" variant="light">
+              {unrated.filter((exercise) => exercise.passed).length}/{unrated.length} passed
+            </Badge>
+          </Group>
+          {unrated.map((exercise) => (
+            <NavLink
+              key={exercise.id}
+              label={exercise.title}
+              description={exercise.topics.join(' · ')}
+              active={exercise.selected}
+              variant="light"
+              leftSection={
+                exercise.passed ? (
+                  <IconCircleCheckFilled size={16} color="var(--mantine-color-teal-6)" aria-label="Passed" />
+                ) : (
+                  <IconCircle size={16} color="var(--mantine-color-dimmed)" aria-label="Not passed" />
+                )
+              }
+              rightSection={
+                <Badge color={difficultyColor(exercise.difficulty)} variant="light" size="xs">
+                  {exercise.difficulty}
+                </Badge>
+              }
+              onClick={() => send({ type: 'selectExercise', id: exercise.id })}
+            />
+          ))}
+        </Stack>
+      )}
+    </>
   );
 }
 

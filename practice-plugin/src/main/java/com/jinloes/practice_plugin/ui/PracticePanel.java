@@ -141,7 +141,7 @@ final class PracticePanel extends JPanel implements Disposable, PracticeActions.
         }
 
         exercises = PracticeViews.exerciseList(
-                model, () -> passed, () -> guarded(this::startOrResume), filters::resetAll);
+                model, () -> passed, filters::selectedTrackRecency, () -> guarded(this::startOrResume), filters::resetAll);
         catalogPane = PracticeViews.catalogPane(filters, count, resetFilters, exercises);
         tabs.addTab("Problem", problem.component());
         tabs.addTab("Study Guide", guide.component());

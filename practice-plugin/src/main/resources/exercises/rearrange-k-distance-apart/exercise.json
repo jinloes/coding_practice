@@ -1,0 +1,38 @@
+{
+  "id": "rearrange-k-distance-apart",
+  "title": "Rearrange String K Distance Apart",
+  "topics": [
+    "Heaps",
+    "Greedy",
+    "Strings"
+  ],
+  "difficulty": "Hard",
+  "statement": "Rearrange the letters of a string so that equal letters are kept far enough apart.\n\nContract\n- Implement `String rearrange(String text, int k)` for a lowercase string `text` and a non-negative `k`.\n- Return any rearrangement of the characters of `text` in which every pair of equal characters at indices `i1 < i2` satisfies `i2 - i1 >= k`.\n- The result must use exactly the same characters, with the same counts, as `text`.\n- When no such rearrangement exists, return the empty string `\"\"`.\n- When `k <= 1` there is no spacing requirement, so any permutation (including `text` itself) is valid. An empty `text` returns `\"\"`.\n- Throw `IllegalArgumentException` when `text` is `null` or `k` is negative.\n\nExamples\n- `text = \"aabbcc\"`, `k = 3` can become `\"abcabc\"`.\n- `text = \"aaabc\"`, `k = 3` returns `\"\"` because the three `a` characters would need seven positions.\n- `text = \"abc\"`, `k = 0` may return `\"abc\"` or any other permutation.\n",
+  "examples": [
+    {
+      "input": "text = \"aabbcc\", k = 3",
+      "output": "any valid rearrangement, for example \"abcabc\""
+    },
+    {
+      "input": "text = \"aaabc\", k = 3",
+      "output": "\"\""
+    },
+    {
+      "input": "text = \"abc\", k = 0",
+      "output": "any permutation of \"abc\""
+    }
+  ],
+  "hints": [
+    "The most frequent letter is the hardest to place, so it should be placed as early as it is allowed to be.",
+    "Keep a max-heap of remaining letter counts and a queue of letters that are cooling down. Each step takes the most frequent available letter, and a letter placed at index i becomes available again at index i + k.",
+    "If the heap is empty while letters still wait in the queue, the answer is \"\". Intended complexity: O(n log 26), which is O(n) for a fixed alphabet, time and O(n) space for the output."
+  ],
+  "similar": [
+    "reorganize-adjacent-characters",
+    "task-cooldown-schedule"
+  ],
+  "inputSyntax": "Input: the text and k separated by a space, for example: aabbcc 3",
+  "sampleInput": "aabbcc 3",
+  "intendedTime": "O(n log n)",
+  "intendedSpace": "O(n)"
+}

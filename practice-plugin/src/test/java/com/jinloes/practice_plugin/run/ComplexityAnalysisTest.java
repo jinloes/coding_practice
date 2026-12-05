@@ -319,6 +319,52 @@ class ComplexityAnalysisTest {
     }
 
     @Test
+    void renderingIncludesDoublingRatioAndConstantSpaceBases() {
+        ComplexityReport linear = new ComplexityReport("call", "O(n) or O(n log n)", "O(n) or O(n log n)",
+                List.of(
+                        new ComplexityReport.Sample(1000, 100_000, 40_000, 100_000),
+                        new ComplexityReport.Sample(2000, 200_000, 80_000, 200_000),
+                        new ComplexityReport.Sample(4000, 400_000, 160_000, 400_000)),
+                "");
+        assertThat(linear.render("O(n)", "O(n)"))
+                .contains("Time basis: doubling n scaled runtime by 2.00x (ratios: 2.00x, 2.00x; 1.4x-2.6x -> O(n) or O(n log n))")
+                .contains("Space basis: doubling n scaled allocation by 2.00x (ratios: 2.00x, 2.00x; 1.4x-2.6x -> O(n) or O(n log n))")
+                .contains("Ask AI Coach for a line-by-line Big-O derivation.");
+
+        ComplexityReport constantSpace = new ComplexityReport("call", "O(1) or O(log n)", "O(1)",
+                List.of(
+                        new ComplexityReport.Sample(1000, 100_000, 512, 100_000),
+                        new ComplexityReport.Sample(2000, 105_000, 512, 105_000),
+                        new ComplexityReport.Sample(4000, 110_000, 512, 110_000)),
+                "");
+        assertThat(constantSpace.render("O(log n)", "O(1)"))
+                .contains("Time basis: doubling n scaled runtime by 1.05x (ratios: 1.05x, 1.05x; < 1.4x -> O(1) or O(log n))")
+                .contains("Space basis: peak allocation 512 B is below the 8 KiB constant-space threshold");
+
+        ComplexityReport aboveThresholdConstantSpace = new ComplexityReport("call", "O(n^2)", "O(1)",
+                List.of(
+                        new ComplexityReport.Sample(1000, 100_000, 10_000, 100_000),
+                        new ComplexityReport.Sample(2000, 400_000, 10_000, 400_000),
+                        new ComplexityReport.Sample(4000, 1_600_000, 10_000, 1_600_000)),
+                "");
+        assertThat(aboveThresholdConstantSpace.render("O(n^2)", "O(1)"))
+                .contains("Time basis: doubling n scaled runtime by 4.00x (ratios: 4.00x, 4.00x; 2.6x-6.0x -> O(n^2))")
+                .doesNotContain("Space basis:");
+
+        ComplexityReport superQuadratic = new ComplexityReport("call", "worse than O(n^2)", "O(1)",
+                List.of(
+                        new ComplexityReport.Sample(1000, 100_000, -1, 100_000),
+                        new ComplexityReport.Sample(2000, 700_000, -1, 700_000),
+                        new ComplexityReport.Sample(4000, 4_900_000, -1, 4_900_000)),
+                "");
+        assertThat(superQuadratic.render("O(n)", "O(1)"))
+                .contains("Time basis: doubling n scaled runtime by 7.00x (ratios: 7.00x, 7.00x; >= 6.0x -> worse than O(n^2))")
+                .doesNotContain("Space basis:");
+
+        assertThat(ComplexityAnalysis.growthBand("unknown")).isEmpty();
+    }
+
+    @Test
     void reportObjectsDefensivelyRejectInvalidConstruction() {
         assertThatThrownBy(() -> new ComplexityReport.Sample(0, 1, 1, 1))
                 .isInstanceOf(IllegalArgumentException.class);

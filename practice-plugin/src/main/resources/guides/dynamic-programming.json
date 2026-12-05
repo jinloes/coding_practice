@@ -38,6 +38,11 @@
     "microwave-timer-min-cost",
     "max-painting-profit",
     "longest-word-chain",
-    "weighted-job-scheduling"
+    "weighted-job-scheduling",
+    "partition-k-equal-subsets",
+    "ordered-combination-sum-count",
+    "count-longest-increasing-subsequences",
+    "unique-chars-across-substrings",
+    "concatenated-words"
   ]
 }

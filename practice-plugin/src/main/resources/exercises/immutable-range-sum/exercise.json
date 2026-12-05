@@ -1,0 +1,37 @@
+{
+  "id": "immutable-range-sum",
+  "title": "Immutable Range Sum Query",
+  "topics": [
+    "Prefix Sums",
+    "Arrays"
+  ],
+  "difficulty": "Easy",
+  "statement": "Build an object from a fixed array once, then answer many inclusive range-sum queries quickly.\n\nContract\n- `new Solution(numbers)` receives an array that may be empty; the constructor may do O(n) work.\n- `sumRange(left, right)` returns the sum of `numbers[left..right]` inclusive as a `long`, in O(1) time.\n- Sums can exceed the 32-bit range, so accumulate in `long`.\n- The object keeps its own copy of the data: later changes to the original array must not change query results, and the constructor must not modify the array.\n- Throw `IllegalArgumentException` when `numbers` is null, or when a query does not satisfy `0 <= left <= right < numbers.length`.\n\nExamples\n- With `numbers = [-2, 0, 3, -5, 2, -1]`, `sumRange(0, 2)` returns `1`.\n- With the same array, `sumRange(2, 5)` returns `-1`.\n- With the same array, `sumRange(0, 5)` returns `-3`.\n",
+  "examples": [
+    {
+      "input": "numbers = [-2, 0, 3, -5, 2, -1], sumRange(0, 2)",
+      "output": "1"
+    },
+    {
+      "input": "numbers = [-2, 0, 3, -5, 2, -1], sumRange(2, 5)",
+      "output": "-1"
+    },
+    {
+      "input": "numbers = [-2, 0, 3, -5, 2, -1], sumRange(0, 5)",
+      "output": "-3"
+    }
+  ],
+  "hints": [
+    "Adding up the range for every query costs O(n) each; precompute something once instead.",
+    "Let prefix[i] be the sum of the first i elements. Then the sum of numbers[left..right] is prefix[right + 1] - prefix[left].",
+    "Store the prefix sums in a long[] of length n + 1; an int[] can overflow even when every individual element fits in an int."
+  ],
+  "inputSyntax": "Input: the array values, then left and right, for example: [-2, 0, 3, -5, 2, -1] 0 2",
+  "sampleInput": "[-2, 0, 3, -5, 2, -1] 0 2",
+  "intendedTime": "O(1)",
+  "intendedSpace": "O(1)",
+  "similar": [
+    "subarray-sum-count",
+    "count-range-sums"
+  ]
+}

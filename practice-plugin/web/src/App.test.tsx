@@ -279,6 +279,17 @@ describe('App', () => {
     await user.click(screen.getByText('Move Zeroes'));
     expect(onSend).toHaveBeenCalledWith(JSON.stringify({ type: 'selectExercise', id: 'move-zeroes' }));
 
+    expect(screen.getByText('Sort problems')).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: 'Most recent' }));
+    expect(screen.getByRole('heading', { name: 'Recent' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Moderate' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Older' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Medium' })).not.toBeInTheDocument();
+    expect(screen.getAllByText('Easy')).toHaveLength(2);
+    expect(screen.getByText('Hard')).toBeInTheDocument();
+    await user.click(screen.getByText('Trapped Rainwater'));
+    expect(onSend).toHaveBeenCalledWith(JSON.stringify({ type: 'selectExercise', id: 'trapped-rainwater' }));
+
     act(() => {
       pushState({
         theme: THEME,
@@ -299,6 +310,7 @@ describe('App', () => {
         },
       });
     });
+    expect(screen.queryByText('Sort problems')).not.toBeInTheDocument();
     expect(screen.getByText('No Easy problems in this guide yet.')).toBeInTheDocument();
 
     act(() => {
@@ -606,8 +618,10 @@ describe('App', () => {
               '    524288         1193 us           792 B',
               '',
               'Time:  O(n) or O(n log n) (consistent with the intended O(n))',
+              'Time basis: doubling n scaled runtime by 2.00x (ratios: 2.51x, 2.00x; 1.4x-2.6x -> O(n) or O(n log n))',
               'Space: O(1) (consistent with the intended O(1))',
-              'Measured on this machine under load; it indicates growth, not proof of complexity.',
+              'Space basis: peak allocation 792 B is below the 8 KiB constant-space threshold',
+              'Measured on this machine under load (empirical benchmark, not static code analysis); it indicates growth, not proof of complexity. Use Ask AI Coach for a line-by-line Big-O derivation.',
             ].join('\n'),
           },
         },
@@ -618,8 +632,10 @@ describe('App', () => {
     expect(screen.getByText('All 12 supplied cases passed. This does not prove optimal complexity.')).toBeInTheDocument();
     expect(screen.getByText('O(n) or O(n log n)')).toBeInTheDocument();
     expect(screen.getByText('Matches intended O(n)')).toBeInTheDocument();
+    expect(screen.getByText('doubling n scaled runtime by 2.00x (ratios: 2.51x, 2.00x; 1.4x-2.6x -> O(n) or O(n log n))')).toBeInTheDocument();
     expect(screen.getByText('O(1)')).toBeInTheDocument();
     expect(screen.getByText('Matches intended O(1)')).toBeInTheDocument();
+    expect(screen.getByText('peak allocation 792 B is below the 8 KiB constant-space threshold')).toBeInTheDocument();
     expect(screen.getByText('524,288')).toBeInTheDocument();
     expect(screen.getByText('1193 us')).toBeInTheDocument();
     expect(screen.getByText('Raw output')).toBeInTheDocument();

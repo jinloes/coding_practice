@@ -1,7 +1,9 @@
 package com.jinloes.practice_plugin.run;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  * A measured scaling profile for one solution. The measurement is empirical, so the classes it
@@ -50,13 +52,51 @@ public record ComplexityReport(
             text.append(String.format("%10d  %14s  %14s%n",
                     sample.size(), time(sample.nanos()), bytes(sample.bytes())));
         }
-        text.append("\nTime:  ").append(timeClass).append(compare(timeClass, intendedTime, acceptedTime))
-                .append("\nSpace: ").append(spaceClass).append(compare(spaceClass, intendedSpace, acceptedSpace));
+        text.append("\nTime:  ").append(timeClass).append(compare(timeClass, intendedTime, acceptedTime));
+        String timeBasis = ratioBasis(timeClass, samples, samples.stream().map(Sample::nanos).toList(), "runtime");
+        if (!timeBasis.isEmpty()) {
+            text.append("\nTime basis: ").append(timeBasis);
+        }
+        text.append("\nSpace: ").append(spaceClass).append(compare(spaceClass, intendedSpace, acceptedSpace));
+        String spaceBasis = spaceBasis(spaceClass, samples);
+        if (!spaceBasis.isEmpty()) {
+            text.append("\nSpace basis: ").append(spaceBasis);
+        }
         if (!note.isBlank()) {
             text.append("\n").append(note);
         }
-        text.append("\nMeasured on this machine under load; it indicates growth, not proof of complexity.");
+        text.append("\nMeasured on this machine under load (empirical benchmark, not static code analysis); ")
+                .append("it indicates growth, not proof of complexity. ")
+                .append("Use Ask AI Coach for a line-by-line Big-O derivation.");
         return text.toString();
+    }
+
+    private static String spaceBasis(String spaceClass, List<Sample> samples) {
+        if ("O(1)".equals(spaceClass)) {
+            long peak = samples.stream().mapToLong(Sample::bytes).max().orElse(-1);
+            if (peak >= 0 && peak < ComplexityAnalysis.CONSTANT_SPACE_BYTES) {
+                return "peak allocation " + bytes(peak) + " is below the 8 KiB constant-space threshold";
+            }
+        }
+        return ratioBasis(spaceClass, samples, samples.stream().map(Sample::bytes).toList(), "allocation");
+    }
+
+    private static String ratioBasis(String growthClass, List<Sample> samples, List<Long> values, String metric) {
+        String band = ComplexityAnalysis.growthBand(growthClass);
+        if (band.isEmpty()) {
+            return "";
+        }
+        List<Double> ratios = ComplexityAnalysis.doublingRatios(samples, values);
+        if (ratios.size() < 2) {
+            return "";
+        }
+        double median = ComplexityAnalysis.median(ratios);
+        String joined = ratios.stream()
+                .map(r -> String.format(Locale.ROOT, "%.2fx", r))
+                .collect(Collectors.joining(", "));
+        return String.format(Locale.ROOT,
+                "doubling n scaled %s by %.2fx (ratios: %s; %s -> %s)",
+                metric, median, joined, band, growthClass);
     }
 
     private static String compare(String measured, String intended, String accepted) {

@@ -1,0 +1,39 @@
+{
+  "id": "prefix-suffix-word-filter",
+  "title": "Prefix and Suffix Word Filter",
+  "topics": [
+    "Tries",
+    "Hash Maps",
+    "Strings",
+    "Data Structures"
+  ],
+  "difficulty": "Hard",
+  "statement": "Build a lookup structure over a fixed word list that answers many prefix-and-suffix queries.\n\nContract\n- `Solution(String[] words)` stores a list of lowercase words; the index of a word is its position in the array.\n- `int find(String prefix, String suffix)` returns the largest index of a word that starts with `prefix` and ends with `suffix`, or `-1` if no word qualifies.\n- An empty `prefix` or an empty `suffix` matches every word on that side.\n- The prefix and suffix may overlap inside the word (for example `\"aba\"` starts with `\"ab\"` and ends with `\"ba\"`).\n- If the same word appears at several indices, the largest index counts.\n- The words never change after construction; `find` is called many times.\n\nExamples\n- With `words = [\"apple\", \"apply\", \"ample\"]`: `find(\"a\", \"e\")` returns `2`.\n- `find(\"ap\", \"ly\")` returns `1`.\n- `find(\"b\", \"e\")` returns `-1`.\n",
+  "examples": [
+    {
+      "input": "words = [\"apple\", \"apply\", \"ample\"], find(\"a\", \"e\")",
+      "output": "2"
+    },
+    {
+      "input": "words = [\"apple\", \"apply\", \"ample\"], find(\"ap\", \"ly\")",
+      "output": "1"
+    },
+    {
+      "input": "words = [\"apple\", \"apply\", \"ample\"], find(\"b\", \"e\")",
+      "output": "-1"
+    }
+  ],
+  "hints": [
+    "A query is a pair (prefix, suffix). How many such pairs can one word produce at most?",
+    "Precompute, for every word, every combination of one of its prefixes and one of its suffixes (including empty ones), and store the largest index per combination in a hash map keyed by prefix + separator + suffix.",
+    "Iterate words in index order and let later words overwrite earlier ones, so each key keeps the largest index. Queries become a single O(1) lookup after preprocessing."
+  ],
+  "similar": [
+    "prefix-tree",
+    "wildcard-word-dictionary"
+  ],
+  "inputSyntax": "Input: words|prefix/suffix queries, for example: apple,apply,ample|ap/le;ap/ly;b/e",
+  "sampleInput": "apple,apply,ample|ap/le;ap/ly;b/e",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(n)"
+}

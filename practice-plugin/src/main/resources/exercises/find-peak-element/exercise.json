@@ -1,0 +1,37 @@
+{
+  "id": "find-peak-element",
+  "title": "Find Peak Element",
+  "topics": [
+    "Binary Search",
+    "Arrays"
+  ],
+  "difficulty": "Medium",
+  "statement": "Find any local peak in an array whose neighbours always differ.\n\nContract\n- `numbers` has at least one element and `numbers[i] != numbers[i + 1]` for every valid `i`.\n- Return any index `i` whose value is strictly greater than each existing neighbour; treat positions outside the array as negative infinity.\n- Any valid peak index is accepted when several exist, and at least one always exists.\n- Throw `IllegalArgumentException` when `numbers` is empty.\n- Do not modify `numbers`.\n\nExamples\n- `findPeak([1, 2, 1, 3, 5, 6, 4])` returns `1` or `5`.\n- `findPeak([7, 3, 1])` returns `0`.\n- `findPeak([2, 9])` returns `1`.\n",
+  "examples": [
+    {
+      "input": "numbers = [1, 2, 1, 3, 5, 6, 4]",
+      "output": "1 or 5"
+    },
+    {
+      "input": "numbers = [7, 3, 1]",
+      "output": "0"
+    },
+    {
+      "input": "numbers = [2, 9]",
+      "output": "1"
+    }
+  ],
+  "hints": [
+    "Pick a middle index and compare it with its right neighbour.",
+    "If numbers[mid] < numbers[mid + 1] the slope rises, so a peak must exist to the right; otherwise one exists at mid or to the left.",
+    "Keep the range [lo, hi] and set hi = mid when the slope falls or lo = mid + 1 when it rises, until lo == hi. Intended complexity: O(log n) time and O(1) space."
+  ],
+  "inputSyntax": "Input: the values, for example: [1, 2, 1, 3, 5, 6, 4]",
+  "sampleInput": "[1, 2, 1, 3, 5, 6, 4]",
+  "intendedTime": "O(log n)",
+  "intendedSpace": "O(1)",
+  "similar": [
+    "mountain-array-peak",
+    "rotated-array-minimum"
+  ]
+}

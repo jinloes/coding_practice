@@ -1,0 +1,36 @@
+{
+  "id": "remove-list-value",
+  "title": "Remove Linked List Value",
+  "topics": [
+    "Linked Lists"
+  ],
+  "difficulty": "Easy",
+  "statement": "Delete every node that holds a given value from a singly linked list.\n\nContract\n- `head` may be null or may point to the first node of an acyclic list. Each node has an integer `value` and a mutable `next` reference.\n- Remove every node whose `value` equals `target` by relinking `next` pointers, and return the new head. Matching nodes may appear at the front, in the middle, at the end, or make up the whole list.\n- Surviving nodes keep their original relative order and must be the original node objects.\n- If nothing matches, the list is unchanged; if every node matches, return null.\n\nExamples\n- `1 -> 2 -> 6 -> 3 -> 6`, target 6, becomes `1 -> 2 -> 3`.\n- `7 -> 7 -> 7`, target 7, returns `null`.\n- An empty list returns `null`.\n",
+  "examples": [
+    {
+      "input": "head = 1 -> 2 -> 6 -> 3 -> 6, target = 6",
+      "output": "1 -> 2 -> 3"
+    },
+    {
+      "input": "head = 7 -> 7 -> 7, target = 7",
+      "output": "null"
+    },
+    {
+      "input": "head = null, target = 1",
+      "output": "null"
+    }
+  ],
+  "hints": [
+    "Deleting a node means the previous node's `next` must skip it, but the head has no previous node.",
+    "A dummy node placed before the head gives every real node a predecessor, so the head needs no special case.",
+    "Walk with a `prev` pointer: if `prev.next.value == target`, set `prev.next = prev.next.next` without advancing; otherwise advance. Return `dummy.next`. Intended complexity: O(n) time and O(1) space."
+  ],
+  "inputSyntax": "Input: the list values, a semicolon, then the target value, for example: [1, 2, 6, 3, 6]; 6",
+  "sampleInput": "[1, 2, 6, 3, 6]; 6",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(1)",
+  "similar": [
+    "deduplicate-linked-list",
+    "delete-linked-list-node"
+  ]
+}

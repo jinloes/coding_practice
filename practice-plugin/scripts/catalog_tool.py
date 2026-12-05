@@ -29,7 +29,7 @@ REQUIRED_EXERCISE_FILES = [
 ]
 TRACK_NOTE_SECTIONS = ("About this list", "What to expect", "How to prepare")
 GUIDE_LESSON_SECTIONS = ("How it works", "When to reach for it", "Common patterns", "Pitfalls")
-STUDY_LIST_IDS = {"blind-75", "grind-75", "neetcode-150"}
+STUDY_LIST_IDS = {"blind-75", "grind-75", "neetcode-150", "coding-patterns"}
 
 
 def plugin_root() -> Path:

@@ -1,0 +1,36 @@
+{
+  "id": "ordered-combination-sum-count",
+  "title": "Ordered Combination Sum Count",
+  "topics": [
+    "Dynamic Programming"
+  ],
+  "difficulty": "Medium",
+  "statement": "Count the sequences of allowed step sizes that add up to a target, where the same steps in a different order count as different sequences.\n\nContract\n- `numbers` holds 1 to 50 distinct positive integers; throw `IllegalArgumentException` for null, an empty array, a longer array, a non-positive element, or duplicates.\n- `target` is between 0 and 100000; throw `IllegalArgumentException` otherwise.\n- Each number may be used any number of times in a sequence.\n- Return the number of ordered sequences whose elements sum to `target` as a `long`. The empty sequence counts as the single way to reach `0`.\n- Inputs are chosen so the answer fits in a `long`. The input array is not modified.\n\nExamples\n- `countOrdered([1, 2, 3], 4)` returns `7`.\n- `countOrdered([2], 3)` returns `0`.\n- `countOrdered([5], 0)` returns `1`.\n",
+  "examples": [
+    {
+      "input": "numbers = [1, 2, 3], target = 4",
+      "output": "7"
+    },
+    {
+      "input": "numbers = [2], target = 3",
+      "output": "0"
+    },
+    {
+      "input": "numbers = [5], target = 0",
+      "output": "1"
+    }
+  ],
+  "hints": [
+    "Let ways[t] be the number of ordered sequences summing to t. The last element of such a sequence is one of the numbers.",
+    "ways[0] = 1, and ways[t] is the sum of ways[t - x] over every number x not larger than t.",
+    "Fill the table from 0 up to target with the target loop outside and the numbers loop inside; swapping the loops would count unordered combinations instead."
+  ],
+  "inputSyntax": "Input: target followed by the distinct numbers, separated by spaces, for example: 4 1 2 3",
+  "sampleInput": "4 1 2 3",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(n)",
+  "similar": [
+    "coin-change-ways",
+    "combination-sum"
+  ]
+}

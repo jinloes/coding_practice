@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 190" width="380" height="190">
+  <title>Reshape 1D Array to 2D: [1, 2, 3, 4, 5, 6] with rows = 2, cols = 3 becomes [[1, 2, 3], [4, 5, 6]]</title>
+  <rect width="380" height="190" rx="6" fill="#f8f9fa"/>
+  <text x="190" y="22" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#1e293b">Example 1: rows = 2, cols = 3</text>
+  <rect x="35" y="40" width="50" height="30" fill="#bfdbfe" stroke="#2563eb" stroke-width="1.8"/>
+  <rect x="85" y="40" width="50" height="30" fill="#bfdbfe" stroke="#2563eb" stroke-width="1.8"/>
+  <rect x="135" y="40" width="50" height="30" fill="#bfdbfe" stroke="#2563eb" stroke-width="1.8"/>
+  <rect x="185" y="40" width="50" height="30" fill="#fde68a" stroke="#d97706" stroke-width="1.8"/>
+  <rect x="235" y="40" width="50" height="30" fill="#fde68a" stroke="#d97706" stroke-width="1.8"/>
+  <rect x="285" y="40" width="50" height="30" fill="#fde68a" stroke="#d97706" stroke-width="1.8"/>
+  <text x="60" y="60" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#1e3a8a">1</text>
+  <text x="110" y="60" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#1e3a8a">2</text>
+  <text x="160" y="60" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#1e3a8a">3</text>
+  <text x="210" y="60" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#78350f">4</text>
+  <text x="260" y="60" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#78350f">5</text>
+  <text x="310" y="60" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#78350f">6</text>
+  <text x="190" y="95" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" fill="#475569">↓ fill row by row</text>
+  <rect x="85" y="110" width="50" height="30" fill="#bfdbfe" stroke="#2563eb" stroke-width="1.8"/>
+  <rect x="135" y="110" width="50" height="30" fill="#bfdbfe" stroke="#2563eb" stroke-width="1.8"/>
+  <rect x="185" y="110" width="50" height="30" fill="#bfdbfe" stroke="#2563eb" stroke-width="1.8"/>
+  <rect x="85" y="140" width="50" height="30" fill="#fde68a" stroke="#d97706" stroke-width="1.8"/>
+  <rect x="135" y="140" width="50" height="30" fill="#fde68a" stroke="#d97706" stroke-width="1.8"/>
+  <rect x="185" y="140" width="50" height="30" fill="#fde68a" stroke="#d97706" stroke-width="1.8"/>
+  <text x="110" y="130" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#1e3a8a">1</text>
+  <text x="160" y="130" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#1e3a8a">2</text>
+  <text x="210" y="130" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#1e3a8a">3</text>
+  <text x="110" y="160" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#78350f">4</text>
+  <text x="160" y="160" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#78350f">5</text>
+  <text x="210" y="160" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#78350f">6</text>
+</svg>

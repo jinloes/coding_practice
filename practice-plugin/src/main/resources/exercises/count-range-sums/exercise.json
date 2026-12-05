@@ -1,0 +1,36 @@
+{
+  "id": "count-range-sums",
+  "title": "Count of Range Sums",
+  "topics": [
+    "Prefix Sums",
+    "Arrays"
+  ],
+  "difficulty": "Hard",
+  "statement": "Count the contiguous non-empty subarrays whose sum lies inside an inclusive range.\n\nContract\n- `numbers` has between 1 and 100,000 elements; throw `IllegalArgumentException` for null or an empty or longer array. Values may be any `int`.\n- `lower` and `upper` are `long` bounds, and the range is inclusive on both ends. Throw `IllegalArgumentException` when `lower > upper`.\n- A subarray is a non-empty run of consecutive elements; subarrays at different positions are counted separately even when their contents are equal.\n- Sums can exceed the 32-bit range, so compute them with `long` arithmetic.\n- Return the number of qualifying subarrays as a `long`. The input array is not modified.\n\nExamples\n- `countRangeSums([-2, 5, -1], -2, 2)` returns `3`.\n- `countRangeSums([0], 0, 0)` returns `1`.\n- `countRangeSums([1, 2, 3], 3, 5)` returns `3`.\n",
+  "examples": [
+    {
+      "input": "numbers = [-2, 5, -1], lower = -2, upper = 2",
+      "output": "3"
+    },
+    {
+      "input": "numbers = [0], lower = 0, upper = 0",
+      "output": "1"
+    },
+    {
+      "input": "numbers = [1, 2, 3], lower = 3, upper = 5",
+      "output": "3"
+    }
+  ],
+  "hints": [
+    "With prefix sums P, the sum of the subarray i..j-1 is P[j] - P[i]. You need pairs i < j with lower <= P[j] - P[i] <= upper.",
+    "Counting pairs in index order is an inversion-style problem: split the prefix array in half, count cross pairs, then merge so each half is sorted.",
+    "During the merge, for each right-half value P[j] advance two pointers over the sorted left half: one to the first P[i] >= P[j] - upper and one to the first P[i] > P[j] - lower. The gap between them is the count for j."
+  ],
+  "inputSyntax": "Input: lower and upper followed by the numbers, separated by spaces, for example: -2 2 -2 5 -1",
+  "sampleInput": "-2 2 -2 5 -1",
+  "intendedTime": "O(n log n)",
+  "intendedSpace": "O(n)",
+  "similar": [
+    "subarray-sum-count"
+  ]
+}

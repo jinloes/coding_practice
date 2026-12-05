@@ -8,19 +8,25 @@ import com.jinloes.practice_plugin.catalog.ExerciseCatalog.Exercise;
 import com.jinloes.practice_plugin.catalog.GuideCatalog;
 import com.jinloes.practice_plugin.catalog.GuideCatalog.Guide;
 import com.jinloes.practice_plugin.catalog.TrackCatalog;
+import com.jinloes.practice_plugin.catalog.TrackRecency;
+import com.jinloes.practice_plugin.catalog.TrackRecency.Level;
+import com.jinloes.practice_plugin.catalog.TrackRecency.Recency;
 import org.jetbrains.annotations.NotNull;
 
 import javax.swing.JPanel;
 import java.awt.GridLayout;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
 /**
- * The exercise search box and guide, practice track, topic, difficulty, and progress filters above the
+ * The exercise search box and guide, practice track, topic, difficulty, progress, and sort controls above the
  * catalog list.
  */
 final class ExerciseFilters {
+    static final String SORT_DEFAULT = "Default order";
+    static final String SORT_RECENT = "Most recent";
     private static final String ALL_GUIDES = "All guides";
     private static final String ALL_TRACKS = "All tracks";
 
@@ -30,8 +36,10 @@ final class ExerciseFilters {
     private final ComboBox<String> difficulty = new ComboBox<>();
     private final ComboBox<String> progress =
             new ComboBox<>(new String[]{"All progress", "Passed before", "Not passed"});
+    private final ComboBox<String> sort = new ComboBox<>(new String[]{SORT_DEFAULT, SORT_RECENT});
     private final SearchTextField search = new SearchTextField(false);
 
+    private Recency activeTrackRecency;
     private boolean mutating;
     private Runnable onFilterChange = () -> {};
     private Runnable onCollectionChange = () -> {};
@@ -46,6 +54,7 @@ final class ExerciseFilters {
         TrackCatalog.all().forEach(track::addItem);
         track.setRenderer(PracticeViews.labelled(Guide.class, Guide::title));
         track.setToolTipText("Hand-curated practice tracks such as Blind 75 and company lists; not official question lists");
+        track.addActionListener(_ -> syncSortAvailability());
         topic.addItem("All topics");
         ExerciseCatalog.all().stream()
                 .flatMap(exercise -> exercise.topics().stream())
@@ -59,20 +68,25 @@ final class ExerciseFilters {
         topic.getAccessibleContext().setAccessibleName("Topic filter");
         difficulty.getAccessibleContext().setAccessibleName("Difficulty filter");
         progress.getAccessibleContext().setAccessibleName("Progress filter");
+        sort.getAccessibleContext().setAccessibleName("Sort order");
+        syncSortAvailability();
     }
 
-    /** Adds the search row, the guide and track row, then the filter row, to a one-column header. */
+    /** Adds the search row, the guide and track row, then the filter and sort rows, to a one-column header. */
     void addTo(JPanel header) {
         header.add(search);
         JPanel collections = new JPanel(new GridLayout(1, 2, 4, 0));
         collections.add(guide);
         collections.add(track);
         header.add(collections);
-        JPanel filters = new JPanel(new GridLayout(1, 3, 4, 0));
-        filters.add(topic);
-        filters.add(difficulty);
-        filters.add(progress);
-        header.add(filters);
+        JPanel primaryFilters = new JPanel(new GridLayout(1, 2, 4, 0));
+        primaryFilters.add(topic);
+        primaryFilters.add(difficulty);
+        header.add(primaryFilters);
+        JPanel secondaryFilters = new JPanel(new GridLayout(1, 2, 4, 0));
+        secondaryFilters.add(progress);
+        secondaryFilters.add(sort);
+        header.add(secondaryFilters);
     }
 
     void onChange(Runnable changed) {
@@ -88,6 +102,11 @@ final class ExerciseFilters {
             }
         });
         progress.addActionListener(_ -> {
+            if (!mutating) {
+                changed.run();
+            }
+        });
+        sort.addActionListener(_ -> {
             if (!mutating) {
                 changed.run();
             }
@@ -133,10 +152,25 @@ final class ExerciseFilters {
         return selected != null ? selected : selectedTrack();
     }
 
+    /** Recency ratings for the currently selected practice track, or null when unavailable. */
+    Recency selectedTrackRecency() {
+        return activeTrackRecency;
+    }
+
+    boolean isSortByRecentEnabled() {
+        return sort.isEnabled();
+    }
+
+    boolean isSortByRecent() {
+        return sort.isEnabled() && SORT_RECENT.equals(sort.getSelectedItem());
+    }
+
     /**
      * The exercises to list: the selected guide's, else the selected track's, easiest first,
      * or the whole catalog in its own order. A selected track also narrows a selected guide
-     * to the problems both share. The other filters then narrow the result.
+     * to the problems both share. The other filters then narrow the result, and when the
+     * selected track has recency ratings and "Most recent" is chosen, results are stably
+     * ordered Recent, Moderate, Older, then unrated.
      */
     List<Exercise> visible(Set<String> passed) {
         Guide shown = shownGuide();
@@ -144,10 +178,38 @@ final class ExerciseFilters {
         Set<String> trackIds = selectedTrack == null ? null
                 : selectedTrack.exercises().stream().map(Exercise::id).collect(java.util.stream.Collectors.toSet());
         List<Exercise> candidates = shown == null ? ExerciseCatalog.all() : shown.exercises();
-        return candidates.stream()
+        var filtered = candidates.stream()
                 .filter(exercise -> trackIds == null || trackIds.contains(exercise.id()))
-                .filter(exercise -> matches(exercise, passed.contains(exercise.id())))
-                .toList();
+                .filter(exercise -> matches(exercise, passed.contains(exercise.id())));
+        if (isSortByRecent() && activeTrackRecency != null) {
+            Recency recency = activeTrackRecency;
+            filtered = filtered.sorted(Comparator.comparingInt(exercise -> recencyRank(recency, exercise)));
+        }
+        return filtered.toList();
+    }
+
+    private static int recencyRank(Recency recency, Exercise exercise) {
+        Level level = recency.levelOf(exercise.id());
+        return level == null ? Level.values().length : level.ordinal();
+    }
+
+    private void syncSortAvailability() {
+        Guide selected = selectedTrack();
+        activeTrackRecency = selected == null ? null : TrackRecency.forTrack(selected.id()).orElse(null);
+        boolean available = activeTrackRecency != null;
+        sort.setEnabled(available);
+        sort.setToolTipText(available
+                ? "Sort by the selected track's recency signal"
+                : "Select a track with recency ratings to sort by recent");
+        if (!available && sort.getSelectedIndex() != 0) {
+            boolean previous = mutating;
+            mutating = true;
+            try {
+                sort.setSelectedIndex(0);
+            } finally {
+                mutating = previous;
+            }
+        }
     }
 
     void selectGuide(String id) {
@@ -190,7 +252,8 @@ final class ExerciseFilters {
                 || track.getSelectedIndex() != 0
                 || topic.getSelectedIndex() != 0
                 || difficulty.getSelectedIndex() != 0
-                || progress.getSelectedIndex() != 0;
+                || progress.getSelectedIndex() != 0
+                || isSortByRecent();
     }
 
     void resetAll() {
@@ -214,6 +277,7 @@ final class ExerciseFilters {
             topic.setSelectedIndex(0);
             difficulty.setSelectedIndex(0);
             progress.setSelectedIndex(0);
+            sort.setSelectedIndex(0);
         } finally {
             mutating = false;
         }
@@ -266,6 +330,10 @@ final class ExerciseFilters {
 
     void selectProgress(String value) {
         progress.setSelectedItem(value);
+    }
+
+    void selectSort(String value) {
+        sort.setSelectedItem(value);
     }
 
     void setSearchText(String value) {

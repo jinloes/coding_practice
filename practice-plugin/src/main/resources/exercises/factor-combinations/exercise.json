@@ -1,0 +1,37 @@
+{
+  "id": "factor-combinations",
+  "title": "Factor Combinations",
+  "topics": [
+    "Backtracking",
+    "Math"
+  ],
+  "difficulty": "Medium",
+  "statement": "Find every way to write `n` as a product of two or more factors, where each factor is greater than 1 and less than `n`.\n\nContract\n- `n` must be at least 1; throw `IllegalArgumentException` otherwise.\n- Every factor in a combination is between 2 and `n - 1` inclusive, and the factors multiply to exactly `n`.\n- Each combination is listed in ascending order, and two combinations that use the same factors in a different order count as one.\n- A combination must contain at least two factors, so `n` itself is never a combination.\n- The outer list may be in any order. Return an empty list when `n` is 1, 2, 3, or any prime.\n\nExamples\n- `factorCombinations(12)` returns `[[2, 2, 3], [2, 6], [3, 4]]` in any order.\n- `factorCombinations(8)` returns `[[2, 2, 2], [2, 4]]` in any order.\n- `factorCombinations(13)` returns `[]`.\n",
+  "examples": [
+    {
+      "input": "n = 12",
+      "output": "[[2, 2, 3], [2, 6], [3, 4]]"
+    },
+    {
+      "input": "n = 8",
+      "output": "[[2, 2, 2], [2, 4]]"
+    },
+    {
+      "input": "n = 13",
+      "output": "[]"
+    }
+  ],
+  "hints": [
+    "Pick factors in non-decreasing order so that [2, 6] and [6, 2] cannot both appear.",
+    "Recurse on the remaining quotient: for each factor f from the last factor up to sqrt(remaining) that divides it, record the current list plus f and the cofactor, then keep splitting the cofactor with factors of at least f.",
+    "Stopping the factor loop at sqrt(remaining) keeps the search small. The scaling probe repeatedly factors one fixed number and keeps the answers, so time and retained output grow linearly with size."
+  ],
+  "inputSyntax": "Input: one integer n, for example: 36",
+  "sampleInput": "36",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(n)",
+  "similar": [
+    "combination-sum",
+    "enumerate-primes"
+  ]
+}

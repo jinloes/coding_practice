@@ -1,0 +1,37 @@
+{
+  "id": "is-subsequence-check",
+  "title": "Is Subsequence",
+  "topics": [
+    "Strings",
+    "Two Pointers"
+  ],
+  "difficulty": "Easy",
+  "statement": "Decide whether one string can be obtained from another by deleting characters.\n\nContract\n- `needle` and `haystack` are non-null strings; either may be empty.\n- Return `true` if `needle` can be formed by deleting zero or more characters from `haystack` without reordering the remaining characters.\n- The empty `needle` is a subsequence of every string, including the empty one.\n- Comparison is case-sensitive and each haystack character can be used at most once.\n\nExamples\n- `isSubsequence(\"ace\", \"abcde\")` returns `true`.\n- `isSubsequence(\"aec\", \"abcde\")` returns `false`.\n- `isSubsequence(\"\", \"xyz\")` returns `true`.\n",
+  "examples": [
+    {
+      "input": "needle = \"ace\", haystack = \"abcde\"",
+      "output": "true"
+    },
+    {
+      "input": "needle = \"aec\", haystack = \"abcde\"",
+      "output": "false"
+    },
+    {
+      "input": "needle = \"\", haystack = \"xyz\"",
+      "output": "true"
+    }
+  ],
+  "hints": [
+    "Order matters: once a needle character is matched, the next one must be found strictly later in the haystack.",
+    "Walk the haystack with one pointer and keep a second pointer into the needle that advances only on a match.",
+    "The needle is a subsequence exactly when the needle pointer reaches the needle length. Intended complexity: O(n) time over the haystack and O(1) extra space."
+  ],
+  "inputSyntax": "Input: needle and haystack separated by a space; use - for an empty string, for example: ace abcde",
+  "sampleInput": "ace abcde",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(1)",
+  "similar": [
+    "distinct-subsequence-count",
+    "longest-common-subsequence"
+  ]
+}

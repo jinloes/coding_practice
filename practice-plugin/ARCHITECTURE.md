@@ -173,7 +173,7 @@ fingerprints the solution together with the exercise revision and correctness
 tests.
 
 `PracticeModuleWorkspace` projects a managed attempt into the current IDE as a
-non-persistent Java module. It selects a usable JDK, applies Java 17 language
+non-persistent Java module. It selects a usable JDK, applies Java 21 language
 level, manages compiler output, extracts example libraries, creates temporary
 example harnesses, and tracks temporary run configurations. It delegates
 marker-based ownership of harness and module-output directories to
@@ -276,7 +276,7 @@ contract because every existing attempt contains it.
 2. `PracticeModuleWorkspace` creates a marked temporary harness and extracts
    bundled AssertJ libraries.
 3. The learner solution and generated `ExampleRunner` compile with
-   `javac --release 17`.
+   `javac --release 21`.
 4. A temporary native Application run configuration starts under Run or Debug.
 5. No arguments run AssertJ-backed visible examples. One joined input argument
    runs the parser and prints the learner result without embedding a hidden
@@ -292,7 +292,7 @@ These runs are exploratory and never update correctness progress.
 2. `VerificationWorkspace` builds a unique marked workspace from the saved
    solution and bundled verification libraries.
 3. A child `VerificationMain` coordinator JVM compiles sources with
-   `javac --release 17`, runs `JUnitSuiteRunner` in a heap-bounded child JVM,
+   `javac --release 21`, runs `JUnitSuiteRunner` in a heap-bounded child JVM,
    and—when every test passes—runs the advisory `ComplexityProbe` in a separate
    child JVM.
    Setup has a 60-second deadline and testing retains the configured suite
@@ -339,7 +339,7 @@ unmarked directories.
 The standalone Gradle build:
 
 - compiles plugin code with a JDK 25 toolchain and `verificationRunner` with
-  `--release 17`;
+  `--release 21`;
 - resolves `exampleLibraries` and `verificationLibraries`, packages their jars
   (plus `verification-runner.jar`) without duplicating shared jars, and
   generates `index.txt` manifests;
@@ -364,4 +364,4 @@ library index.
 - Generated directories require ownership markers before cleanup.
 - Legacy formats remain readable until an explicit compatibility decision and
   migration removes them.
-- Exercise tests and runners compile against Java 17 and AssertJ.
+- Exercise tests and runners compile against Java 21 and AssertJ.

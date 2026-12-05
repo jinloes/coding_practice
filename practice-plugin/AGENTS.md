@@ -108,7 +108,7 @@ change, run the full suite with the coverage gate:
 ## Java And Test Conventions
 
 - Plugin development uses JDK 25. Generated learner code and verification use
-  Java 17 (`--release 17`).
+  Java 21 (`--release 21`).
 - Use JUnit Jupiter. Do not add JUnit 4 assertions or Hamcrest.
 - The runtime-only JUnit 4 dependency in `build.gradle` is permitted only for
   IntelliJ fixture bootstrap compatibility.
@@ -127,6 +127,14 @@ Authoring invariants for exercises (`src/main/resources/exercises/<id>/`,
 `../.github/instructions/practice-plugin-content.instructions.md` and the
 "Adding ..." sections of `CODE-MAP.md`. Read them before adding or modifying
 catalog content.
+
+- **Contract-clause test coverage:** Every requirement in an exercise's
+  `Contract` section (each validation/exception branch, boundary/empty case,
+  input-immutability or defensive-copy guarantee, exact/64-bit arithmetic rule,
+  and every comparator/tie-breaking key) must be enforced by a dedicated test in
+  `CorrectnessTest.java`. Multi-key tie-breakers must use **anti-correlated**
+  inputs where higher-priority keys disagree with later tie-breakers and
+  insertion order, so omitting any comparator clause fails the suite.
 
 ## Repository Hygiene
 

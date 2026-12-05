@@ -1,0 +1,37 @@
+{
+  "id": "zigzag-level-order",
+  "title": "Zigzag Level Order Traversal",
+  "topics": [
+    "Binary Trees",
+    "Queues"
+  ],
+  "difficulty": "Medium",
+  "statement": "Walk a binary tree one level at a time, reversing the direction on every other level.\n\nContract\n- `root` may be null, which returns an empty list.\n- Return one list per level, from the root level downward.\n- Level 0 (the root) is read left to right, level 1 is read right to left, level 2 left to right again, and so on.\n- Every node appears exactly once, in the level matching its depth.\n- The tree may be skewed and may contain duplicate or negative values.\n\nExamples\n- A tree `[3, 9, 20, null, null, 15, 7]` returns `[[3], [20, 9], [15, 7]]`.\n- A single node `[1]` returns `[[1]]`.\n- A null tree returns `[]`.\n",
+  "examples": [
+    {
+      "input": "root = [3, 9, 20, null, null, 15, 7]",
+      "output": "[[3], [20, 9], [15, 7]]"
+    },
+    {
+      "input": "root = [1]",
+      "output": "[[1]]"
+    },
+    {
+      "input": "root = null",
+      "output": "[]"
+    }
+  ],
+  "hints": [
+    "A standard breadth-first traversal with a queue already gives you each level as a group.",
+    "Process the queue one level at a time using the queue size at the start of the level. Always enqueue children left then right so the queue order stays normal.",
+    "Only the order in which you record values changes: flip a boolean each level, and either append to the end of the level list or insert at the front (or reverse the level list)."
+  ],
+  "inputSyntax": "Input: the tree in level order with null for missing children, for example: [3, 9, 20, null, null, 15, 7]",
+  "sampleInput": "[3, 9, 20, null, null, 15, 7]",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(n)",
+  "similar": [
+    "level-order-values",
+    "bottom-up-level-order"
+  ]
+}

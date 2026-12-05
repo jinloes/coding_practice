@@ -47,17 +47,17 @@ class StudyGuideViewTest {
 
     @Test
     void saysWhenALevelHasNoProblemsYet() {
-        var guide = GuideCatalog.all().stream()
-                .filter(candidate -> candidate.exercisesAt("Easy").isEmpty() && !candidate.exercisesAt("Hard").isEmpty())
+        var hard = ExerciseCatalog.all().stream()
+                .filter(exercise -> "Hard".equals(exercise.difficulty()))
                 .findFirst()
-                .orElseThrow(() -> new AssertionError("precondition: some guide has no Easy problems"));
-        var hard = guide.exercisesAt("Hard").get(0);
+                .orElseThrow();
+        var guide = new GuideCatalog.Guide("hard-only", "Hard Only", "Summary", "Lesson", List.of(hard));
 
         String html = StudyGuideView.html(guide, null, Set.of(hard.id()));
 
         assertThat(html)
                 .contains("<h3>Easy (0/0 passed)</h3><p>No Easy problems in this guide yet.</p>")
-                .contains("<h3>Hard (1/" + guide.exercisesAt("Hard").size() + " passed)</h3>")
+                .contains("<h3>Hard (1/1 passed)</h3>")
                 .contains("<li>" + MarkdownHtml.inline(hard.title()) + " (passed)</li>");
     }
 
@@ -79,7 +79,7 @@ class StudyGuideViewTest {
                 .contains("<p>Unguided Sample is not part of any guide yet.</p>")
                 .doesNotContain("Practice tracks");
         assertThat(StudyGuideView.html(null, ExerciseCatalog.find("course-schedule"), Set.of()))
-                .contains("<p>Practice tracks: Blind 75, Grind 75, NeetCode 150, Google.</p>");
+                .contains("<p>Practice tracks: Blind 75, Grind 75, NeetCode 150, Coding Patterns, Google.</p>");
     }
 
     @Test

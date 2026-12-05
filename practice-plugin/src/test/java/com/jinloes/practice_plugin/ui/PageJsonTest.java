@@ -129,7 +129,7 @@ class PageJsonTest {
         JsonObject selected = render(new PracticePage.Study(null, ExerciseCatalog.find("course-schedule"), Set.of()))
                 .getAsJsonObject("page").getAsJsonObject("selected");
         assertThat(selected.get("title").getAsString()).isEqualTo("Course Schedule");
-        assertThat(ids(selected, "tracks")).containsExactly("blind-75", "grind-75", "neetcode-150", "google");
+        assertThat(ids(selected, "tracks")).containsExactly("blind-75", "grind-75", "neetcode-150", "coding-patterns", "google");
     }
 
     @Test

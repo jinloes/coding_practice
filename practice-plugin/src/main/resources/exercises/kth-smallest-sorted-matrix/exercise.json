@@ -1,0 +1,54 @@
+{
+  "id": "kth-smallest-sorted-matrix",
+  "title": "Kth Smallest in Sorted Matrix",
+  "topics": [
+    "Binary Search",
+    "Heaps",
+    "Matrices"
+  ],
+  "difficulty": "Medium",
+  "statement": "A square grid of readings is sorted along every row and down every column. Find the reading that would sit at a given rank if all readings were laid out in one sorted list.\n\nContract\n- Implement `int kthSmallest(int[][] matrix, int k)`. `matrix` is `n x n`, and every row and every column is sorted in non-decreasing order.\n- Return the `k`-th smallest value, counting from 1. Duplicates count separately, so `[1, 1, 2]` has 1 as both its first and second smallest.\n- Values may be anywhere in the `int` range, including `Integer.MIN_VALUE` and `Integer.MAX_VALUE`.\n- Throw `IllegalArgumentException` when `k < 1` or `k > n * n`.\n- Rows are not globally sorted: the last element of a row can be larger than the first element of the next row.\n\nExamples\n- `matrix = [[1, 5, 9], [10, 11, 13], [12, 13, 15]]`, `k = 8` returns `13`.\n- `matrix = [[-5]]`, `k = 1` returns `-5`.\n- `matrix = [[1, 2], [1, 3]]`, `k = 2` returns `1`.\n",
+  "examples": [
+    {
+      "input": "matrix = [[1, 5, 9], [10, 11, 13], [12, 13, 15]], k = 8",
+      "output": "13"
+    },
+    {
+      "input": "matrix = [[-5]], k = 1",
+      "output": "-5"
+    },
+    {
+      "input": "matrix = [[1, 2], [1, 3]], k = 2",
+      "output": "1"
+    }
+  ],
+  "hints": [
+    "The matrix is not one sorted list, so indexing by `(k - 1) / n` and `(k - 1) % n` does not work.",
+    "Each row is a sorted list. Merge them lazily with a min-heap seeded with the first element of each row, popping `k` times.",
+    "Alternatively binary search on the value: count how many elements are <= mid with one staircase walk from the bottom-left corner. Use `long` for mid to avoid overflow at the int extremes."
+  ],
+  "similar": [
+    "row-column-sorted-matrix-search",
+    "k-smallest-sum-pairs"
+  ],
+  "approaches": [
+    {
+      "name": "Min-heap merge",
+      "tier": "interview-accepted",
+      "time": "O(k log n)",
+      "space": "O(n)",
+      "summary": "Seed a heap with the first element of each row and pop k times, pushing the next element of the popped row."
+    },
+    {
+      "name": "Binary search on value range",
+      "tier": "optimal",
+      "time": "O(n log(max-min))",
+      "space": "O(1)",
+      "summary": "Binary search the answer between the minimum and maximum; count elements <= mid with a staircase walk and keep the smallest value whose count reaches k."
+    }
+  ],
+  "inputSyntax": "Input: rows separated by semicolons and k after a pipe, for example: 1,5,9;10,11,13;12,13,15|8",
+  "sampleInput": "1,5,9;10,11,13;12,13,15|8",
+  "intendedTime": "O(n log n)",
+  "intendedSpace": "O(1)"
+}

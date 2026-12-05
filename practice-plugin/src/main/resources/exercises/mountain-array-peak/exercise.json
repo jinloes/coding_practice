@@ -1,0 +1,37 @@
+{
+  "id": "mountain-array-peak",
+  "title": "Mountain Array Peak Index",
+  "topics": [
+    "Binary Search",
+    "Arrays"
+  ],
+  "difficulty": "Easy",
+  "statement": "Locate the summit of a mountain-shaped array.\n\nContract\n- `heights` has length at least 3 and is a mountain: strictly increasing up to a single peak, then strictly decreasing; the peak is never the first or last index.\n- Return the index of the peak.\n- Do not modify `heights`.\n- Values may be any `int`, including negatives and `Integer.MIN_VALUE` / `Integer.MAX_VALUE`.\n\nExamples\n- `peakIndex([1, 3, 5, 4, 2])` returns `2`.\n- `peakIndex([0, 10, 5, 2])` returns `1`.\n- `peakIndex([3, 4, 5, 1])` returns `2`.\n",
+  "examples": [
+    {
+      "input": "heights = [1, 3, 5, 4, 2]",
+      "output": "2"
+    },
+    {
+      "input": "heights = [0, 10, 5, 2]",
+      "output": "1"
+    },
+    {
+      "input": "heights = [3, 4, 5, 1]",
+      "output": "2"
+    }
+  ],
+  "hints": [
+    "Everything left of the peak rises and everything right of it falls, so comparing a position with its neighbour tells you which side you are on.",
+    "If heights[mid] < heights[mid + 1] the peak is to the right of mid; otherwise it is at mid or to the left.",
+    "Shrink [lo, hi] with lo = mid + 1 on a rise and hi = mid on a fall until lo == hi. Intended complexity: O(log n) time and O(1) space."
+  ],
+  "inputSyntax": "Input: the heights, for example: [1, 3, 5, 4, 2]",
+  "sampleInput": "[1, 3, 5, 4, 2]",
+  "intendedTime": "O(log n)",
+  "intendedSpace": "O(1)",
+  "similar": [
+    "find-peak-element",
+    "binary-search"
+  ]
+}

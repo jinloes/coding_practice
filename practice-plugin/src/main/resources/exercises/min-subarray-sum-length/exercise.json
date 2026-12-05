@@ -1,0 +1,38 @@
+{
+  "id": "min-subarray-sum-length",
+  "title": "Minimum Length Subarray Sum",
+  "topics": [
+    "Sliding Window",
+    "Arrays",
+    "Prefix Sums"
+  ],
+  "difficulty": "Medium",
+  "statement": "Find the shortest run of consecutive elements whose total reaches a target.\n\nContract\n- `target` is a positive integer and `numbers` contains positive integers.\n- Return the smallest length of a contiguous subarray whose sum is at least `target`.\n- Return `0` when no contiguous subarray reaches `target` (including an empty array).\n- Sums can exceed the 32-bit range, so accumulate in `long`.\n- Do not modify `numbers`.\n- Throw `IllegalArgumentException` when `numbers` is null or `target` is not positive.\n\nExamples\n- `target = 7`, `numbers = [2, 3, 1, 2, 4, 3]` returns `2` because `[4, 3]` sums to 7.\n- `target = 4`, `numbers = [1, 4, 4]` returns `1` because `[4]` already reaches 4.\n- `target = 11`, `numbers = [1, 1, 1, 1]` returns `0` because the whole array sums to only 4.\n",
+  "examples": [
+    {
+      "input": "target = 7, numbers = [2, 3, 1, 2, 4, 3]",
+      "output": "2"
+    },
+    {
+      "input": "target = 4, numbers = [1, 4, 4]",
+      "output": "1"
+    },
+    {
+      "input": "target = 11, numbers = [1, 1, 1, 1]",
+      "output": "0"
+    }
+  ],
+  "hints": [
+    "Checking every start and end pair works but takes O(n^2) or worse; look for work you repeat.",
+    "Because every number is positive, extending a window only increases its sum and shrinking it only decreases it.",
+    "Slide a window: add the right element, and while the sum is at least target record the length and drop the left element. Keep the sum in a long."
+  ],
+  "inputSyntax": "Input: the target, then the array values, for example: 7 [2, 3, 1, 2, 4, 3]",
+  "sampleInput": "7 [2, 3, 1, 2, 4, 3]",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(1)",
+  "similar": [
+    "subarray-sum-count",
+    "subarray-product-under-limit"
+  ]
+}

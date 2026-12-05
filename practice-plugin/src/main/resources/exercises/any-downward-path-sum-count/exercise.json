@@ -1,0 +1,54 @@
+{
+  "id": "any-downward-path-sum-count",
+  "title": "Downward Path Sum Count",
+  "topics": [
+    "Binary Trees",
+    "Prefix Sums",
+    "Hash Maps"
+  ],
+  "difficulty": "Medium",
+  "statement": "Count the downward paths in a binary tree whose node values add up to a target.\n\nContract\n- `root` may be null; an empty tree has no paths and returns 0.\n- A path moves only from a parent to one of its children, but it may start and end at any node (a single node is a path).\n- Paths that use different nodes are counted separately even when their values match. Values and `targetSum` may be negative or zero.\n- `targetSum` is a `long` and sums can exceed 32-bit range, so accumulate running sums in `long`.\n\nExamples\n`countPaths(tree(1, -2, -3, 1, 3, -2, null, -1), -1)` => `4`\n`countPaths(tree(0, 0, 0), 0)` => `5`\n`countPaths(null, 0)` => `0`\n",
+  "examples": [
+    {
+      "input": "`countPaths(tree(1, -2, -3, 1, 3, -2, null, -1), -1)`",
+      "output": "`4`"
+    },
+    {
+      "input": "`countPaths(tree(0, 0, 0), 0)`",
+      "output": "`5`"
+    },
+    {
+      "input": "`countPaths(null, 0)`",
+      "output": "`0`"
+    }
+  ],
+  "hints": [
+    "Try each node as a starting point and count how many downward paths from it reach the target.",
+    "Carry the remaining target (or a running `long` sum) down the recursion, and count a hit whenever it reaches zero, without stopping early because values can be negative.",
+    "Interview-accepted: this nested search is O(n^2) time and O(h) space. Bonus optimal: store prefix sums of the current root path in a map, add the count of `sum - target`, and remove the entry when backtracking for O(n) time."
+  ],
+  "inputSyntax": "Input: targetSum followed by the tree in level order with null for missing children, for example: -1 [1, -2, -3, 1, 3, -2, null, -1]",
+  "sampleInput": "-1 [1, -2, -3, 1, 3, -2, null, -1]",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(n)",
+  "similar": [
+    "root-prefix-sum-count",
+    "subarray-sum-count"
+  ],
+  "approaches": [
+    {
+      "name": "Nested DFS",
+      "tier": "interview-accepted",
+      "time": "O(n^2)",
+      "space": "O(h)",
+      "summary": "From every node, run a downward DFS that counts paths starting there and hitting the target."
+    },
+    {
+      "name": "Prefix-sum map",
+      "tier": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Keep a hash map of root-to-node prefix sums on the current path and count earlier prefixes equal to sum - target."
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 package com.jinloes.practice_plugin.workspace;
 
+import com.intellij.ProjectTopics;
 import com.intellij.execution.ExecutionException;
 import com.intellij.execution.RunManager;
 import com.intellij.execution.RunnerAndConfigurationSettings;
@@ -17,6 +18,8 @@ import com.intellij.openapi.projectRoots.Sdk;
 import com.intellij.openapi.roots.CompilerModuleExtension;
 import com.intellij.openapi.roots.LanguageLevelModuleExtension;
 import com.intellij.openapi.roots.ModifiableRootModel;
+import com.intellij.openapi.roots.ModuleRootEvent;
+import com.intellij.openapi.roots.ModuleRootListener;
 import com.intellij.openapi.roots.ModuleRootManager;
 import com.intellij.openapi.roots.OrderRootType;
 import com.intellij.openapi.roots.ProjectRootManager;
@@ -68,6 +71,17 @@ public final class PracticeModuleWorkspace implements Disposable {
         generated = new GeneratedDirectories(project);
         this.compilerLauncher = compilerLauncher;
         this.compileTimeoutSeconds = compileTimeoutSeconds;
+        project.getMessageBus().connect(this).subscribe(ProjectTopics.PROJECT_ROOTS, new ModuleRootListener() {
+            @Override
+            public void rootsChanged(ModuleRootEvent event) {
+                Sdk projectSdk = ProjectRootManager.getInstance(project).getProjectSdk();
+                if (isUsableJavaSdk(projectSdk)) {
+                    ApplicationManager.getApplication().invokeLater(
+                            PracticeModuleWorkspace.this::syncOpenModulesToProjectSdk,
+                            project.getDisposed());
+                }
+            }
+        });
     }
 
     @FunctionalInterface
@@ -80,12 +94,13 @@ public final class PracticeModuleWorkspace implements Disposable {
     }
 
     public synchronized Module open(ManagedPracticeWorkspace.Attempt attempt) throws ExecutionException {
+        sdk = selectSdk();
         Module current = modules.get(attempt.id());
         if (current != null && !current.isDisposed()) {
+            syncModuleSdk(current, sdk);
             return current;
         }
         try {
-            sdk = sdk == null ? selectSdk() : sdk;
             Path output = generated.base(GeneratedDirectories.MODULE_OUTPUT).resolve(attempt.id()).normalize();
             generated.createMarked(output, "output", attempt.id());
             ApplicationManager.getApplication().runWriteAction(() -> {
@@ -108,7 +123,7 @@ public final class PracticeModuleWorkspace implements Disposable {
                 compiler.setCompilerOutputPath(VfsUtilCore.pathToUrl(output.toString()));
                 compiler.setCompilerOutputPathForTests(VfsUtilCore.pathToUrl(output.resolve("test").toString()));
                 LanguageLevelModuleExtension language = model.getModuleExtension(LanguageLevelModuleExtension.class);
-                language.setLanguageLevel(LanguageLevel.JDK_17);
+                language.setLanguageLevel(LanguageLevel.JDK_21);
                 model.commit();
                 modules.put(attempt.id(), module);
             });
@@ -193,7 +208,7 @@ public final class PracticeModuleWorkspace implements Disposable {
         try {
             List<String> command = List.of(
                     compiler.toString(),
-                    "--release", "17",
+                    "--release", "21",
                     "-encoding", "UTF-8",
                     "-g",
                     "-classpath", ExampleLibraries.classpath(exampleLibraries(attempt)),
@@ -223,11 +238,9 @@ public final class PracticeModuleWorkspace implements Disposable {
     }
 
     public synchronized Path javaHome() throws ExecutionException {
-        if (sdk == null) {
-            sdk = selectSdk();
-        }
+        sdk = selectSdk();
         if (sdk.getHomePath() == null) {
-            throw new ExecutionException("No usable full Java 17 or newer JDK is available.");
+            throw new ExecutionException("No usable full Java 21 or newer JDK is available.");
         }
         return Path.of(sdk.getHomePath());
     }
@@ -282,16 +295,51 @@ public final class PracticeModuleWorkspace implements Disposable {
         modules.clear();
     }
 
+    synchronized void syncOpenModulesToProjectSdk() {
+        Sdk projectSdk = ProjectRootManager.getInstance(project).getProjectSdk();
+        if (!isUsableJavaSdk(projectSdk)) {
+            return;
+        }
+        sdk = projectSdk;
+        for (Module module : modules.values()) {
+            if (!module.isDisposed()) {
+                syncModuleSdk(module, projectSdk);
+            }
+        }
+    }
+
+    private static void syncModuleSdk(Module module, Sdk target) {
+        if (target.equals(ModuleRootManager.getInstance(module).getSdk())) {
+            return;
+        }
+        ApplicationManager.getApplication().runWriteAction(() -> {
+            var model = ModuleRootManager.getInstance(module).getModifiableModel();
+            model.setSdk(target);
+            model.commit();
+        });
+    }
+
     private Sdk selectSdk() throws ExecutionException {
         removeAbandonedFallbackSdks();
         Sdk projectSdk = ProjectRootManager.getInstance(project).getProjectSdk();
         if (isUsableJavaSdk(projectSdk)) {
             return projectSdk;
         }
+        Sdk existingFallback = null;
         for (Sdk candidate : ProjectJdkTable.getInstance().getAllJdks()) {
-            if (isUsableJavaSdk(candidate)) {
+            if (!isUsableJavaSdk(candidate)) {
+                continue;
+            }
+            if (!candidate.getName().startsWith(OWNED_SDK_PREFIX)) {
                 return candidate;
             }
+            existingFallback = candidate;
+        }
+        if (ownedFallbackSdk != null) {
+            return ownedFallbackSdk;
+        }
+        if (existingFallback != null) {
+            return existingFallback;
         }
         return createFallbackSdk(Path.of(System.getProperty("java.home")),
                 (name, home) -> JavaSdk.getInstance().createJdk(name, home, false));
@@ -299,14 +347,14 @@ public final class PracticeModuleWorkspace implements Disposable {
 
     Sdk createFallbackSdk(Path ideJdk, BiFunction<String, String, Sdk> jdkFactory) throws ExecutionException {
         if (!JavaSdk.getInstance().isValidSdkHome(ideJdk.toString())) {
-            throw new ExecutionException("The IDE runtime is not a full Java 17 or newer JDK.");
+            throw new ExecutionException("The IDE runtime is not a full Java 21 or newer JDK.");
         }
         Sdk fallback = jdkFactory.apply(
                 OWNED_SDK_PREFIX + ProcessHandle.current().pid() + "-"
                         + Integer.toUnsignedString(project.getLocationHash().hashCode()),
                 ideJdk.toString());
         if (!isUsableJavaSdk(fallback)) {
-            throw new ExecutionException("The IDE runtime is not a full Java 17 or newer JDK.");
+            throw new ExecutionException("The IDE runtime is not a full Java 21 or newer JDK.");
         }
         ApplicationManager.getApplication().runWriteAction(
                 () -> ProjectJdkTable.getInstance().addJdk(fallback));
@@ -387,7 +435,7 @@ public final class PracticeModuleWorkspace implements Disposable {
             return false;
         }
         JavaSdkVersion version = JavaSdk.getInstance().getVersion(candidate);
-        return version != null && version.isAtLeast(JavaSdkVersion.JDK_17);
+        return version != null && version.isAtLeast(JavaSdkVersion.JDK_21);
     }
 
     private static Process launchCompiler(List<String> command, Path diagnostics) throws IOException {

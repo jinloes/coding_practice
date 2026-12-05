@@ -27,7 +27,7 @@ Use this skill when creating a new coding exercise in `practice-plugin/` (or add
    - `src/main/resources/exercises/<id>/exercise.json`: original statement (`Contract` + `Examples`), structured `examples`, 3 progressive `hints`, `inputSyntax`, `sampleInput`, `intendedTime`, `intendedSpace`.
    - `Solution.java`: learner API only, throwing `UnsupportedOperationException("Implement <method>")`.
    - `ExamplesTest.java`: one plain `@Test` per visible example.
-   - `CorrectnessTest.java`: edge cases, ties, boundary/overflow checks, immutability checks.
+   - `CorrectnessTest.java`: dedicated tests for every clause in the statement's `Contract` section — every validation/exception branch, boundary/empty case, input-immutability or fresh-return guarantee, exact/64-bit arithmetic (with values that actually overflow 32-bit `int` intermediates), and every tie-breaker using **anti-correlated** inputs (higher-priority keys disagreeing with alphabetical and insertion order so omitting any comparator key fails).
    - `ExampleRunner.java`: no-arg examples (`Examples passed: N`) + custom-input parser with exact `USAGE`.
    - `Workload.java`: `UNIT`, `SIZES`, `prepare(int size)`, `run(Object state)`, `units(int size)`.
    - `src/test/resources/reference/<id>/Solution.java`: optimal reference solution.

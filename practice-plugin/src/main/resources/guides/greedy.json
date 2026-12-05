@@ -23,6 +23,8 @@
     "reorganize-adjacent-characters",
     "cinema-schedule-gaps",
     "text-line-justification",
-    "longest-buildable-palindrome"
+    "longest-buildable-palindrome",
+    "employee-free-time",
+    "rearrange-k-distance-apart"
   ]
 }

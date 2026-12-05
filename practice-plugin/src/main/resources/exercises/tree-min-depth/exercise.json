@@ -1,0 +1,37 @@
+{
+  "id": "tree-min-depth",
+  "title": "Minimum Depth of Binary Tree",
+  "topics": [
+    "Binary Trees",
+    "Queues"
+  ],
+  "difficulty": "Easy",
+  "statement": "Find how many nodes lie on the shortest path from the root down to the nearest leaf.\n\nContract\n- `root` may be null, which returns `0`.\n- A leaf is a node with NO children at all. A node that has only one child is NOT a leaf, so a path cannot end there.\n- Return the number of nodes (not edges) on the shortest root-to-leaf path.\n- A single node is a leaf, so a tree with only a root returns `1`.\n- The tree may be skewed and may hold duplicate or negative values; values do not affect the answer.\n\nExamples\n- A tree `[3, 9, 20, null, null, 15, 7]` returns `2`: the path 3 -> 9 ends at the leaf 9.\n- A right-leaning chain `[2, null, 3, null, 4]` returns `3`: the root has only one child, so the path must continue down to the only leaf.\n- A null tree returns `0`.\n",
+  "examples": [
+    {
+      "input": "root = [3, 9, 20, null, null, 15, 7]",
+      "output": "2"
+    },
+    {
+      "input": "root = [2, null, 3, null, 4]",
+      "output": "3"
+    },
+    {
+      "input": "root = null",
+      "output": "0"
+    }
+  ],
+  "hints": [
+    "A breadth-first search reaches nodes in order of depth, so the first leaf it finds is the nearest one.",
+    "Process the tree level by level and stop at the first level that contains a node with both children null.",
+    "With recursion, 1 + min(left, right) is wrong when one child is missing: the missing side must not count as a path of length 0. Only take the minimum over children that exist."
+  ],
+  "inputSyntax": "Input: the tree in level order with null for missing children, for example: [3, 9, 20, null, null, 15, 7]",
+  "sampleInput": "[3, 9, 20, null, null, 15, 7]",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(n)",
+  "similar": [
+    "tree-max-depth",
+    "level-order-values"
+  ]
+}

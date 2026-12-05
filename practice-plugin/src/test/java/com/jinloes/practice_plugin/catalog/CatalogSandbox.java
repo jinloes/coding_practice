@@ -22,7 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.platform.engine.discovery.DiscoverySelectors.selectClass;
 
 /**
- * Compiles exercise sources with {@code --release 17} into throwaway directories under
+ * Compiles exercise sources with {@code --release 21} into throwaway directories under
  * {@code build/} and runs them: the JUnit suites in-process, the example runner and complexity
  * probe as child JVMs.
  */
@@ -114,7 +114,7 @@ final class CatalogSandbox {
                 Path.of(System.getProperty("java.home"), "bin",
                         System.getProperty("os.name").startsWith("Windows") ? "java.exe" : "java").toString(),
                 "--module", "jdk.compiler/com.sun.tools.javac.Main",
-                "--release", "17",
+                "--release", "21",
                 "-encoding", "UTF-8",
                 "-classpath", classpath,
                 "-d", classes.toString()));

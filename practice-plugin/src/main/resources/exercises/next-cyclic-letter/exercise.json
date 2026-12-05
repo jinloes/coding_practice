@@ -1,0 +1,37 @@
+{
+  "id": "next-cyclic-letter",
+  "title": "Next Cyclic Letter",
+  "topics": [
+    "Binary Search",
+    "Strings"
+  ],
+  "difficulty": "Easy",
+  "statement": "Find the next letter after a target, wrapping around the alphabet list.\n\nContract\n- `letters` is a non-empty array of lowercase letters sorted in non-decreasing order; it may contain duplicates.\n- Return the smallest letter in `letters` that is strictly greater than `target`.\n- If no letter is greater than `target`, wrap around and return `letters[0]`.\n- `target` need not appear in `letters`.\n- Do not modify `letters`.\n\nExamples\n- `nextLetter(['c', 'f', 'j'], 'a')` returns `'c'`.\n- `nextLetter(['c', 'f', 'j'], 'c')` returns `'f'`.\n- `nextLetter(['c', 'f', 'j'], 'j')` returns `'c'`.\n",
+  "examples": [
+    {
+      "input": "letters = [c, f, j], target = a",
+      "output": "c"
+    },
+    {
+      "input": "letters = [c, f, j], target = c",
+      "output": "f"
+    },
+    {
+      "input": "letters = [c, f, j], target = j",
+      "output": "c"
+    }
+  ],
+  "hints": [
+    "Because the array is sorted, the answer is the first letter greater than target; use binary search for that boundary.",
+    "Search for the first index whose letter is > target (not >=). Equal letters must be skipped, including duplicates.",
+    "If the boundary index equals letters.length, return letters[0]; a modulo does the wrap. Intended complexity: O(log n) time and O(1) space."
+  ],
+  "inputSyntax": "Input: the sorted letters followed by the target letter, for example: [c, f, j] a",
+  "sampleInput": "[c, f, j] a",
+  "intendedTime": "O(log n)",
+  "intendedSpace": "O(1)",
+  "similar": [
+    "first-greater-than-key",
+    "binary-search"
+  ]
+}

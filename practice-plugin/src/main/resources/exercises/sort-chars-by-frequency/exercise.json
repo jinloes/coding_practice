@@ -1,0 +1,38 @@
+{
+  "id": "sort-chars-by-frequency",
+  "title": "Sort Characters by Frequency",
+  "topics": [
+    "Strings",
+    "Hash Maps",
+    "Heaps"
+  ],
+  "difficulty": "Medium",
+  "statement": "Rearrange the characters of a string so the most common characters come first.\n\nContract\n- `text` is a non-null string and may be empty; characters are compared by their `char` code and case matters.\n- Return a string containing exactly the characters of `text`, grouped so every occurrence of a character is adjacent.\n- Groups are ordered by descending frequency.\n- Groups with equal frequency are ordered by ascending character code.\n- The result is therefore unique for every input.\n\nExamples\n- `sortByFrequency(\"tree\")` returns `\"eert\"`.\n- `sortByFrequency(\"cccaaa\")` returns `\"aaaccc\"`.\n- `sortByFrequency(\"Aabb\")` returns `\"bbAa\"`.\n",
+  "examples": [
+    {
+      "input": "text = \"tree\"",
+      "output": "\"eert\""
+    },
+    {
+      "input": "text = \"cccaaa\"",
+      "output": "\"aaaccc\""
+    },
+    {
+      "input": "text = \"Aabb\"",
+      "output": "\"bbAa\""
+    }
+  ],
+  "hints": [
+    "Start by counting how often each character occurs.",
+    "Sort the distinct characters with a comparator: higher count first, then smaller character code first. A max-heap with the same comparator also works.",
+    "Emit each character repeated by its count. Counting is O(n) and sorting the distinct characters is at most O(n log n) with O(n) output space."
+  ],
+  "inputSyntax": "Input: the text (use - for an empty string), for example: tree",
+  "sampleInput": "tree",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(n)",
+  "similar": [
+    "top-k-frequent",
+    "reorganize-adjacent-characters"
+  ]
+}

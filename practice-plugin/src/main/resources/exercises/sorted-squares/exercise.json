@@ -1,0 +1,37 @@
+{
+  "id": "sorted-squares",
+  "title": "Sorted Squares",
+  "topics": [
+    "Arrays",
+    "Two Pointers"
+  ],
+  "difficulty": "Easy",
+  "statement": "Square every element of a sorted array and return the squares in sorted order.\n\nContract\n- `numbers` is sorted in non-decreasing order and may contain negative values, zero, and duplicates. Every absolute value is at most `46340`, so each square fits in an `int`.\n- Return a new `int[]` holding the square of each element in non-decreasing order.\n- Do not modify `numbers`.\n- An empty array returns an empty array.\n- Throw `IllegalArgumentException` when `numbers` is null.\n\nExamples\n- `sortedSquares(new int[]{-4, -1, 0, 3, 10})` returns `[0, 1, 9, 16, 100]`.\n- `sortedSquares(new int[]{-7, -3, 2, 3, 11})` returns `[4, 9, 9, 49, 121]`.\n- `sortedSquares(new int[]{5})` returns `[25]`.\n",
+  "examples": [
+    {
+      "input": "numbers = [-4, -1, 0, 3, 10]",
+      "output": "[0, 1, 9, 16, 100]"
+    },
+    {
+      "input": "numbers = [-7, -3, 2, 3, 11]",
+      "output": "[4, 9, 9, 49, 121]"
+    },
+    {
+      "input": "numbers = [5]",
+      "output": "[25]"
+    }
+  ],
+  "hints": [
+    "The largest square always comes from one of the two ends of the array.",
+    "Keep one pointer at each end and compare absolute values; the bigger one belongs at the back of the result.",
+    "Fill the result from the last index down to the first, moving whichever pointer supplied the larger square. Each element is visited once, so the pass is O(n)."
+  ],
+  "inputSyntax": "Input: the sorted array values, for example: [-4, -1, 0, 3, 10]",
+  "sampleInput": "[-4, -1, 0, 3, 10]",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(n)",
+  "similar": [
+    "sorted-pair-sum",
+    "merge-sorted-arrays-in-place"
+  ]
+}

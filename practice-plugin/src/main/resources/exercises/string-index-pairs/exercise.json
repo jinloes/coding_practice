@@ -1,0 +1,37 @@
+{
+  "id": "string-index-pairs",
+  "title": "Index Pairs of Matching Words",
+  "topics": [
+    "Tries",
+    "Strings"
+  ],
+  "difficulty": "Easy",
+  "statement": "Scan a text and report every place where one of the listed words appears.\n\nContract\n- Given a string `text` and a `String[] words` of distinct, non-empty words, return every pair `[start, end]` (both inclusive) such that `text.substring(start, end + 1)` is one of the words.\n- Matches may overlap, and a position may begin several different matches.\n- Sort the pairs by `start` ascending, then by `end` ascending.\n- Return an empty array when nothing matches. An empty `text` or empty `words` array has no matches.\n- Do not modify the inputs.\n\nExamples\n- `text = \"sunsetbeachsand\"`, `words = [\"set\", \"beach\", \"sunset\", \"and\"]` returns `[[0,5],[3,5],[6,10],[12,14]]`.\n- `text = \"ababa\"`, `words = [\"aba\", \"ab\"]` returns `[[0,1],[0,2],[2,3],[2,4]]`.\n- `text = \"abc\"`, `words = [\"x\"]` returns `[]`.\n",
+  "examples": [
+    {
+      "input": "text = \"sunsetbeachsand\", words = [\"set\", \"beach\", \"sunset\", \"and\"]",
+      "output": "[[0,5],[3,5],[6,10],[12,14]]"
+    },
+    {
+      "input": "text = \"ababa\", words = [\"aba\", \"ab\"]",
+      "output": "[[0,1],[0,2],[2,3],[2,4]]"
+    },
+    {
+      "input": "text = \"abc\", words = [\"x\"]",
+      "output": "[]"
+    }
+  ],
+  "hints": [
+    "For a fixed start index, which words could possibly match? Think about all prefixes of the remaining text.",
+    "Store the words in a trie and walk it from each start position, recording a pair whenever you reach a node that ends a word. Stop as soon as the next character has no child.",
+    "Scanning starts in order and walking forward extends `end` in order, so the output is already sorted. Intended complexity: O(n^2) worst case time, O(n) space."
+  ],
+  "similar": [
+    "prefix-tree",
+    "substring-index"
+  ],
+  "inputSyntax": "Input: text|word1,word2,... for example: sunsetbeachsand|set,beach,sunset,and",
+  "sampleInput": "sunsetbeachsand|set,beach,sunset,and",
+  "intendedTime": "O(n^2)",
+  "intendedSpace": "O(n)"
+}

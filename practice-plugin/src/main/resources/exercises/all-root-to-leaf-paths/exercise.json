@@ -1,0 +1,37 @@
+{
+  "id": "all-root-to-leaf-paths",
+  "title": "All Root-to-Leaf Paths",
+  "topics": [
+    "Binary Trees",
+    "Backtracking"
+  ],
+  "difficulty": "Easy",
+  "statement": "List every path from the root of a binary tree down to a leaf, written as node values joined by `->`.\n\nContract\n- `root` may be null; an empty tree has no paths and returns an empty list.\n- A leaf has no children. A node with exactly one child is not a leaf, so a path never stops there.\n- Format each path as `a->b->c` using each node's value (negative values keep their minus sign).\n- Return paths in left-to-right depth-first order: all paths through the left subtree come before any through the right subtree. Do not sort them.\n\nExamples\n`rootToLeafPaths(tree(1, 2, 3, null, 5))` => `[\"1->2->5\", \"1->3\"]`\n`rootToLeafPaths(tree(7))` => `[\"7\"]`\n`rootToLeafPaths(null)` => `[]`\n",
+  "examples": [
+    {
+      "input": "`rootToLeafPaths(tree(1, 2, 3, null, 5))`",
+      "output": "`[\"1->2->5\", \"1->3\"]`"
+    },
+    {
+      "input": "`rootToLeafPaths(tree(7))`",
+      "output": "`[\"7\"]`"
+    },
+    {
+      "input": "`rootToLeafPaths(null)`",
+      "output": "`[]`"
+    }
+  ],
+  "hints": [
+    "Walk down from the root while remembering the values seen so far on the current path.",
+    "Only record a path when you reach a node with no left child and no right child; then undo your last append before returning to the parent.",
+    "Visit the left child before the right child. Intended complexity: O(n) time and O(n) space for the path and result."
+  ],
+  "inputSyntax": "Input: the tree in level order with null for missing children, for example: [1, 2, 3, null, 5]",
+  "sampleInput": "[1, 2, 3, null, 5]",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(n)",
+  "similar": [
+    "root-to-leaf-sum-paths",
+    "root-to-leaf-path-sum"
+  ]
+}

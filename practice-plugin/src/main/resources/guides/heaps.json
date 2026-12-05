@@ -27,6 +27,12 @@
     "collection-storage-report",
     "commodity-price-tracker",
     "limit-order-book",
-    "studio-booking-scheduler"
+    "studio-booking-scheduler",
+    "sort-chars-by-frequency",
+    "employee-free-time",
+    "rearrange-k-distance-apart",
+    "k-smallest-sum-pairs",
+    "kth-smallest-sorted-matrix",
+    "sliding-window-median"
   ]
 }

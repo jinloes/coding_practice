@@ -1,0 +1,53 @@
+{
+  "id": "maximum-binary-tree",
+  "title": "Maximum Binary Tree",
+  "topics": [
+    "Binary Trees",
+    "Stacks"
+  ],
+  "difficulty": "Medium",
+  "statement": "Build a binary tree from an array where every node is larger than everything below it.\n\nContract\n- `values` holds distinct integers (possibly negative). A null or empty array returns null.\n- The root is the largest element. Its left subtree is built the same way from the elements before it, and its right subtree from the elements after it.\n- Preserve the original array order inside every subtree; the array itself must not be modified.\n- Handle arrays of several thousand ascending or descending values without losing correctness.\n\nExamples\n`levels(buildMaxTree(new int[] {4, 9, 2, 7, 1}))` => `[9, 4, 7, null, null, 2, 1]`\n`levels(buildMaxTree(new int[] {1, 2, 3}))` => `[3, 2, null, 1]`\n`buildMaxTree(new int[] {})` => `null`\n",
+  "examples": [
+    {
+      "input": "`levels(buildMaxTree(new int[] {4, 9, 2, 7, 1}))`",
+      "output": "`[9, 4, 7, null, null, 2, 1]`"
+    },
+    {
+      "input": "`levels(buildMaxTree(new int[] {1, 2, 3}))`",
+      "output": "`[3, 2, null, 1]`"
+    },
+    {
+      "input": "`buildMaxTree(new int[] {})`",
+      "output": "`null`"
+    }
+  ],
+  "hints": [
+    "The largest value must be the root; everything to its left and right form independent smaller problems.",
+    "Recurse on index ranges `[lo, hi)`: scan for the max position, build the node, then recurse on both sides.",
+    "Interview-accepted: this recursive scan is O(n^2) time worst case. Bonus optimal: process values left to right with a stack that stays decreasing; the last popped node becomes the left child and the new node becomes the right child of the remaining top for O(n) time."
+  ],
+  "inputSyntax": "Input: the values in the array, for example: [4, 9, 2, 7, 1]",
+  "sampleInput": "[4, 9, 2, 7, 1]",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(n)",
+  "similar": [
+    "tree-from-traversals",
+    "largest-histogram-rectangle"
+  ],
+  "approaches": [
+    {
+      "name": "Recursive max scan",
+      "tier": "interview-accepted",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Find the maximum in a range, make it the root, and recurse on the left and right sub-ranges."
+    },
+    {
+      "name": "Monotonic stack",
+      "tier": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Keep a decreasing stack of nodes; popped smaller nodes become the new node's left subtree, and the new node becomes the right child of the stack top."
+    }
+  ]
+}

@@ -33,6 +33,15 @@
     "valid-palindrome-one-deletion",
     "string-list-codec",
     "longest-common-prefix",
-    "linked-list-middle"
+    "linked-list-middle",
+    "closest-triplet-sum",
+    "sorted-squares",
+    "rotate-array-right",
+    "is-subsequence-check",
+    "backspace-string-equality",
+    "interval-list-intersections",
+    "rotate-linked-list",
+    "sort-linked-list",
+    "palindrome-linked-list"
   ]
 }

@@ -10,6 +10,8 @@
     "missing-number",
     "sum-without-plus",
     "unpaired-value",
-    "reverse-digits"
+    "reverse-digits",
+    "word-abbreviations",
+    "partition-k-equal-subsets"
   ]
 }

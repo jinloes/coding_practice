@@ -34,6 +34,17 @@
     "binary-tree-traversal-orders",
     "link-tree-level-neighbors",
     "closest-common-org-group",
-    "minimum-height-tree-roots"
+    "minimum-height-tree-roots",
+    "zigzag-level-order",
+    "bottom-up-level-order",
+    "tree-min-depth",
+    "root-to-leaf-sum-paths",
+    "all-root-to-leaf-paths",
+    "any-downward-path-sum-count",
+    "merge-two-binary-trees",
+    "level-averages-binary-tree",
+    "maximum-binary-tree",
+    "binary-tree-max-width",
+    "nodes-distance-k-in-tree"
   ]
 }

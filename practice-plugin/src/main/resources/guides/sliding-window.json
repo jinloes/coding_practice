@@ -16,6 +16,11 @@
     "longest-k-distinct-substring",
     "substring-word-concatenations",
     "smallest-keyword-cover",
-    "sliding-window-rate-limiter"
+    "sliding-window-rate-limiter",
+    "min-subarray-sum-length",
+    "max-average-subarray",
+    "subarray-product-under-limit",
+    "two-type-fruit-window",
+    "sliding-window-median"
   ]
 }

@@ -1,0 +1,37 @@
+{
+  "id": "rotate-linked-list",
+  "title": "Rotate Linked List",
+  "topics": [
+    "Linked Lists",
+    "Two Pointers"
+  ],
+  "difficulty": "Medium",
+  "statement": "Rotate a singly linked list to the right by a number of steps.\n\nContract\n- `head` may be null or may point to the first node of an acyclic list. Each node has an integer `value` and a mutable `next` reference.\n- `steps` is a non-negative int and may be far larger than the list length; rotation wraps around, so `steps` and `steps % length` give the same result.\n- One step moves the last node to the front. Reuse the supplied nodes and do not change values.\n- Return the new head. A null list returns null, and when the effective rotation is zero the original head is returned.\n\nExamples\n- `1 -> 2 -> 3 -> 4 -> 5` rotated by 2 becomes `4 -> 5 -> 1 -> 2 -> 3`.\n- `0 -> 1 -> 2` rotated by 4 becomes `2 -> 0 -> 1`.\n- An empty list rotated by 3 returns `null`.\n",
+  "examples": [
+    {
+      "input": "head = 1 -> 2 -> 3 -> 4 -> 5, steps = 2",
+      "output": "4 -> 5 -> 1 -> 2 -> 3"
+    },
+    {
+      "input": "head = 0 -> 1 -> 2, steps = 4",
+      "output": "2 -> 0 -> 1"
+    },
+    {
+      "input": "head = null, steps = 3",
+      "output": "null"
+    }
+  ],
+  "hints": [
+    "Rotating right by k moves the last k nodes to the front, so first learn the length and reduce k modulo it.",
+    "Find the node that will become the new tail: it sits length - k - 1 links after the head. Two pointers k apart find it without a second pass over the length.",
+    "Cut after the new tail, attach the old tail to the old head, and return the node after the cut. Intended complexity: O(n) time and O(1) extra space."
+  ],
+  "inputSyntax": "Input: the list values, a semicolon, then the step count, for example: [1, 2, 3, 4, 5]; 2",
+  "sampleInput": "[1, 2, 3, 4, 5]; 2",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(1)",
+  "similar": [
+    "rotate-array-right",
+    "remove-nth-from-end"
+  ]
+}

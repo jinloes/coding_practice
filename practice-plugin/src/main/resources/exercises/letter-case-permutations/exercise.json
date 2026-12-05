@@ -1,0 +1,37 @@
+{
+  "id": "letter-case-permutations",
+  "title": "Letter Case Permutations",
+  "topics": [
+    "Backtracking",
+    "Strings"
+  ],
+  "difficulty": "Medium",
+  "statement": "List every string that can be produced from an alphanumeric text by independently choosing the case of each letter while leaving digits untouched.\n\nContract\n- `text` has between 0 and 12 characters, each an ASCII letter or digit; throw `IllegalArgumentException` for anything else (including null).\n- Every letter may appear in lowercase or uppercase regardless of its original case; digits never change.\n- A text with `L` letters yields exactly `2^L` strings, each listed once.\n- Return the strings sorted in ascending order by character code (so uppercase letters sort before lowercase letters). The empty text returns a list holding one empty string.\n\nExamples\n- `casePermutations(\"a1\")` returns `[\"A1\", \"a1\"]`.\n- `casePermutations(\"3z4\")` returns `[\"3Z4\", \"3z4\"]`.\n- `casePermutations(\"ab\")` returns `[\"AB\", \"Ab\", \"aB\", \"ab\"]`.\n",
+  "examples": [
+    {
+      "input": "text = \"a1\"",
+      "output": "[\"A1\", \"a1\"]"
+    },
+    {
+      "input": "text = \"3z4\"",
+      "output": "[\"3Z4\", \"3z4\"]"
+    },
+    {
+      "input": "text = \"ab\"",
+      "output": "[\"AB\", \"Ab\", \"aB\", \"ab\"]"
+    }
+  ],
+  "hints": [
+    "Only letters create a branch; a digit has exactly one choice. Handle the text one position at a time.",
+    "Build the string with backtracking: at each letter try the lowercase form, then the uppercase form, recursing to the next position and undoing the choice afterwards.",
+    "Sort at the end. The scaling probe processes one fixed text repeatedly and keeps every result list, so time and retained output grow linearly with size."
+  ],
+  "inputSyntax": "Input: letters and digits of up to 12 characters (use - for the empty text), for example: a1b2",
+  "sampleInput": "a1b2",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(n)",
+  "similar": [
+    "all-subsets",
+    "word-abbreviations"
+  ]
+}

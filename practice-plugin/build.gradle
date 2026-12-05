@@ -33,7 +33,7 @@ sourceSets {
 }
 
 ext {
-    verificationRelease = '17'
+    verificationRelease = '21'
 }
 
 def idePath = providers.gradleProperty('idePath').filter { !it.isBlank() }

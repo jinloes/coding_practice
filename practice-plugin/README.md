@@ -19,7 +19,7 @@ playbook, pattern recognition and Java complexity cheat sheet, and 4-week /
 The initial target is IntelliJ IDEA **2026.2.3**, build **262.10968.63**. The
 plugin requires the bundled Java plugin (and uses the bundled JCEF plugin when
 present, falling back to Swing HTML otherwise). Plugin development uses JDK 25;
-exercise compilation uses Java 17's language level and API (`--release 17`).
+exercise compilation uses Java 21's language level and API (`--release 21`).
 
 From the repository root, with `JAVA_HOME` pointing to JDK 25:
 
@@ -91,7 +91,7 @@ downloading the pinned SDK).
    progressive formatted hints (`Reveal Hint 1 of 3` .. `3 of 3`) once an
    attempt is selected and disables automatically after all hints are revealed.
 5. **Check Solution** copies the saved solution and bundled tests to a unique
-   plugin-owned workspace, compiles them with `javac --release 17`, and executes
+   plugin-owned workspace, compiles them with `javac --release 21`, and executes
    examples and additional correctness cases offline against bundled JUnit and
    AssertJ jars in an isolated child JVM. Read the **Results** tab for a summary
    and assertion details, or the native **Run** console for compiler diagnostics
@@ -147,7 +147,10 @@ through a curated set of problems. Tracks can also include an optional
 approximate recency meter (**Green** = Recent, **Yellow** = Moderate,
 **Red** = Older) backed by `src/main/resources/recency/<trackId>.json` (or a
 local override in `~/.practice-plugin/recency/<trackId>.json` refreshed with
-the `refresh-track-recency` skill without rebuilding the plugin). Bundled
+the `refresh-track-recency` skill without rebuilding the plugin). When a track
+has recency ratings, you can sort its problems by **Most recent** (Recent,
+Moderate, Older) in both the catalog filter bar and the **Practice Track**
+view. Bundled
 tracks:
 
 - **Blind 75**: original practice versions of the 75 problems on the widely
@@ -218,9 +221,12 @@ still apply.
 - Tests are intentionally inspectable and editable. This is not a tamper-proof
   judge or proof of correctness for every possible input.
 - The scaling measurement is advisory and never decides a pass or a failure. It
-  times the solution on doubling inputs and counts bytes allocated, so it
-  describes observed growth on this machine under its current load, not a proof
-  of complexity. Timing at these sizes cannot separate O(1) from O(log n) or
+  times the solution on doubling inputs and counts bytes allocated, displaying
+  the doubling ratios (or constant-space threshold) that produced each growth
+  classification, so it describes observed growth on this machine under its
+  current load rather than static code analysis or proof of complexity. Use
+  **Ask AI Coach** for a line-by-line Big-O derivation from your code. Timing
+  at these sizes cannot separate O(1) from O(log n) or
   O(n) from O(n log n), so those are reported as one range. A per-operation
   time can be legitimately tiny for a fast solution; only a measured call whose
   own total wall-clock time was too brief for the timer to trust is reported
@@ -231,7 +237,7 @@ still apply.
 ## Execution and storage
 
 Each opened attempt receives its own non-persistent Java module with real content
-and source roots, Java 17 language/API level, and a usable JDK 17 or newer. The
+and source roots, Java 21 language/API level, and a usable JDK 21 or newer. The
 plugin prefers the host project SDK, then another registered JDK, then a temporary
 SDK backed by the full IDE runtime. It never changes the host project SDK, roots,
 build files, or persistent module metadata. Full checks compile and run the saved
@@ -288,7 +294,7 @@ their contents.
 
 Tests use JUnit Jupiter and AssertJ. Content fixtures keep reference solutions
 under `src/test/resources/reference/`, separate from the shipped starter
-templates. The catalog tests compile exercise sources with `--release 17` and
+templates. The catalog tests compile exercise sources with `--release 21` and
 exercise the actual bundled test suites.
 
 The IntelliJ fixture harness needs a runtime-only JUnit 4 compatibility

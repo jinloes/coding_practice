@@ -1,0 +1,37 @@
+{
+  "id": "sliding-window-median",
+  "title": "Sliding Window Median",
+  "topics": [
+    "Heaps",
+    "Sliding Window"
+  ],
+  "difficulty": "Hard",
+  "statement": "A monitoring dashboard shows the median reading of the most recent `k` samples as a window slides across a recorded stream.\n\nContract\n- Implement `double[] medianSlidingWindow(int[] numbers, int k)`.\n- For every contiguous window of `k` elements, from left to right, report that window's median. The result has `numbers.length - k + 1` entries.\n- The median of an odd-sized window is its middle value once sorted; for an even-sized window it is the average of the two middle values.\n- Values may be as large as `Integer.MAX_VALUE` or as small as `Integer.MIN_VALUE`, so add the two middle values as `long` before halving.\n- Duplicate values are allowed and must each be tracked separately.\n- Throw `IllegalArgumentException` when `numbers` is `null`, `k < 1`, or `k > numbers.length`.\n\nExamples\n- `numbers = [1, 3, -1, -3, 5, 3, 6, 7]`, `k = 3` returns `[1.0, -1.0, -1.0, 3.0, 5.0, 6.0]`.\n- `numbers = [1, 2]`, `k = 2` returns `[1.5]`.\n- `numbers = [4, 4, 4]`, `k = 1` returns `[4.0, 4.0, 4.0]`.\n",
+  "examples": [
+    {
+      "input": "numbers = [1, 3, -1, -3, 5, 3, 6, 7], k = 3",
+      "output": "[1.0, -1.0, -1.0, 3.0, 5.0, 6.0]"
+    },
+    {
+      "input": "numbers = [1, 2], k = 2",
+      "output": "[1.5]"
+    },
+    {
+      "input": "numbers = [4, 4, 4], k = 1",
+      "output": "[4.0, 4.0, 4.0]"
+    }
+  ],
+  "hints": [
+    "Sorting every window works but costs O(n k log k). Can you keep the window's values organised while one value leaves and one enters?",
+    "Keep a lower half and an upper half in two ordered sets. Order entries by (value, index) so duplicates stay distinct and removal by identity is possible.",
+    "On each slide, remove the outgoing entry from whichever half holds it, insert the incoming one, then rebalance so the lower half has size ceil(k / 2). The median comes from the tops of the halves. Intended complexity: O(n log k) time and O(k) space."
+  ],
+  "similar": [
+    "running-median",
+    "sliding-window-maximum"
+  ],
+  "inputSyntax": "Input: numbers and k separated by a pipe, for example: 1,3,-1,-3,5,3,6,7|3",
+  "sampleInput": "1,3,-1,-3,5,3,6,7|3",
+  "intendedTime": "O(n log n)",
+  "intendedSpace": "O(n)"
+}

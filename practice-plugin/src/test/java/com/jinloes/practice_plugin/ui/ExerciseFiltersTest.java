@@ -201,4 +201,61 @@ class ExerciseFiltersTest {
             assertThat(filters.visible(Set.of())).contains(pairSum);
         });
     }
+
+    @Test
+    void sortByRecentIsEnabledForTracksWithRecencyAndOrdersByRecencyStably() {
+        EdtTestUtil.runInEdtAndWait(() -> {
+            ExerciseFilters filters = new ExerciseFilters();
+            AtomicInteger onChangeCount = new AtomicInteger();
+            filters.onChange(onChangeCount::incrementAndGet);
+
+            assertThat(filters.isSortByRecentEnabled()).isFalse();
+            assertThat(filters.isSortByRecent()).isFalse();
+            assertThat(filters.selectedTrackRecency()).isNull();
+
+            filters.selectTrack("atlassian");
+            assertThat(filters.isSortByRecentEnabled()).isTrue();
+            assertThat(filters.selectedTrackRecency()).isNotNull();
+            assertThat(filters.isSortByRecent()).isFalse();
+
+            var defaultOrder = filters.visible(Set.of());
+            var recency = filters.selectedTrackRecency();
+
+            onChangeCount.set(0);
+            filters.selectSort(ExerciseFilters.SORT_RECENT);
+            assertThat(filters.isSortByRecent()).isTrue();
+            assertThat(onChangeCount).hasValue(1);
+
+            var recentOrder = filters.visible(Set.of());
+            assertThat(recentOrder).hasSameSizeAs(defaultOrder);
+            int lastRank = -1;
+            for (var exercise : recentOrder) {
+                var level = recency.levelOf(exercise.id());
+                int rank = level == null ? 3 : level.ordinal();
+                assertThat(rank)
+                        .as("recency rank must be non-decreasing for %s", exercise.id())
+                        .isGreaterThanOrEqualTo(lastRank);
+                lastRank = rank;
+            }
+            var expectedHigh = defaultOrder.stream()
+                    .filter(exercise -> recency.levelOf(exercise.id()) == com.jinloes.practice_plugin.catalog.TrackRecency.Level.HIGH)
+                    .toList();
+            assertThat(recentOrder.subList(0, expectedHigh.size()))
+                    .as("exercises with the same recency preserve their default difficulty order")
+                    .containsExactlyElementsOf(expectedHigh);
+
+            filters.selectTrack("blind-75");
+            assertThat(filters.isSortByRecentEnabled()).isFalse();
+            assertThat(filters.isSortByRecent()).isFalse();
+            assertThat(filters.selectedTrackRecency()).isNull();
+
+            filters.selectTrack("atlassian");
+            filters.selectSort(ExerciseFilters.SORT_RECENT);
+            assertThat(filters.hasActiveFilters()).isTrue();
+            filters.resetAll();
+            assertThat(filters.isSortByRecentEnabled()).isFalse();
+            assertThat(filters.isSortByRecent()).isFalse();
+            assertThat(filters.hasActiveFilters()).isFalse();
+        });
+    }
 }

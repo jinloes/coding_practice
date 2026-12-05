@@ -1,0 +1,38 @@
+{
+  "id": "maximum-frequency-stack",
+  "title": "Maximum Frequency Stack",
+  "topics": [
+    "Stacks",
+    "Hash Maps",
+    "Data Structures"
+  ],
+  "difficulty": "Hard",
+  "statement": "Design a stack-like container that always hands back the value you have pushed most often.\n\nContract\n- Implement class `Solution` with a public no-argument constructor, `void push(int value)` and `int pop()`.\n- `push` adds one occurrence of `value`.\n- `pop` removes and returns the value that currently has the highest number of occurrences in the container.\n- When several values share the highest count, `pop` returns the one whose most recent push is latest.\n- Removing an occurrence lowers that value's count by one; it can then be returned again later, as long as occurrences remain.\n- Both operations must run in O(1) expected time.\n- `pop` on an empty container throws `IllegalStateException`.\n- Any `int` value is allowed, including negatives and `Integer.MIN_VALUE`.\n\nExamples\n- Push `5, 7, 5, 7, 4, 5`, then pop four times: `5, 7, 5, 4`.\n- Calling `pop` on a new container throws `IllegalStateException`.\n- Push `1, 2, 2`, then pop three times: `2, 2, 1`.\n",
+  "examples": [
+    {
+      "input": "push 5, push 7, push 5, push 7, push 4, push 5, pop, pop, pop, pop",
+      "output": "5, 7, 5, 4"
+    },
+    {
+      "input": "pop on an empty container",
+      "output": "throws IllegalStateException"
+    },
+    {
+      "input": "push 1, push 2, push 2, pop, pop, pop",
+      "output": "2, 2, 1"
+    }
+  ],
+  "hints": [
+    "Track how many times each value is currently present. Is that enough to decide which value to pop?",
+    "Keep one stack per frequency level: the stack at level f holds the values, in push order, that reached count f. Also remember the highest non-empty level.",
+    "Pop from the stack at the highest level, decrement that value's count, and lower the highest level if its stack became empty. Intended complexity: O(1) per operation, O(n) space."
+  ],
+  "similar": [
+    "max-stack-with-pop-max",
+    "lfu-cache"
+  ],
+  "inputSyntax": "Input: operations separated by commas, for example: push 5, push 7, push 5, pop, pop",
+  "sampleInput": "push 5, push 7, push 5, pop, pop",
+  "intendedTime": "O(1)",
+  "intendedSpace": "O(1)"
+}

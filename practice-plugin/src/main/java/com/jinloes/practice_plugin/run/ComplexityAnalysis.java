@@ -26,7 +26,7 @@ public final class ComplexityAnalysis {
      */
     private static final long MIN_TRUSTED_RAW_NANOS = 50_000;
     /** Below this, allocation is bookkeeping noise rather than a data structure. */
-    private static final long CONSTANT_SPACE_BYTES = 8_192;
+    static final long CONSTANT_SPACE_BYTES = 8_192;
 
     private ComplexityAnalysis() {}
 
@@ -108,7 +108,7 @@ public final class ComplexityAnalysis {
      * Ratios between successive measurements whose sizes actually doubled, so a workload that
      * skipped or reordered sizes cannot masquerade as a growth rate.
      */
-    private static List<Double> doublingRatios(List<ComplexityReport.Sample> samples, List<Long> values) {
+    static List<Double> doublingRatios(List<ComplexityReport.Sample> samples, List<Long> values) {
         List<Double> ratios = new ArrayList<>();
         for (int i = 1; i < samples.size(); i++) {
             long previous = values.get(i - 1);
@@ -118,6 +118,21 @@ public final class ComplexityAnalysis {
             ratios.add((double) values.get(i) / previous);
         }
         return ratios.size() > 3 ? ratios.subList(ratios.size() - 3, ratios.size()) : ratios;
+    }
+
+    static double median(List<Double> ratios) {
+        List<Double> sorted = ratios.stream().sorted().toList();
+        return sorted.get(sorted.size() / 2);
+    }
+
+    static String growthBand(String growthClass) {
+        return switch (growthClass) {
+            case "O(1) or O(log n)" -> "< 1.4x";
+            case "O(n) or O(n log n)" -> "1.4x-2.6x";
+            case "O(n^2)" -> "2.6x-6.0x";
+            case "worse than O(n^2)" -> ">= 6.0x";
+            default -> "";
+        };
     }
 
     private static String growth(List<Double> ratios) {

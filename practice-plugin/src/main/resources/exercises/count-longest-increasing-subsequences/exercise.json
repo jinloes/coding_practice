@@ -1,0 +1,36 @@
+{
+  "id": "count-longest-increasing-subsequences",
+  "title": "Count of Longest Increasing Subsequences",
+  "topics": [
+    "Dynamic Programming",
+    "Arrays"
+  ],
+  "difficulty": "Medium",
+  "statement": "Count how many different strictly increasing subsequences reach the maximum possible length.\n\nContract\n- `numbers` has between 1 and 5000 elements; throw `IllegalArgumentException` for null or an empty or longer array. Values may be any `int`.\n- A subsequence keeps the original order, may skip elements, and must be strictly increasing.\n- Two subsequences are different when they use different index positions, even if their values are equal.\n- Return, as a `long`, the number of subsequences whose length equals the length of the longest strictly increasing subsequence. Inputs are chosen so the answer fits in a `long`.\n- The input array is not modified.\n\nExamples\n- `countLongest([1, 3, 5, 4, 7])` returns `2` (`1,3,5,7` and `1,3,4,7`).\n- `countLongest([2, 2, 2, 2, 2])` returns `5`.\n- `countLongest([1, 2, 4, 3, 5, 4, 7, 2])` returns `3`.\n",
+  "examples": [
+    {
+      "input": "numbers = [1, 3, 5, 4, 7]",
+      "output": "2"
+    },
+    {
+      "input": "numbers = [2, 2, 2, 2, 2]",
+      "output": "5"
+    },
+    {
+      "input": "numbers = [1, 2, 4, 3, 5, 4, 7, 2]",
+      "output": "3"
+    }
+  ],
+  "hints": [
+    "For each index i keep two values: the length of the longest increasing subsequence ending at i, and how many such subsequences exist.",
+    "For every earlier j with numbers[j] < numbers[i]: if length[j] + 1 beats length[i], adopt it and copy count[j]; if it ties, add count[j].",
+    "Track the global maximum length while scanning and sum the counts of every index whose length equals that maximum."
+  ],
+  "inputSyntax": "Input: integers separated by spaces, for example: 1 3 5 4 7",
+  "sampleInput": "1 3 5 4 7",
+  "intendedTime": "O(n^2)",
+  "intendedSpace": "O(n)",
+  "similar": [
+    "longest-increasing-subsequence"
+  ]
+}

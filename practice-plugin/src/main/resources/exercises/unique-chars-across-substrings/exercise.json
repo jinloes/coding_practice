@@ -1,0 +1,37 @@
+{
+  "id": "unique-chars-across-substrings",
+  "title": "Unique Characters Across Substrings",
+  "topics": [
+    "Dynamic Programming",
+    "Strings"
+  ],
+  "difficulty": "Hard",
+  "statement": "For every contiguous substring, count the characters that appear exactly once inside it, and return the total over all substrings.\n\nContract\n- `text` contains only uppercase letters `A`-`Z` and has between 0 and 1,000,000 characters; throw `IllegalArgumentException` for null, any other character, or a longer string.\n- Substrings are counted by position: equal substrings that start at different indexes are counted separately.\n- For one substring, a character contributes 1 only when it occurs exactly once in that substring; repeated characters contribute 0.\n- Return the sum of these counts over all substrings as a `long`. The empty string returns `0`.\n\nExamples\n- `uniqueCharSum(\"ABC\")` returns `10`.\n- `uniqueCharSum(\"ABA\")` returns `8`.\n- `uniqueCharSum(\"LEET\")` returns `12`.\n",
+  "examples": [
+    {
+      "input": "text = \"ABC\"",
+      "output": "10"
+    },
+    {
+      "input": "text = \"ABA\"",
+      "output": "8"
+    },
+    {
+      "input": "text = \"LEET\"",
+      "output": "12"
+    }
+  ],
+  "hints": [
+    "Instead of looking at each substring, ask for each position how many substrings count that character as unique.",
+    "A character at index i is unique in a substring exactly when the substring starts after the previous equal letter and ends before the next equal letter.",
+    "Contribution of i is (i - previousSame) * (nextSame - i). Track the last two positions of each of the 26 letters in one pass and add the closing contributions at the end."
+  ],
+  "inputSyntax": "Input: a string of uppercase letters, for example: ABA",
+  "sampleInput": "ABA",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(1)",
+  "similar": [
+    "longest-unique-substring",
+    "palindromic-substring-count"
+  ]
+}

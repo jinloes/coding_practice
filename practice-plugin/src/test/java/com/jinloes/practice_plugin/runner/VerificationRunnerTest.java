@@ -45,7 +45,7 @@ class VerificationRunnerTest {
         }
 
         assertThat(VerificationMain.compileCommand(javaHome, "a.jar", tempDir, classes))
-                .contains("--release", "17", "-encoding", "UTF-8", "-classpath", "a.jar", "-d", classes.toString());
+                .contains("--release", "21", "-encoding", "UTF-8", "-classpath", "a.jar", "-d", classes.toString());
         assertThat(VerificationMain.testCommand(javaHome, "a.jar", classes, results, 5, 256))
                 .contains("-Xmx256m", "-Djunit.jupiter.execution.timeout.default=5s",
                         JUnitSuiteRunner.class.getName(), results.toString());
@@ -86,7 +86,7 @@ class VerificationRunnerTest {
         Process compile = new ProcessBuilder(
                 java,
                 "--module", "jdk.compiler/com.sun.tools.javac.Main",
-                "--release", "17",
+                "--release", "21",
                 "-encoding", "UTF-8",
                 "-Xlint:-classfile",
                 "-classpath", System.getProperty("practice.test.classpath", System.getProperty("java.class.path")),
@@ -148,7 +148,7 @@ class VerificationRunnerTest {
         Process compile = new ProcessBuilder(
                 java,
                 "--module", "jdk.compiler/com.sun.tools.javac.Main",
-                "--release", "17",
+                "--release", "21",
                 "-encoding", "UTF-8",
                 "-Xlint:-classfile",
                 "-classpath", System.getProperty("practice.test.classpath", System.getProperty("java.class.path")),
@@ -212,7 +212,7 @@ class VerificationRunnerTest {
         Process compileAssertion = new ProcessBuilder(
                 java,
                 "--module", "jdk.compiler/com.sun.tools.javac.Main",
-                "--release", "17",
+                "--release", "21",
                 "-encoding", "UTF-8",
                 "-Xlint:-classfile",
                 "-classpath", System.getProperty("practice.test.classpath", System.getProperty("java.class.path")),

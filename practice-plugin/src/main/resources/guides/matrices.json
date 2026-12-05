@@ -24,6 +24,9 @@
     "row-column-sorted-matrix-search",
     "grid-obstacle-shortest-path",
     "region-recolor",
-    "grid-snake-game"
+    "grid-snake-game",
+    "reshape-1d-to-2d",
+    "sudoku-solver",
+    "kth-smallest-sorted-matrix"
   ]
 }

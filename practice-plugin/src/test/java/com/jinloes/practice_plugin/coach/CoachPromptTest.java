@@ -34,6 +34,7 @@ class CoachPromptTest {
         assertThat(diagnose)
                 .contains("Do NOT dump a complete optimal solution.")
                 .contains("Do NOT use LaTeX math syntax")
+                .contains("define what each variable")
                 .contains("trust <learner_code> as the source of truth.")
                 .contains("step-by-step Markdown trace table")
                 .contains("<learner_code>\nclass Solution {}\n</learner_code>")

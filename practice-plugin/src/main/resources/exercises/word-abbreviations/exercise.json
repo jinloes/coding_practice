@@ -1,0 +1,38 @@
+{
+  "id": "word-abbreviations",
+  "title": "Generalized Word Abbreviations",
+  "topics": [
+    "Backtracking",
+    "Strings",
+    "Bit Manipulation"
+  ],
+  "difficulty": "Medium",
+  "statement": "Produce every abbreviation of a word, where any number of non-overlapping, non-adjacent stretches of letters may each be replaced by the decimal length of that stretch.\n\nContract\n- `word` has between 0 and 12 characters, all lowercase letters `a` to `z`; throw `IllegalArgumentException` for anything else (including null).\n- Replacing a stretch of `k` consecutive letters by `k` is allowed; two replaced stretches may not touch, so two numbers are never adjacent in an abbreviation (a run of consecutive replaced letters is always one number).\n- Choosing to replace nothing is allowed and gives the word itself; replacing everything gives the word's length.\n- A word of length `m` has exactly `2^m` abbreviations, each listed once.\n- Return the abbreviations sorted in ascending order as plain strings (digits sort before letters). The empty word returns a list holding one empty string.\n\nExamples\n- `abbreviations(\"ab\")` returns `[\"1b\", \"2\", \"a1\", \"ab\"]`.\n- `abbreviations(\"abc\")` returns `[\"1b1\", \"1bc\", \"2c\", \"3\", \"a1c\", \"a2\", \"ab1\", \"abc\"]`.\n- `abbreviations(\"\")` returns `[\"\"]`.\n",
+  "examples": [
+    {
+      "input": "word = \"ab\"",
+      "output": "[\"1b\", \"2\", \"a1\", \"ab\"]"
+    },
+    {
+      "input": "word = \"abc\"",
+      "output": "[\"1b1\", \"1bc\", \"2c\", \"3\", \"a1c\", \"a2\", \"ab1\", \"abc\"]"
+    },
+    {
+      "input": "word = \"\"",
+      "output": "[\"\"]"
+    }
+  ],
+  "hints": [
+    "Each letter is either kept or abbreviated, which gives 2^m choices. A bitmask over the letters can encode one choice per abbreviation.",
+    "Walk through the letters: a run of abbreviated letters turns into its length, and each kept letter is copied. Flush the pending count before copying a kept letter and again at the end.",
+    "Sort the finished strings. The scaling probe abbreviates one fixed word repeatedly and keeps every result list, so time and retained output grow linearly with size."
+  ],
+  "inputSyntax": "Input: a lowercase word of up to 12 letters (use - for the empty word), for example: word",
+  "sampleInput": "word",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(n)",
+  "similar": [
+    "all-subsets",
+    "binary-wildcard-expansion"
+  ]
+}

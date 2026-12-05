@@ -50,6 +50,22 @@ least one of them; `KnownWrongSolutions` loads it from the test resources.
   learner's per-test timeout. Plugin tests under `src/test/` are not affected.
 - Test counts must match the manifest-derived `exampleCount()` and
   `fullCount()`.
+- **Contract-clause test coverage (required):** Audit every bullet in the
+  statement's `Contract` section and ensure `CorrectnessTest.java` has a test
+  that fails if that clause is violated:
+  - **Multi-key ordering & tie-breakers:** Test every tie-breaking key
+    independently with **anti-correlated** inputs where the earlier tie-breaker
+    disagrees with later keys (such as alphabetical order) and with input
+    insertion order. Never rely on an example where tie-break keys accidentally
+    agree (for example `ada` count 2, `bob` count 2, `cam` count 1).
+  - **Validation & exceptions:** Test every invalid input case that must throw
+    (null, blank, negative, zero, out-of-range).
+  - **Arithmetic & overflow:** When exact ratios, 64-bit totals, or large
+    timestamps are required, use values that actually exceed 32-bit `int`
+    intermediate products/sums or separate close fractions without truncation.
+  - **Immutability & fresh returns:** When the contract forbids mutating inputs
+    or requires returning a new collection, assert the input is unchanged and
+    earlier returned snapshots are unaffected by later calls.
 - Assert any legal answer when the contract permits multiple results.
 - `ExampleRunner` must support no-argument visible examples and custom-input
   mode, use AssertJ for examples, and print `Examples passed: N` on success.

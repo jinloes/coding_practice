@@ -13,6 +13,7 @@ import com.intellij.openapi.roots.ProjectRootManager;
 import com.intellij.testFramework.EdtTestUtil;
 import com.intellij.testFramework.fixtures.IdeaProjectTestFixture;
 import com.intellij.testFramework.fixtures.IdeaTestFixtureFactory;
+import com.intellij.util.ui.UIUtil;
 import com.jinloes.practice_plugin.catalog.ExerciseCatalog;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -143,11 +144,11 @@ class PracticeModuleWorkspaceSdkTest {
         assertThat(PracticeModuleWorkspace.isUsableJavaSdk(blankVersion)).isFalse();
         assertThatThrownBy(() -> support.createFallbackSdk(temporary, (name, home) -> null))
                 .isInstanceOf(ExecutionException.class)
-                .hasMessageContaining("not a full Java 17");
+                .hasMessageContaining("not a full Java 21");
         assertThatThrownBy(() -> support.createFallbackSdk(
                 Path.of(System.getProperty("java.home")), (name, home) -> oldVersion))
                 .isInstanceOf(ExecutionException.class)
-                .hasMessageContaining("not a full Java 17");
+                .hasMessageContaining("not a full Java 21");
 
         Path missingHarness = temporary.resolve("missing-harness");
         Path harnessWithoutSrc = Files.createDirectories(temporary.resolve("harness-without-src"));
@@ -184,11 +185,58 @@ class PracticeModuleWorkspaceSdkTest {
         }));
         assertThatThrownBy(support::javaHome)
                 .isInstanceOf(ExecutionException.class)
-                .hasMessageContaining("No usable full Java 17");
+                .hasMessageContaining("No usable full Java 21");
 
         EdtTestUtil.runInEdtAndWait(() -> WriteAction.run(() ->
                 ModuleManager.getInstance(fixture.getProject()).disposeModule(module)));
         EdtTestUtil.runInEdtAndWait(support::cleanupGeneratedArtifacts);
+    }
+
+    @Test
+    void updatesOpenModulesWhenProjectOrTableSdkBecomesAvailable() throws Exception {
+        var first = attempts.create(ExerciseCatalog.find("pair-sum"));
+        var second = attempts.create(ExerciseCatalog.find("binary-search"));
+        var support = PracticeModuleWorkspace.get(fixture.getProject());
+        var firstModule = EdtTestUtil.runInEdtAndGet(() -> support.open(first));
+        var secondModule = EdtTestUtil.runInEdtAndGet(() -> support.open(second));
+        Sdk fallback = ModuleRootManager.getInstance(firstModule).getSdk();
+        assertThat(fallback.getName()).startsWith("Algorithm Practice IDE JDK ");
+
+        // Calling sync with no project SDK is a safe no-op.
+        EdtTestUtil.runInEdtAndWait(support::syncOpenModulesToProjectSdk);
+        assertThat(ModuleRootManager.getInstance(firstModule).getSdk()).isEqualTo(fallback);
+
+        // Dispose one module to confirm sync skips disposed modules cleanly.
+        EdtTestUtil.runInEdtAndWait(() -> WriteAction.run(() ->
+                ModuleManager.getInstance(fixture.getProject()).disposeModule(secondModule)));
+
+        String tableJdkName = "Managed practice table JDK " + System.nanoTime();
+        String projectJdkName = "Managed practice project JDK " + System.nanoTime();
+        Sdk tableJdk = JavaSdk.getInstance().createJdk(tableJdkName, System.getProperty("java.home"), false);
+        Sdk projectJdk = JavaSdk.getInstance().createJdk(projectJdkName, System.getProperty("java.home"), false);
+        try {
+            // Adding a non-owned JDK to the table overrides the cached fallback on next open().
+            EdtTestUtil.runInEdtAndWait(() -> WriteAction.run(() ->
+                    ProjectJdkTable.getInstance().addJdk(tableJdk)));
+            EdtTestUtil.runInEdtAndGet(() -> support.open(first));
+            assertThat(ModuleRootManager.getInstance(firstModule).getSdk()).isEqualTo(tableJdk);
+
+            // Setting the Project SDK immediately syncs already-open modules via PROJECT_ROOTS.
+            EdtTestUtil.runInEdtAndWait(() -> WriteAction.run(() -> {
+                ProjectJdkTable.getInstance().addJdk(projectJdk);
+                ProjectRootManager.getInstance(fixture.getProject()).setProjectSdk(projectJdk);
+            }));
+            EdtTestUtil.runInEdtAndWait(UIUtil::dispatchAllInvocationEvents);
+
+            assertThat(ModuleRootManager.getInstance(firstModule).getSdk()).isEqualTo(projectJdk);
+            assertThat(EdtTestUtil.runInEdtAndGet(support::javaHome))
+                    .isEqualTo(Path.of(projectJdk.getHomePath()));
+        } finally {
+            EdtTestUtil.runInEdtAndWait(() -> WriteAction.run(() ->
+                    ProjectRootManager.getInstance(fixture.getProject()).setProjectSdk(null)));
+            removeJdk(projectJdkName);
+            removeJdk(tableJdkName);
+        }
     }
 
     private Path generatedBase(String kind) {

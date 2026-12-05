@@ -1,0 +1,38 @@
+{
+  "id": "longest-buildable-word",
+  "title": "Longest Buildable Word",
+  "topics": [
+    "Tries",
+    "Hash Maps",
+    "Strings"
+  ],
+  "difficulty": "Medium",
+  "statement": "A word is buildable when it can be grown one letter at a time, where every intermediate step is itself a word from the list. Find the best such word.\n\nContract\n- Given `String[] words` of lowercase words, return the longest word for which every non-empty prefix (including the word itself) is also present in `words`.\n- If several buildable words share the maximum length, return the lexicographically smallest.\n- If no word is buildable, return the empty string `\"\"`.\n- The input order carries no meaning and may contain duplicates; do not modify the input array.\n- An empty array returns `\"\"`.\n\nExamples\n- `[\"w\", \"wo\", \"wor\", \"worl\", \"world\"]` returns `\"world\"`.\n- `[\"a\", \"banana\", \"app\", \"appl\", \"ap\", \"apply\", \"apple\"]` returns `\"apple\"`; `\"apply\"` is also buildable and equally long, but `\"apple\"` is smaller.\n- `[\"cat\", \"dog\"]` returns `\"\"` because no one-letter word starts a chain.\n",
+  "examples": [
+    {
+      "input": "words = [\"w\", \"wo\", \"wor\", \"worl\", \"world\"]",
+      "output": "\"world\""
+    },
+    {
+      "input": "words = [\"a\", \"banana\", \"app\", \"appl\", \"ap\", \"apply\", \"apple\"]",
+      "output": "\"apple\""
+    },
+    {
+      "input": "words = [\"cat\", \"dog\"]",
+      "output": "\"\""
+    }
+  ],
+  "hints": [
+    "A word is buildable only if its prefix one character shorter is buildable too. What order lets you check that cheaply?",
+    "Sort by length (then alphabetically), keep a set of buildable words, and accept a word when its prefix without the last letter is in the set (or the word has length one).",
+    "Because the sort already breaks length ties alphabetically, keep the first longest accepted word. Intended complexity: O(n log n) comparisons plus hashing, O(n) space."
+  ],
+  "similar": [
+    "prefix-tree",
+    "longest-word-chain"
+  ],
+  "inputSyntax": "Input: words separated by commas, for example: a,banana,app,appl,ap,apply,apple",
+  "sampleInput": "a,banana,app,appl,ap,apply,apple",
+  "intendedTime": "O(n log n)",
+  "intendedSpace": "O(n)"
+}

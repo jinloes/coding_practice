@@ -1,0 +1,54 @@
+{
+  "id": "backspace-string-equality",
+  "title": "Backspace String Equality",
+  "topics": [
+    "Strings",
+    "Two Pointers",
+    "Stacks"
+  ],
+  "difficulty": "Easy",
+  "statement": "Two strings are typed into an editor where `'#'` acts as a backspace. Decide whether both end up with the same text.\n\nContract\n- `first` and `second` are non-null strings made of lowercase letters and `'#'`; either may be empty.\n- A `'#'` erases the previous remaining character, or does nothing when no character remains.\n- Return `true` if both strings produce the same final text, and `false` otherwise.\n- Two strings that both end up empty are equal.\n\nExamples\n- `equalAfterBackspaces(\"ab#c\", \"ad#c\")` returns `true`.\n- `equalAfterBackspaces(\"a##c\", \"#a#c\")` returns `true`.\n- `equalAfterBackspaces(\"a#c\", \"b\")` returns `false`.\n",
+  "examples": [
+    {
+      "input": "first = \"ab#c\", second = \"ad#c\"",
+      "output": "true"
+    },
+    {
+      "input": "first = \"a##c\", second = \"#a#c\"",
+      "output": "true"
+    },
+    {
+      "input": "first = \"a#c\", second = \"b\"",
+      "output": "false"
+    }
+  ],
+  "approaches": [
+    {
+      "name": "Build both results with a stack",
+      "tier": "interview-accepted",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Process each string left to right with a StringBuilder used as a stack: append letters and pop on '#' when non-empty, then compare the two results."
+    },
+    {
+      "name": "Reverse two-pointer scan",
+      "tier": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Walk both strings from the end, counting pending backspaces to skip erased characters, and compare the next surviving character of each side."
+    }
+  ],
+  "hints": [
+    "Simulate the editor: a backspace removes the most recent surviving character, which is exactly what a stack does.",
+    "Build the final text of each string with a StringBuilder, ignoring '#' when it is empty, then compare the results.",
+    "Bonus optimal: scanning from the end, a backspace only affects characters to its left, so count pending backspaces and skip characters instead of storing them. Intended complexity: O(n) time and O(1) extra space."
+  ],
+  "inputSyntax": "Input: two strings separated by a space (use - for an empty string), for example: ab#c ad#c",
+  "sampleInput": "ab#c ad#c",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(1)",
+  "similar": [
+    "valid-palindrome",
+    "balanced-delimiters"
+  ]
+}

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 220" width="520" height="220">
+  <title>Shared Free Time Intervals: busy slots of three people leave free gaps [5, 6] and [7, 9]</title>
+  <rect width="520" height="220" rx="6" fill="#f8f9fa"/>
+  <text x="260" y="22" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#1e293b">Example 1: busy time of three people and the shared free gaps</text>
+  <line x1="50" y1="40" x2="50" y2="190" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="50" y="205" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="500" fill="#475569">0</text>
+  <line x1="83" y1="40" x2="83" y2="190" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="83" y="205" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="500" fill="#475569">1</text>
+  <line x1="116" y1="40" x2="116" y2="190" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="116" y="205" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="500" fill="#475569">2</text>
+  <line x1="149" y1="40" x2="149" y2="190" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="149" y="205" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="500" fill="#475569">3</text>
+  <line x1="182" y1="40" x2="182" y2="190" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="182" y="205" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="500" fill="#475569">4</text>
+  <line x1="215" y1="40" x2="215" y2="190" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="215" y="205" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="500" fill="#475569">5</text>
+  <line x1="248" y1="40" x2="248" y2="190" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="248" y="205" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="500" fill="#475569">6</text>
+  <line x1="281" y1="40" x2="281" y2="190" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="281" y="205" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="500" fill="#475569">7</text>
+  <line x1="314" y1="40" x2="314" y2="190" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="314" y="205" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="500" fill="#475569">8</text>
+  <line x1="347" y1="40" x2="347" y2="190" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="347" y="205" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="500" fill="#475569">9</text>
+  <line x1="380" y1="40" x2="380" y2="190" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="380" y="205" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="500" fill="#475569">10</text>
+  <line x1="413" y1="40" x2="413" y2="190" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="413" y="205" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="500" fill="#475569">11</text>
+  <line x1="446" y1="40" x2="446" y2="190" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="446" y="205" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="500" fill="#475569">12</text>
+  <line x1="479" y1="40" x2="479" y2="190" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="479" y="205" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="500" fill="#475569">13</text>
+  <text x="24" y="71" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#1e293b">P1</text>
+  <rect x="83" y="56" width="66" height="22" rx="3" fill="#c7d2fe" stroke="#4f46e5" stroke-width="1.6"/>
+  <rect x="248" y="56" width="33" height="22" rx="3" fill="#c7d2fe" stroke="#4f46e5" stroke-width="1.6"/>
+  <text x="24" y="103" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#1e293b">P2</text>
+  <rect x="116" y="88" width="66" height="22" rx="3" fill="#c7d2fe" stroke="#4f46e5" stroke-width="1.6"/>
+  <text x="24" y="135" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#1e293b">P3</text>
+  <rect x="116" y="120" width="99" height="22" rx="3" fill="#c7d2fe" stroke="#4f46e5" stroke-width="1.6"/>
+  <rect x="347" y="120" width="99" height="22" rx="3" fill="#c7d2fe" stroke="#4f46e5" stroke-width="1.6"/>
+  <text x="24" y="173" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#1e293b">free</text>
+  <rect x="215" y="158" width="33" height="22" rx="3" fill="#a7f3d0" stroke="#059669" stroke-width="1.6"/>
+  <rect x="281" y="158" width="66" height="22" rx="3" fill="#a7f3d0" stroke="#059669" stroke-width="1.6"/>
+</svg>

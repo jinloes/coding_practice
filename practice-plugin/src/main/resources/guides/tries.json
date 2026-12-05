@@ -10,6 +10,11 @@
     "one-character-difference",
     "wildcard-route-matcher",
     "longest-common-prefix",
-    "search-autocomplete-suggestions"
+    "search-autocomplete-suggestions",
+    "longest-buildable-word",
+    "string-index-pairs",
+    "prefix-suffix-word-filter",
+    "concatenated-words",
+    "word-squares"
   ]
 }

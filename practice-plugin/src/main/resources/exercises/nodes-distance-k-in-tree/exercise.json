@@ -1,0 +1,38 @@
+{
+  "id": "nodes-distance-k-in-tree",
+  "title": "Nodes at Distance K in Tree",
+  "topics": [
+    "Binary Trees",
+    "Graphs",
+    "Queues"
+  ],
+  "difficulty": "Medium",
+  "statement": "Find every node exactly `distance` edges away from a chosen node, travelling up or down.\n\nContract\n- Node values in the tree are unique. `root` may be null, which returns an empty list.\n- Distance counts edges along the tree path, and a path may go up through ancestors and back down into other subtrees.\n- Return the matching node values in ascending order. If no node has `targetValue`, or no node is exactly `distance` away, return an empty list.\n- `distance` 0 returns just the target. A negative `distance` throws `IllegalArgumentException`.\n\nExamples\n`nodesAtDistance(tree(1, 2, 3, 4, 5, null, 6), 5, 2)` => `[1, 4]`\n`nodesAtDistance(tree(7), 7, 0)` => `[7]`\n`nodesAtDistance(tree(1, 2), 9, 1)` => `[]`\n",
+  "examples": [
+    {
+      "input": "`nodesAtDistance(tree(1, 2, 3, 4, 5, null, 6), 5, 2)`",
+      "output": "`[1, 4]`"
+    },
+    {
+      "input": "`nodesAtDistance(tree(7), 7, 0)`",
+      "output": "`[7]`"
+    },
+    {
+      "input": "`nodesAtDistance(tree(1, 2), 9, 1)`",
+      "output": "`[]`"
+    }
+  ],
+  "hints": [
+    "Child pointers only go down; to move toward an ancestor you need a way to find each node's parent.",
+    "Record every node's parent in one traversal, locate the target, then treat the tree as an undirected graph.",
+    "Run a breadth-first search outward from the target with a visited set, stop after `distance` layers, and sort what remains. Intended complexity: O(n) time for the traversal and search (plus sorting the answer) and O(n) space."
+  ],
+  "inputSyntax": "Input: targetValue and distance followed by the tree in level order with null for missing children, for example: 5 2 [1, 2, 3, 4, 5, null, 6]",
+  "sampleInput": "5 2 [1, 2, 3, 4, 5, null, 6]",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(n)",
+  "similar": [
+    "level-order-values",
+    "binary-tree-common-ancestor"
+  ]
+}

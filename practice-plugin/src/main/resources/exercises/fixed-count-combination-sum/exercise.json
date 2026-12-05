@@ -1,0 +1,37 @@
+{
+  "id": "fixed-count-combination-sum",
+  "title": "Fixed-Count Digit Combination Sum",
+  "topics": [
+    "Backtracking"
+  ],
+  "difficulty": "Medium",
+  "statement": "List every way to choose exactly `count` different digits from 1 to 9 so that they add up to `target`.\n\nContract\n- `count` must be between 1 and 9 inclusive; throw `IllegalArgumentException` otherwise. `target` may be any integer.\n- Each digit from 1 to 9 can be used at most once in a combination.\n- Each combination is a list of `count` digits in ascending order, and each distinct set of digits appears exactly once.\n- The outer list is ordered lexicographically by the combinations' digits (compare first digits, then second digits, and so on).\n- If no combination reaches `target`, return an empty list.\n\nExamples\n- `digitCombinations(3, 7)` returns `[[1, 2, 4]]`.\n- `digitCombinations(3, 9)` returns `[[1, 2, 6], [1, 3, 5], [2, 3, 4]]`.\n- `digitCombinations(4, 1)` returns `[]`.\n",
+  "examples": [
+    {
+      "input": "count = 3, target = 7",
+      "output": "[[1, 2, 4]]"
+    },
+    {
+      "input": "count = 3, target = 9",
+      "output": "[[1, 2, 6], [1, 3, 5], [2, 3, 4]]"
+    },
+    {
+      "input": "count = 4, target = 1",
+      "output": "[]"
+    }
+  ],
+  "hints": [
+    "Build each combination one digit at a time, always choosing a digit larger than the previous one so that every set is produced in only one order.",
+    "Stop a branch as soon as you hold count digits (record it only if the sum matches) or the running sum already exceeds target. Trying digits in increasing order yields the lexicographic ordering for free.",
+    "There are at most C(9, count) subsets, so the search is bounded by a small constant for the fixed digit range. The scaling probe repeatedly solves one fixed query (size repeats) and keeps the results, so time and retained output grow linearly with size."
+  ],
+  "inputSyntax": "Input: count and target separated by a space, for example: 3 15",
+  "sampleInput": "3 15",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(n)",
+  "similar": [
+    "combination-sum",
+    "unique-combination-sum",
+    "fixed-size-combinations"
+  ]
+}

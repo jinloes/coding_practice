@@ -115,7 +115,11 @@ public final class CoachPrompt {
                 Use plain, approachable English instead of abstract jargon.
                 Ground every explanation in the learner's actual code and check result.
                 Always base your analysis on the exact code currently inside <learner_code>; if it differs from earlier
-                turns in <conversation_history>, trust <learner_code> as the source of truth.""";
+                turns in <conversation_history>, trust <learner_code> as the source of truth.
+                Whenever you state a time or space Big-O complexity, briefly explain how you derived it from the
+                learner's actual code: define what each variable (such as `n`, `m`, or `k`) represents in the input,
+                and show how the loops, recursion, or data structures combine (for example, why nested loops over
+                different dimensions multiply to `O(k * m)` rather than `O(n^2)` when `k * m` is the total input size).""";
         String modeGuidance = switch (mode) {
             case GUIDE_ME -> """
                     Task: Unstick the learner with a Socratic, progressive nudge based on the problem statement,

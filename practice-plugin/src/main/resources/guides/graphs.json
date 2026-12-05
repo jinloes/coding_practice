@@ -31,6 +31,7 @@
     "closest-common-org-group",
     "currency-exchange-queries",
     "merge-user-accounts",
-    "minimum-height-tree-roots"
+    "minimum-height-tree-roots",
+    "nodes-distance-k-in-tree"
   ]
 }

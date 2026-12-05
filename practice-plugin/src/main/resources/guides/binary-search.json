@@ -22,6 +22,11 @@
     "k-closest-sorted-values",
     "snapshot-array",
     "weighted-job-scheduling",
-    "first-failing-version"
+    "first-failing-version",
+    "rotated-array-search-duplicates",
+    "find-peak-element",
+    "mountain-array-peak",
+    "next-cyclic-letter",
+    "kth-smallest-sorted-matrix"
   ]
 }

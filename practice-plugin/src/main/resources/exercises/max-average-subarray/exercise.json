@@ -1,0 +1,37 @@
+{
+  "id": "max-average-subarray",
+  "title": "Maximum Average Subarray",
+  "topics": [
+    "Sliding Window",
+    "Arrays"
+  ],
+  "difficulty": "Easy",
+  "statement": "Find the fixed-length run of consecutive elements with the highest average.\n\nContract\n- Return the maximum average of any contiguous subarray of exactly `k` elements, as a `double`.\n- Values may be negative, so the answer may be negative.\n- Window sums can exceed the 32-bit range, so accumulate in `long`.\n- Do not modify `numbers`.\n- Throw `IllegalArgumentException` when `numbers` is null, `k < 1`, or `k > numbers.length`.\n\nExamples\n- `numbers = [1, 12, -5, -6, 50, 3]`, `k = 4` returns `12.75` from `[12, -5, -6, 50]`.\n- `numbers = [5]`, `k = 1` returns `5.0`.\n- `numbers = [-1, -2, -3]`, `k = 2` returns `-1.5` from `[-1, -2]`.\n",
+  "examples": [
+    {
+      "input": "numbers = [1, 12, -5, -6, 50, 3], k = 4",
+      "output": "12.75"
+    },
+    {
+      "input": "numbers = [5], k = 1",
+      "output": "5.0"
+    },
+    {
+      "input": "numbers = [-1, -2, -3], k = 2",
+      "output": "-1.5"
+    }
+  ],
+  "hints": [
+    "Recomputing the sum of every window from scratch costs O(n * k); consecutive windows overlap almost entirely.",
+    "Moving a window one step right adds one new element and removes one old element, so update the sum in O(1).",
+    "Track the best window sum, not the best average, and divide once at the end. Start the best from the first window (not 0) so all-negative inputs work, and keep sums in a long."
+  ],
+  "inputSyntax": "Input: the array values, then k, for example: [1, 12, -5, -6, 50, 3] 4",
+  "sampleInput": "[1, 12, -5, -6, 50, 3] 4",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(1)",
+  "similar": [
+    "sliding-window-maximum",
+    "min-subarray-sum-length"
+  ]
+}

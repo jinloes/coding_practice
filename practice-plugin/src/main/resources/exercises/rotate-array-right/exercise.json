@@ -1,0 +1,53 @@
+{
+  "id": "rotate-array-right",
+  "title": "Rotate Array Right",
+  "topics": [
+    "Arrays",
+    "Two Pointers"
+  ],
+  "difficulty": "Medium",
+  "statement": "Shift every element of an array to the right by a given number of positions, wrapping around the end.\n\nContract\n- `numbers` may be empty; `steps` is a non-negative `int` that can be larger than `numbers.length`.\n- Rotate `numbers` in place so the element at index `i` moves to index `(i + steps) % n`.\n- Rotating an empty array, or rotating by `0` or any multiple of `n`, leaves the array unchanged.\n- `rotate` returns nothing; the caller inspects `numbers` afterwards.\n- Throw `IllegalArgumentException` when `numbers` is null or `steps` is negative.\n\nExamples\n- `rotate(new int[]{1, 2, 3, 4, 5, 6, 7}, 3)` leaves `[5, 6, 7, 1, 2, 3, 4]`.\n- `rotate(new int[]{-1, -100, 3, 99}, 2)` leaves `[3, 99, -1, -100]`.\n- `rotate(new int[]{1, 2}, 5)` leaves `[2, 1]`.\n",
+  "examples": [
+    {
+      "input": "numbers = [1, 2, 3, 4, 5, 6, 7], steps = 3",
+      "output": "[5, 6, 7, 1, 2, 3, 4]"
+    },
+    {
+      "input": "numbers = [-1, -100, 3, 99], steps = 2",
+      "output": "[3, 99, -1, -100]"
+    },
+    {
+      "input": "numbers = [1, 2], steps = 5",
+      "output": "[2, 1]"
+    }
+  ],
+  "hints": [
+    "Rotating by n positions is the same as not rotating, so only steps % n matters.",
+    "Copy each element to its destination index (i + k) % n in a second array, then copy the result back. That is O(n) time and O(n) space.",
+    "Interview-accepted: the extra array. Bonus optimal: reverse the whole array, then reverse the first k elements and the remaining n - k elements separately, using O(1) extra space."
+  ],
+  "inputSyntax": "Input: the array values, then the number of steps, for example: [1, 2, 3, 4, 5, 6, 7] 3",
+  "sampleInput": "[1, 2, 3, 4, 5, 6, 7] 3",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(1)",
+  "similar": [
+    "rotate-linked-list",
+    "reverse-word-order"
+  ],
+  "approaches": [
+    {
+      "name": "Extra array",
+      "tier": "interview-accepted",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Write each element to index (i + k) % n of a new array, then copy it back."
+    },
+    {
+      "name": "Three reversals",
+      "tier": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Reverse the whole array, then reverse the first k elements and the remaining n - k elements."
+    }
+  ]
+}

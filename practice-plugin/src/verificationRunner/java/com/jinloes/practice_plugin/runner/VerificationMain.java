@@ -16,7 +16,7 @@ import java.util.stream.Stream;
 
 /**
  * Coordinates an isolated full check inside a verification workspace: compiles with
- * {@code javac --release 17}, executes the JUnit suite in a heap-bounded child JVM, and runs the
+ * {@code javac --release 21}, executes the JUnit suite in a heap-bounded child JVM, and runs the
  * advisory complexity probe in a separate child JVM when all tests pass.
  */
 public final class VerificationMain {
@@ -67,7 +67,7 @@ public final class VerificationMain {
         Path testPkg = workspace.resolve("src/test/java/com/jinloes/practice");
         return List.of(
                 executable(javaHome, "javac"),
-                "--release", "17",
+                "--release", "21",
                 "-encoding", "UTF-8",
                 "-g",
                 "-classpath", libsClasspath,

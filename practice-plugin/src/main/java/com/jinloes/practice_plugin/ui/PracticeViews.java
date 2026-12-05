@@ -18,6 +18,7 @@ import com.jinloes.practice_plugin.catalog.ExerciseCatalog.Exercise;
 import com.jinloes.practice_plugin.catalog.GuideCatalog;
 import com.jinloes.practice_plugin.catalog.GuideCatalog.Guide;
 import com.jinloes.practice_plugin.catalog.TrackCatalog;
+import com.jinloes.practice_plugin.catalog.TrackRecency.Recency;
 import org.jetbrains.annotations.NotNull;
 
 import javax.swing.AbstractAction;
@@ -263,12 +264,13 @@ final class PracticeViews {
     static JBList<Exercise> exerciseList(
             DefaultListModel<Exercise> model,
             Supplier<Set<String>> passed,
+            Supplier<Recency> recency,
             Runnable onActivate,
             Runnable onResetFilters
     ) {
         JBList<Exercise> list = new JBList<>(model);
         list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        list.setCellRenderer(new ExerciseCellRenderer(passed));
+        list.setCellRenderer(new ExerciseCellRenderer(passed, recency));
         list.getEmptyText().setText("No exercises match these filters");
         list.getEmptyText().appendSecondaryText(
                 "Reset filters", SimpleTextAttributes.LINK_PLAIN_ATTRIBUTES, _ -> onResetFilters.run());

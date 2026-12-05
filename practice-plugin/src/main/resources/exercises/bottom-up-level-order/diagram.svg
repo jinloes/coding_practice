@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 150" width="440" height="150">
+  <title>Bottom-Up Level Order: tree [3, 9, 20, null, null, 15, 7] reads [[15, 7], [9, 20], [3]]</title>
+  <rect width="440" height="150" rx="6" fill="#f8f9fa"/>
+  <text x="220" y="18" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#1e293b">Deepest level first, each level left to right</text>
+  <line x1="150" y1="50" x2="110" y2="80" stroke="#475569" stroke-width="1.3"/>
+  <line x1="150" y1="50" x2="190" y2="80" stroke="#475569" stroke-width="1.3"/>
+  <line x1="190" y1="94" x2="165" y2="120" stroke="#475569" stroke-width="1.3"/>
+  <line x1="190" y1="94" x2="215" y2="120" stroke="#475569" stroke-width="1.3"/>
+  <circle cx="150" cy="40" r="14" fill="#bfdbfe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="150" y="44" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#1e3a8a">3</text>
+  <circle cx="110" cy="90" r="14" fill="#fde68a" stroke="#d97706" stroke-width="1.5"/>
+  <text x="110" y="94" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#92400e">9</text>
+  <circle cx="190" cy="90" r="14" fill="#fde68a" stroke="#d97706" stroke-width="1.5"/>
+  <text x="190" y="94" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#92400e">20</text>
+  <circle cx="165" cy="130" r="14" fill="#a7f3d0" stroke="#059669" stroke-width="1.5"/>
+  <text x="165" y="134" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#065f46">15</text>
+  <circle cx="215" cy="130" r="14" fill="#a7f3d0" stroke="#059669" stroke-width="1.5"/>
+  <text x="215" y="134" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#065f46">7</text>
+  <text x="270" y="44" font-family="ui-monospace, monospace" font-size="12" fill="#1e3a8a">output 3rd: [3]</text>
+  <text x="270" y="94" font-family="ui-monospace, monospace" font-size="12" fill="#92400e">output 2nd: [9, 20]</text>
+  <text x="270" y="134" font-family="ui-monospace, monospace" font-size="12" fill="#065f46">output 1st: [15, 7]</text>
+</svg>

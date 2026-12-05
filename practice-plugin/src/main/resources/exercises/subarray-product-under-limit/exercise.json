@@ -1,0 +1,37 @@
+{
+  "id": "subarray-product-under-limit",
+  "title": "Subarray Product Under Limit",
+  "topics": [
+    "Sliding Window",
+    "Arrays"
+  ],
+  "difficulty": "Medium",
+  "statement": "Count the contiguous subarrays whose product stays below a limit.\n\nContract\n- `numbers` is non-null and every value is a positive integer; it may be empty.\n- Count contiguous, non-empty subarrays whose product is strictly less than `limit`. Subarrays at different positions are counted separately even when their values match.\n- Return `0` when `limit <= 1`, because every product is at least `1`.\n- Return the count as a `long`; the count and the running product can both exceed the 32-bit `int` range.\n- Do not mutate the input array.\n\nExamples\n- `countUnder(new int[]{10, 5, 2, 6}, 100)` returns `8`.\n- `countUnder(new int[]{1, 2, 3}, 0)` returns `0`.\n- `countUnder(new int[]{1, 1, 1}, 2)` returns `6`.\n",
+  "examples": [
+    {
+      "input": "numbers = [10, 5, 2, 6], limit = 100",
+      "output": "8"
+    },
+    {
+      "input": "numbers = [1, 2, 3], limit = 0",
+      "output": "0"
+    },
+    {
+      "input": "numbers = [1, 1, 1], limit = 2",
+      "output": "6"
+    }
+  ],
+  "hints": [
+    "Because every value is positive, adding an element to a window never shrinks its product.",
+    "Grow a window to the right and divide out values from the left while the product is at least the limit. Each right end contributes one new subarray per valid left start.",
+    "The window [left, right] contributes right - left + 1 subarrays. Keep the product and the count in long values. Intended complexity: O(n) time and O(1) extra space."
+  ],
+  "inputSyntax": "Input: the positive values followed by the limit, for example: [10, 5, 2, 6] 100",
+  "sampleInput": "[10, 5, 2, 6] 100",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(1)",
+  "similar": [
+    "longest-bounded-difference-subarray",
+    "max-subarray-product"
+  ]
+}

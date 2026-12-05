@@ -11,6 +11,10 @@
     "two-target-subarrays-min-length",
     "root-prefix-sum-count",
     "minimum-shop-closing-hour",
-    "subscription-cost-explorer"
+    "subscription-cost-explorer",
+    "immutable-range-sum",
+    "min-subarray-sum-length",
+    "any-downward-path-sum-count",
+    "count-range-sums"
   ]
 }

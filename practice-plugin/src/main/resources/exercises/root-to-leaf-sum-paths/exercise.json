@@ -1,0 +1,22 @@
+{
+  "id": "root-to-leaf-sum-paths",
+  "title": "Root-to-Leaf Target Sum Paths",
+  "topics": ["Binary Trees", "Backtracking"],
+  "difficulty": "Medium",
+  "statement": "Given the root of a binary tree and an integer `targetSum`, return every root-to-leaf path whose node values add up to `targetSum`.\n\n## Contract\n\n- A leaf is a node with no children. A path must start at the root and end at a leaf.\n- Each path is a list of node values from the root down to the leaf.\n- Paths are returned in left-to-right depth-first order: every path through a left subtree comes before any path through the right subtree.\n- Node values may be negative or zero, so a partial sum can overshoot the target and later come back.\n- Add values using a `long` running sum; values near `Integer.MAX_VALUE` must not overflow.\n- A `null` root returns an empty list.\n- Return an empty list when no path matches.\n\n## Examples\n\n- `[5, 4, 8, 11, null, 13, 4, 7, 2, null, null, 5, 1]` with `targetSum = 22` returns `[[5, 4, 11, 2], [5, 8, 4, 5]]`.\n- `[1, 2, 3]` with `targetSum = 5` returns `[]`.\n- `[1, 2]` with `targetSum = 1` returns `[]`, because the root is not a leaf.",
+  "examples": [
+    {"input": "[5, 4, 8, 11, null, 13, 4, 7, 2, null, null, 5, 1], targetSum = 22", "output": "[[5, 4, 11, 2], [5, 8, 4, 5]]"},
+    {"input": "[1, 2, 3], targetSum = 5", "output": "[]"},
+    {"input": "[1, 2], targetSum = 1", "output": "[]"}
+  ],
+  "hints": [
+    "Walk down from the root keeping the current path in a shared list and the sum so far.",
+    "Only compare the sum with the target at a leaf, and copy the path into the result when it matches.",
+    "After exploring both children, remove the last value from the path so sibling branches start clean (backtracking)."
+  ],
+  "inputSyntax": "Input: the tree in level order with null for missing children, then the target sum, for example: [5, 4, 8, 11, null, 13, 4, 7, 2, null, null, 5, 1] 22",
+  "sampleInput": "[5, 4, 8, 11, null, 13, 4, 7, 2, null, null, 5, 1] 22",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(n)",
+  "similar": ["root-to-leaf-path-sum", "all-root-to-leaf-paths"]
+}

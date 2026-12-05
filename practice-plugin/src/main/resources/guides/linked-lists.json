@@ -24,6 +24,12 @@
     "kth-node-from-end",
     "deduplicate-linked-list",
     "lfu-cache",
-    "linked-list-middle"
+    "linked-list-middle",
+    "swap-adjacent-list-nodes",
+    "rotate-linked-list",
+    "sort-linked-list",
+    "remove-list-value",
+    "palindrome-linked-list",
+    "odd-even-linked-list"
   ]
 }

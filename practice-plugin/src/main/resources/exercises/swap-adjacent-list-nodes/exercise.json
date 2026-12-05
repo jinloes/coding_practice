@@ -1,0 +1,36 @@
+{
+  "id": "swap-adjacent-list-nodes",
+  "title": "Swap Adjacent List Nodes",
+  "topics": [
+    "Linked Lists"
+  ],
+  "difficulty": "Medium",
+  "statement": "Swap every two neighboring nodes of a singly linked list by relinking pointers.\n\nContract\n- `head` may be null or may point to the first node of an acyclic list. Each node has an integer `value` and a mutable `next` reference.\n- Pair up nodes from the front: positions 1 and 2, 3 and 4, and so on. Each pair trades places.\n- If the list has an odd length, the final unpaired node stays where it is.\n- Change only `next` pointers: reuse the supplied nodes, never allocate replacements, and never modify a node's `value`.\n- Return the new head. A null list returns null and a one-node list returns that same node.\n\nExamples\n- `1 -> 2 -> 3 -> 4` becomes `2 -> 1 -> 4 -> 3`.\n- `1 -> 2 -> 3` becomes `2 -> 1 -> 3`.\n- An empty list returns `null`.\n",
+  "examples": [
+    {
+      "input": "head = 1 -> 2 -> 3 -> 4",
+      "output": "2 -> 1 -> 4 -> 3"
+    },
+    {
+      "input": "head = 1 -> 2 -> 3",
+      "output": "2 -> 1 -> 3"
+    },
+    {
+      "input": "head = null",
+      "output": "null"
+    }
+  ],
+  "hints": [
+    "A dummy node before the head lets the first pair be handled like every other pair.",
+    "For each pair keep a pointer to the node just before it; rewire that node, the first and the second of the pair, then move the pointer to the pair's new second node.",
+    "Stop when fewer than two nodes remain after the pointer. Intended complexity: O(n) time and O(1) extra space."
+  ],
+  "inputSyntax": "Input: the list values in order, for example: [1, 2, 3, 4]",
+  "sampleInput": "[1, 2, 3, 4]",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(1)",
+  "similar": [
+    "reverse-in-groups",
+    "reverse-linked-list"
+  ]
+}

@@ -34,6 +34,7 @@ type ScalingSample = {
 type ComplexityMetric = {
   measured: string;
   note: string;
+  basis?: string;
   status: 'match' | 'mismatch' | 'inconclusive' | 'neutral';
 };
 
@@ -263,6 +264,11 @@ function MetricCard({ label, metric }: { label: string; metric: ComplexityMetric
             </Badge>
           </Box>
         )}
+        {metric.basis && (
+          <Text size="xs" c="dimmed">
+            {metric.basis}
+          </Text>
+        )}
       </Stack>
     </Paper>
   );
@@ -458,8 +464,26 @@ export function parseOutput(raw: string): ParsedOutput {
         time = parseComplexityMetric(s.slice('Time:'.length).trim());
         continue;
       }
+      if (s.startsWith('Time basis:')) {
+        const basis = s.slice('Time basis:'.length).trim();
+        if (time) {
+          time = { ...time, basis };
+        } else {
+          notes.push(s);
+        }
+        continue;
+      }
       if (s.startsWith('Space:')) {
         space = parseComplexityMetric(s.slice('Space:'.length).trim());
+        continue;
+      }
+      if (s.startsWith('Space basis:')) {
+        const basis = s.slice('Space basis:'.length).trim();
+        if (space) {
+          space = { ...space, basis };
+        } else {
+          notes.push(s);
+        }
         continue;
       }
       notes.push(s);

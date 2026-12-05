@@ -1,0 +1,53 @@
+{
+  "id": "first-missing-positive",
+  "title": "First Missing Positive",
+  "topics": [
+    "Arrays",
+    "Hash Maps"
+  ],
+  "difficulty": "Hard",
+  "statement": "Find the smallest positive whole number that an unsorted array leaves out.\n\nContract\n- `numbers` is a non-null array; it may be empty and may hold zero, negative, repeated, or very large values.\n- Return the smallest integer `>= 1` that does not appear in `numbers`. The answer can be as large as `numbers.length + 1`.\n- You may modify `numbers` in place; callers do not reuse it afterwards.\n- Throw `IllegalArgumentException` when `numbers` is null.\n\nExamples\n- `firstMissingPositive(new int[]{3, 4, -1, 1})` returns `2`.\n- `firstMissingPositive(new int[]{1, 2, 0})` returns `3`.\n- `firstMissingPositive(new int[]{7, 8, 9})` returns `1`.\n",
+  "examples": [
+    {
+      "input": "numbers = [3, 4, -1, 1]",
+      "output": "2"
+    },
+    {
+      "input": "numbers = [1, 2, 0]",
+      "output": "3"
+    },
+    {
+      "input": "numbers = [7, 8, 9]",
+      "output": "1"
+    }
+  ],
+  "hints": [
+    "With n elements, the answer must lie in 1..n+1, so only values in 1..n matter. Everything else can be ignored.",
+    "Put the values in a HashSet, then count up from 1 until a number is absent. That is O(n) time and O(n) space.",
+    "Interview-accepted: the HashSet approach, O(n) time and O(n) space. Bonus optimal: reuse the array itself as the set by swapping each value v in 1..n into index v - 1, then scan for the first index i where numbers[i] != i + 1. That is O(n) time and O(1) extra space."
+  ],
+  "inputSyntax": "Input: the array values, for example: [3, 4, -1, 1]",
+  "sampleInput": "[3, 4, -1, 1]",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(1)",
+  "similar": [
+    "missing-number",
+    "duplicate-in-range"
+  ],
+  "approaches": [
+    {
+      "name": "Hash set of values",
+      "tier": "interview-accepted",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Insert every value into a HashSet, then count up from 1 until a value is missing."
+    },
+    {
+      "name": "In-place cyclic placement",
+      "tier": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Swap each value v in 1..n into slot v - 1, then the first slot holding the wrong value reveals the answer."
+    }
+  ]
+}

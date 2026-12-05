@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 170" width="440" height="170">
+  <title>Root-to-Leaf Target Sum Paths: tree [5, 4, 8, 11, null, 13, 4, 7, 2, null, null, 5, 1] with targetSum 22 returns [[5, 4, 11, 2], [5, 8, 4, 5]]</title>
+  <rect width="440" height="170" rx="6" fill="#f8f9fa"/>
+  <text x="220" y="16" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#1e293b">targetSum = 22: green nodes lie on a matching path</text>
+  <g stroke="#475569" stroke-width="1.3">
+    <line x1="150" y1="40" x2="90" y2="72"/>
+    <line x1="150" y1="40" x2="210" y2="72"/>
+    <line x1="90" y1="72" x2="60" y2="106"/>
+    <line x1="210" y1="72" x2="180" y2="106"/>
+    <line x1="210" y1="72" x2="240" y2="106"/>
+    <line x1="60" y1="106" x2="35" y2="140"/>
+    <line x1="60" y1="106" x2="85" y2="140"/>
+    <line x1="240" y1="106" x2="215" y2="140"/>
+    <line x1="240" y1="106" x2="265" y2="140"/>
+  </g>
+  <g font-family="ui-monospace, monospace" font-size="11" font-weight="700" text-anchor="middle">
+    <circle cx="150" cy="40" r="12" fill="#a7f3d0" stroke="#059669" stroke-width="1.5"/><text x="150" y="44" fill="#065f46">5</text>
+    <circle cx="90" cy="72" r="12" fill="#a7f3d0" stroke="#059669" stroke-width="1.5"/><text x="90" y="76" fill="#065f46">4</text>
+    <circle cx="210" cy="72" r="12" fill="#a7f3d0" stroke="#059669" stroke-width="1.5"/><text x="210" y="76" fill="#065f46">8</text>
+    <circle cx="60" cy="106" r="12" fill="#a7f3d0" stroke="#059669" stroke-width="1.5"/><text x="60" y="110" fill="#065f46">11</text>
+    <circle cx="180" cy="106" r="12" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/><text x="180" y="110" fill="#334155">13</text>
+    <circle cx="240" cy="106" r="12" fill="#a7f3d0" stroke="#059669" stroke-width="1.5"/><text x="240" y="110" fill="#065f46">4</text>
+    <circle cx="35" cy="140" r="12" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/><text x="35" y="144" fill="#334155">7</text>
+    <circle cx="85" cy="140" r="12" fill="#a7f3d0" stroke="#059669" stroke-width="1.5"/><text x="85" y="144" fill="#065f46">2</text>
+    <circle cx="215" cy="140" r="12" fill="#a7f3d0" stroke="#059669" stroke-width="1.5"/><text x="215" y="144" fill="#065f46">5</text>
+    <circle cx="265" cy="140" r="12" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/><text x="265" y="144" fill="#334155">1</text>
+  </g>
+  <g font-family="ui-monospace, monospace" font-size="11">
+    <text x="295" y="76" fill="#065f46">5+4+11+2 = 22</text>
+    <text x="295" y="96" fill="#065f46">5+8+4+5 = 22</text>
+    <text x="295" y="126" fill="#334155">5+4+11+7 = 27</text>
+    <text x="295" y="146" fill="#334155">5+8+4+1 = 18</text>
+  </g>
+</svg>

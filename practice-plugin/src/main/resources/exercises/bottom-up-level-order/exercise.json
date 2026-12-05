@@ -1,0 +1,37 @@
+{
+  "id": "bottom-up-level-order",
+  "title": "Bottom-Up Level Order Traversal",
+  "topics": [
+    "Binary Trees",
+    "Queues"
+  ],
+  "difficulty": "Medium",
+  "statement": "Group the values of a binary tree by depth, then list the groups starting from the deepest level.\n\nContract\n- `root` may be null, which returns an empty list.\n- Return one list per level, ordered from the deepest level up to the root level (the root's list is last).\n- Within each level, values are listed left to right.\n- Every node appears exactly once, in the list matching its depth.\n- The tree may be skewed and may contain duplicate or negative values.\n\nExamples\n- A tree `[3, 9, 20, null, null, 15, 7]` returns `[[15, 7], [9, 20], [3]]`.\n- A single node `[1]` returns `[[1]]`.\n- A null tree returns `[]`.\n",
+  "examples": [
+    {
+      "input": "root = [3, 9, 20, null, null, 15, 7]",
+      "output": "[[15, 7], [9, 20], [3]]"
+    },
+    {
+      "input": "root = [1]",
+      "output": "[[1]]"
+    },
+    {
+      "input": "root = null",
+      "output": "[]"
+    }
+  ],
+  "hints": [
+    "Group nodes by level the usual top-down way with a queue, one level per loop iteration.",
+    "Only the order of the groups changes. Insert each finished level at the front of the result, or collect top-down and reverse the list of levels at the end.",
+    "Do not reverse the values inside a level; only reverse the order of the levels. Prefer a Deque or a final reverse over inserting at index 0 of an ArrayList in a loop."
+  ],
+  "inputSyntax": "Input: the tree in level order with null for missing children, for example: [3, 9, 20, null, null, 15, 7]",
+  "sampleInput": "[3, 9, 20, null, null, 15, 7]",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(n)",
+  "similar": [
+    "level-order-values",
+    "zigzag-level-order"
+  ]
+}

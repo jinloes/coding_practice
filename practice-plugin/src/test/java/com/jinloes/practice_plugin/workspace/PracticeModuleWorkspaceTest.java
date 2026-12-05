@@ -55,7 +55,7 @@ class PracticeModuleWorkspaceTest {
     }
 
     @Test
-    void createsDistinctNonPersistentJava17ModulesWithoutChangingHostSdkOrFiles() throws Exception {
+    void createsDistinctNonPersistentJava21ModulesWithoutChangingHostSdkOrFiles() throws Exception {
         var first = attempts.create(ExerciseCatalog.find("pair-sum"));
         var second = attempts.create(ExerciseCatalog.find("binary-search"));
         Path host = Path.of(fixture.getProject().getBasePath());
@@ -82,7 +82,7 @@ class PracticeModuleWorkspaceTest {
             } finally {
                 model.dispose();
             }
-        })).isEqualTo(LanguageLevel.JDK_17);
+        })).isEqualTo(LanguageLevel.JDK_21);
         assertThat(ModuleRootManager.getInstance(firstModule).getContentRoots())
                 .extracting(file -> Path.of(file.getPath()))
                 .containsExactly(first.directory());

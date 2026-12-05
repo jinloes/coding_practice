@@ -52,7 +52,7 @@ practice-plugin/
 | `coach` | Pre-submission and post-check AI Coach prompt assembly and sandboxed Copilot CLI execution (`CopilotModels` comes from `plugin-common`) | `CoachPrompt`, `CopilotCoach` |
 | `platform` | OS differences (`OwnedDirectory` comes from `plugin-common`) | `Os` |
 | `run` | Run/debug/check lifecycle, process control, reports, complexity | `PracticeRunner`, `ExampleExecution`, `RunEvent`, `RunDecisions` (pure run messages/decisions), `RunSession`, `FullCheck`, `FullCheckLaunchCleanup`, `CheckRunConfigurations`, `ExampleRunConfigurations`, `CheckResult`, `TestReports`, `ComplexityAnalysis` |
-| `runner` (`verificationRunner`) | Java 17 child-JVM coordinator and JUnit Platform XML runner packaged into `verification-runner.jar` | `VerificationMain`, `JUnitSuiteRunner` |
+| `runner` (`verificationRunner`) | Java 21 child-JVM coordinator and JUnit Platform XML runner packaged into `verification-runner.jar` | `VerificationMain`, `JUnitSuiteRunner` |
 | `state` | IntelliJ persistent state | `ManagedPracticeProgress`, legacy `PracticeProgress` |
 | `ui` | Tool window UI, rendering, and IDE actions | `PracticePanel`, `RunStatusPresenter`, `CoachController`, `CoachSettingsDialog`, `ExerciseFilters`, `AttemptBar`, `ResultsView` (result and run banners), `HintButton`, `PracticeActions`, `PracticeIdeActions`, `ExerciseCellRenderer`, `CustomInputPrompt`, `PracticePage`, `PageView` (`LazyPageView`/`ReactPageView`/`HtmlPageView`), `PageJson`, `PageEvent`, `StudyGuideView`, `LimitsDialog`, `PracticeViews`, `BackgroundTasks`, `AttemptFiles`, `PracticeToolWindowFactory`, `MarkdownHtml` |
 | `workspace` | Durable attempts, IDE modules, generated checks, legacy format | `ManagedPracticeWorkspace`, `PracticeModuleWorkspace`, `GeneratedDirectories`, `VerificationWorkspace`, `PracticeWorkspace` |
@@ -80,7 +80,7 @@ The build is an isolated Gradle build included in the repository root via
 `includeBuild("practice-plugin")`, so tasks also run from the root as
 `./gradlew :practice-plugin:<task>` while keeping `practice-plugin/` usable
 standalone. Plugin compilation uses JDK 25. Learner and generated verification
-compilation uses Java 17.
+compilation uses Java 21.
 
 `ExerciseCatalogTest` compiles and runs every exercise (reference, starter,
 known-wrong, and complexity probe), which takes several minutes for the full
