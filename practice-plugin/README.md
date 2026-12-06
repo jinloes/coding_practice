@@ -104,15 +104,16 @@ downloading the pinned SDK).
 6. **AI Coach** (available on the **Coach** tab and via **Ask AI Coach** on the
    **Results** tab) is available as soon as you start or resume an attempt:
    before running **Check Solution**, you can use **Guide me** (Socratic nudge
-   without spoilers), **Trace an example**, or ask a free-form question (with
-   automatic ELI5-style coaching for DP, graphs, backtracking, tries, bit
-   manipulation, and Hard problems). Once at
-   least one full **Check Solution** finishes with a terminal result (`PASSED`,
-   `ASSERTION_FAILED`, `COMPILATION_FAILED`, `RUNTIME_ERROR`, or `TIMED_OUT`),
-   post-check actions also unlock: **Diagnose my attempt**, **Translate my
-   approach** (for example, turning top-down recursion into bottom-up DP), and
-   **Compare with optimal** (a model-inferred optimal approach, since bundled
-   reference solutions are never sent). Each request runs the local GitHub
+   toward a clean interview-accepted approach without spoilers), **Trace an
+   example**, or ask a free-form question (with automatic ELI5-style coaching
+   for DP, graphs, backtracking, tries, bit manipulation, and Hard problems).
+   Once at least one full **Check Solution** finishes with a terminal result
+   (`PASSED`, `ASSERTION_FAILED`, `COMPILATION_FAILED`, `RUNTIME_ERROR`, or
+   `TIMED_OUT`), post-check actions also unlock: **Diagnose my attempt**,
+   **Translate my approach** (stepping toward a clean interview-accepted
+   approach first), and **Compare with optimal** (contrasting interview-accepted
+   and bonus optimal approaches inferred from the problem statement, since
+   bundled reference solutions are never sent). Each request runs the local GitHub
    Copilot CLI (`copilot`) in an isolated empty scratch directory with tools,
    file access, URL fetches, and custom instructions disabled, using the current
    editor buffer (including unsaved edits). Configure the CLI path, model

@@ -150,8 +150,9 @@ export function CoachView({ coach }: { coach: Coach }) {
               )}
             </Group>
             <Text size="xs" c="dimmed">
-              Compare with optimal describes a model-inferred optimal approach from the problem statement
-              and complexity targets, not a bundled reference solution.
+              Coaching prioritizes clean interview-accepted approaches first. Compare with optimal
+              contrasts interview-accepted and bonus optimal approaches inferred from the problem
+              statement, not a bundled reference solution.
             </Text>
           </Stack>
         </Stack>

@@ -29,6 +29,25 @@ import java.util.Optional;
  */
 final class WebAssetHandler extends CefRequestHandlerAdapter {
     private static final Logger LOG = Logger.getInstance(WebAssetHandler.class);
+    private final Runnable onRendererTerminated;
+
+    WebAssetHandler() {
+        this(() -> {});
+    }
+
+    WebAssetHandler(Runnable onRendererTerminated) {
+        this.onRendererTerminated = onRendererTerminated;
+    }
+
+    @Override
+    public void onRenderProcessTerminated(
+            CefBrowser browser,
+            TerminationStatus status,
+            int errorCode,
+            String errorString) {
+        LOG.warn("System Design JCEF renderer terminated (" + status + ", code=" + errorCode + "); reloading.");
+        onRendererTerminated.run();
+    }
 
     @Override
     public boolean onBeforeBrowse(CefBrowser browser, CefFrame frame, CefRequest request, boolean userGesture,

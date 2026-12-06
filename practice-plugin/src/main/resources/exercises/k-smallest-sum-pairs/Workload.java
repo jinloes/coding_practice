@@ -4,7 +4,7 @@ import java.util.List;
 
 final class Workload {
     static final String UNIT = "call";
-    static final int[] SIZES = {1000, 10000, 100000, 400000};
+    static final int[] SIZES = {1024, 2048, 4096, 8192, 16384};
 
     private Workload() {
     }
@@ -19,7 +19,7 @@ final class Workload {
             first[i] = i * 3;
             second[i] = i * 2;
         }
-        return new State(first, second, Math.min(size, 2000));
+        return new State(first, second, size);
     }
 
     static void run(Object state) {

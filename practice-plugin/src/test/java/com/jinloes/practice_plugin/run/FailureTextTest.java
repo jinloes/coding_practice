@@ -158,4 +158,15 @@ class FailureTextTest {
         assertThat(FailureText.render(CORRECTNESS, "x()", "T", "m", null))
                 .isEqualTo("Hidden case: x\n    m\n\n");
     }
+
+    @Test
+    void rendersFailingStepOnlyWhenProvidedAndNonBlank() {
+        assertThat(FailureText.render(EXAMPLES, "checksMax()", "T", "expected: 10\nbut was: 5", "", null,
+                "assertThat(tracker.maxPrice()).isEqualTo(10);"))
+                .contains("    Step:     assertThat(tracker.maxPrice()).isEqualTo(10);\n");
+        assertThat(FailureText.render(EXAMPLES, "checksMax()", "T", "m", "", null, null))
+                .doesNotContain("Step:");
+        assertThat(FailureText.render(EXAMPLES, "checksMax()", "T", "m", "", null, "   "))
+                .doesNotContain("Step:");
+    }
 }

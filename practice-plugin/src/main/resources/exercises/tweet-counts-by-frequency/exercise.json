@@ -29,5 +29,5 @@
   "inputSyntax": "Input: semicolon-separated operations record <name> <time> and query <freq> <name> <start> <end>, for example: record a 0; record a 60; query minute a 0 60",
   "sampleInput": "record a 0; record a 60; query minute a 0 60",
   "intendedTime": "O(n)",
-  "intendedSpace": "O(1)"
+  "intendedSpace": "O(n)"
 }

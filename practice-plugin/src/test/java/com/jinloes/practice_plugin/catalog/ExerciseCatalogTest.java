@@ -26,6 +26,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class ExerciseCatalogTest {
     private static final List<String> TEMPLATE_NAMES =
             List.of("Solution.java", "ExamplesTest.java", "CorrectnessTest.java");
+    private static final Set<String> VALID_COMPLEXITY_LABELS =
+            Set.of("O(1)", "O(log n)", "O(n)", "O(n log n)", "O(n^2)", "worse than O(n^2)");
+    private static final java.util.regex.Pattern SIZES_PATTERN =
+            java.util.regex.Pattern.compile("SIZES\\s*=\\s*\\{([^}]+)}");
 
     @FunctionalInterface
     private interface ExerciseCheck {
@@ -69,6 +73,15 @@ class ExerciseCatalogTest {
                     .as("%s/ExampleRunner.java usage text must match the catalog input syntax", exercise.id())
                     .contains(exercise.inputSyntax());
             assertThat(exercise.statement()).contains("Contract", "Examples");
+            assertThat(exercise.intendedTime())
+                    .as("%s intendedTime must match a ComplexityAnalysis label", exercise.id())
+                    .isIn(VALID_COMPLEXITY_LABELS);
+            assertThat(exercise.intendedSpace())
+                    .as("%s intendedSpace must match a ComplexityAnalysis label", exercise.id())
+                    .isIn(VALID_COMPLEXITY_LABELS);
+            assertThat(countDoublingPairs(ExerciseCatalog.resource(exercise, "Workload.java")))
+                    .as("%s/Workload.java SIZES must contain at least 2 consecutive doubling pairs", exercise.id())
+                    .isGreaterThanOrEqualTo(2);
             assertThat(ExerciseCatalog.find(exercise.id())).isSameAs(exercise);
         }
         assertThatThrownBy(() -> ExerciseCatalog.all().clear())
@@ -161,8 +174,8 @@ class ExerciseCatalogTest {
                         .as("%s probe must measure several input sizes", exercise.id())
                         .hasSizeGreaterThanOrEqualTo(3);
                 assertThat(report.note())
-                        .as("%s probe must not fail while measuring the reference solution", exercise.id())
-                        .doesNotContain("Error", "Exception");
+                        .as("%s probe must not fail or be too brief while measuring the reference solution", exercise.id())
+                        .doesNotContain("Error", "Exception", "too brief to time reliably");
                 assertThat(report.timeClass())
                         .as("%s reference solution measured as %s, intended %s", exercise.id(),
                                 report.timeClass(), exercise.intendedTime())
@@ -335,5 +348,32 @@ class ExerciseCatalogTest {
                 .map(String::trim)
                 .filter("@Test"::equals)
                 .count();
+    }
+
+    private static int countDoublingPairs(String workloadSource) {
+        var matcher = SIZES_PATTERN.matcher(workloadSource);
+        if (!matcher.find()) {
+            return 0;
+        }
+        List<Integer> sizes = new ArrayList<>();
+        for (String token : matcher.group(1).split(",")) {
+            String cleaned = token.replace("_", "").trim();
+            if (cleaned.isEmpty()) {
+                continue;
+            }
+            if (cleaned.contains("<<")) {
+                String[] parts = cleaned.split("<<");
+                sizes.add(Integer.parseInt(parts[0].trim()) << Integer.parseInt(parts[1].trim()));
+            } else {
+                sizes.add(Integer.parseInt(cleaned));
+            }
+        }
+        int pairs = 0;
+        for (int i = 1; i < sizes.size(); i++) {
+            if (sizes.get(i) == sizes.get(i - 1) * 2) {
+                pairs++;
+            }
+        }
+        return pairs;
     }
 }

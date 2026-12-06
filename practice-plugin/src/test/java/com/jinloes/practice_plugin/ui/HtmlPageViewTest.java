@@ -78,6 +78,9 @@ class HtmlPageViewTest {
         lazy.setActive(true);
         assertThat(created).hasValue(1);
         assertThat(shown).as("unchanged state is not re-pushed on tab revisit").containsExactly(second);
+
+        lazy.resetView();
+        assertThat(shown).as("resetView clears pushed cache and re-pushes latest state").containsExactly(second, second);
     }
 
     @Test

@@ -28,6 +28,6 @@
   ],
   "inputSyntax": "Input: n headId manager array then informTime array, for example: 6 2 [2,2,-1,2,2,2] [0,0,1,0,0,0]",
   "sampleInput": "6 2 [2,2,-1,2,2,2] [0,0,1,0,0,0]",
-  "intendedTime": "O(1)",
-  "intendedSpace": "O(1)"
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(n)"
 }

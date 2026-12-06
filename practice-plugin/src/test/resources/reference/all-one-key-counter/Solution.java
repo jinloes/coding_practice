@@ -1,14 +1,14 @@
 package com.jinloes.practice;
 
 import java.util.HashMap;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 
 public class Solution {
     private static final class Bucket {
         final int count;
-        final Set<String> keys = new HashSet<>();
+        final Set<String> keys = new LinkedHashSet<>();
         Bucket prev;
         Bucket next;
 

@@ -312,6 +312,14 @@ inflate the first measurement. When writing a workload:
 
 - keep the largest size's working set small enough to stay in CPU cache;
   crossing a cache boundary between sizes looks like superlinear growth;
+- make `SIZES` strictly doubling (at least two consecutive `2x` pairs), because
+  `ComplexityAnalysis` only computes ratios across exact doubling steps;
+- scale active cardinality (distinct keys, values, or query counts `k`) with
+  `size` rather than capping them at a small constant modulo, and invoke query
+  methods `O(size)` times inside the timed loop so `O(n)` / `O(n log n)`
+  implementations cannot disguise themselves as `O(1)`;
+- only divide by `size` in `units(size)` when `intendedTime` is per-operation
+  (`O(1)` or `O(log n)`); whole-run `O(n)` workloads must return `1`;
 - make the largest size's raw run take well over 50 µs, repeating the call
   inside `run` if a single call is too brief, so its timing is trusted;
 - check each reference with several probe runs, not just one.

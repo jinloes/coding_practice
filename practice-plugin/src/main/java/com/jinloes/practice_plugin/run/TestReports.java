@@ -80,11 +80,16 @@ public final class TestReports {
                             runtimeError |= isCrash(type) || (type.contains("Assertion") && isCrash(cause));
                             if (details.length() < 24_000) {
                                 String testName = test.getAttribute("name");
-                                Example example = className.endsWith("ExamplesTest")
+                                boolean visibleExample = className.endsWith("ExamplesTest");
+                                Example example = visibleExample
                                         ? ExampleFailureDiagnosis.exampleForTest(exercise, examplesTestSource, testName)
                                         : null;
+                                String failingStep = visibleExample
+                                        ? ExampleFailureDiagnosis.failingStatement(
+                                                examplesTestSource, trace, "ExamplesTest.java")
+                                        : "";
                                 String text = FailureText.render(className, testName,
-                                        type, failure.getAttribute("message"), trace, example);
+                                        type, failure.getAttribute("message"), trace, example, failingStep);
                                 details.append(text, 0, Math.min(text.length(), 24_000 - details.length()));
                             }
                         }

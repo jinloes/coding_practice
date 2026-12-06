@@ -33,6 +33,6 @@
   ],
   "inputSyntax": "Input: comma-separated words of equal length, for example: tap,ape,pea,eat,tea",
   "sampleInput": "tap,ape,pea,eat,tea",
-  "intendedTime": "O(2^n)",
+  "intendedTime": "O(n)",
   "intendedSpace": "O(n)"
 }

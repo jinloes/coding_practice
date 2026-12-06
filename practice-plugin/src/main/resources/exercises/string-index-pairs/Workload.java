@@ -2,7 +2,7 @@ package com.jinloes.practice;
 
 final class Workload {
     static final String UNIT = "call";
-    static final int[] SIZES = {1000, 5000, 20000, 50000};
+    static final int[] SIZES = {2048, 4096, 8192, 16384, 32768};
 
     private static final String[] WORDS = {"ab", "ba", "aab", "abab", "bbb"};
 

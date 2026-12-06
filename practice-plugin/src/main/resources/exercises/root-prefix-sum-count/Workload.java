@@ -1,3 +1,39 @@
 package com.jinloes.practice;
-final class Workload { static final String UNIT="node"; static final int[] SIZES={4095,8191,16383,32767,65535}; private Workload(){} static Object prepare(int size){ Solution.TreeNode[] a=new Solution.TreeNode[size]; for(int i=0;i<size;i++)a[i]=new Solution.TreeNode((i&1)==0?1:-1); for(int i=0;i<size;i++){ if(2*i+1<size)a[i].left=a[2*i+1]; if(2*i+2<size)a[i].right=a[2*i+2]; } return a[0]; } static void run(Object state){ if(Solution.countRootPrefixes((Solution.TreeNode)state,1)<=0) throw new IllegalStateException(); } static int units(int size){ return 1; } }
+
+final class Workload {
+    static final String UNIT = "node";
+    static final int[] SIZES = {2048, 4096, 8192, 16384, 32768};
+
+    private Workload() {}
+
+    static Object prepare(int size) {
+        int chunks = size / 16;
+        Solution.TreeNode root = new Solution.TreeNode(1, subtree(15), null);
+        Solution.TreeNode cur = root;
+        for (int i = 1; i < chunks; i++) {
+            cur.right = new Solution.TreeNode(0, subtree(15), null);
+            cur = cur.right;
+        }
+        return root;
+    }
+
+    private static Solution.TreeNode subtree(int count) {
+        if (count <= 0) return null;
+        int left = (count - 1) / 2;
+        return new Solution.TreeNode(0, subtree(left), subtree(count - 1 - left));
+    }
+
+    static void run(Object state) {
+        Solution.TreeNode root = (Solution.TreeNode) state;
+        for (int rep = 0; rep < 8; rep++) {
+            if (Solution.countRootPrefixes(root, 1) <= 0) {
+                throw new IllegalStateException();
+            }
+        }
+    }
+
+    static int units(int size) {
+        return 1;
+    }
+}
 

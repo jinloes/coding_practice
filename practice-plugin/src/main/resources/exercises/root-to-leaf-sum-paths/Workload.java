@@ -5,7 +5,7 @@ package com.jinloes.practice;
  */
 final class Workload {
     static final String UNIT = "call";
-    static final int[] SIZES = {16383, 32767, 65535, 131071, 262143};
+    static final int[] SIZES = {16384, 32768, 65536, 131072, 262144};
 
     private Workload() {}
 
@@ -23,9 +23,10 @@ final class Workload {
     }
 
     static Object prepare(int size) {
-        // SIZES are 2^k - 1, so every leaf sits at depth k and the root-to-leaf sum is k.
-        int levels = 32 - Integer.numberOfLeadingZeros(size);
-        return new Object[] {complete(size), levels, (size + 1) / 2};
+        // SIZES are 2^k, so size - 1 builds a perfect binary tree of 2^k - 1 nodes at depth k.
+        int nodes = size - 1;
+        int levels = 32 - Integer.numberOfLeadingZeros(nodes);
+        return new Object[] {complete(nodes), levels, size / 2};
     }
 
     static void run(Object state) {

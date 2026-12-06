@@ -33,4 +33,29 @@ class CorrectnessTest {
         manager.renew("t", 5);      // still ignored
         assertThat(manager.countUnexpired(6)).isEqualTo(0);
     }
+
+    @Test
+    void renewingUnknownTokenWhenOtherTokensAreLiveIsIgnored() {
+        Solution manager = new Solution(10);
+        manager.generate("live", 1); // expires 11
+        manager.renew("missing", 3); // must not create "missing"
+        assertThat(manager.countUnexpired(4))
+                .as("renewing an unknown token while another token is active must not insert it")
+                .isEqualTo(1);
+        assertThat(manager.countUnexpired(11)).isEqualTo(0);
+    }
+
+    @Test
+    void renewingActiveTokenBeforeOldExpiryDoesNotDoubleCount() {
+        Solution manager = new Solution(5);
+        manager.generate("a", 2); // expires 7
+        manager.renew("a", 4);    // now expires 9; old expiry 7 has not passed yet
+        assertThat(manager.countUnexpired(5))
+                .as("renewed token must count once even before its original expiry passes")
+                .isEqualTo(1);
+        assertThat(manager.countUnexpired(7))
+                .as("passing the original expiry must not evict the renewed token")
+                .isEqualTo(1);
+        assertThat(manager.countUnexpired(9)).isEqualTo(0);
+    }
 }

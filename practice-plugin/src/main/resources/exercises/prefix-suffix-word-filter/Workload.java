@@ -4,7 +4,7 @@ import java.util.Random;
 
 final class Workload {
     static final String UNIT = "call";
-    static final int[] SIZES = {1000, 5000, 20000, 50000};
+    static final int[] SIZES = {256, 512, 1024, 2048, 4096};
 
     private Workload() {
     }

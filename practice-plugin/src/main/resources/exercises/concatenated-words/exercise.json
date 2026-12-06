@@ -33,6 +33,6 @@
   ],
   "inputSyntax": "Input: comma-separated words, for example: cat,dog,catdog,dogcat,catdogcat,bird",
   "sampleInput": "cat,dog,catdog,dogcat,catdogcat,bird",
-  "intendedTime": "O(n^2)",
+  "intendedTime": "O(n)",
   "intendedSpace": "O(n)"
 }

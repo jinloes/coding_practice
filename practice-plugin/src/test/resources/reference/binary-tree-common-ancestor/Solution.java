@@ -10,5 +10,34 @@ public class Solution {
             return "TreeNode(value=" + value + ")";
         }
     }
-    public static TreeNode lowestCommonAncestor(TreeNode root,TreeNode first,TreeNode second){ Search s=find(root,first,second); return s.a&&s.b?s.node:null; } private static Search find(TreeNode n,TreeNode f,TreeNode s){ if(n==null)return new Search(null,false,false); Search l=find(n.left,f,s); if(l.node!=null&&l.a&&l.b)return l; Search r=find(n.right,f,s); if(r.node!=null&&r.a&&r.b)return r; boolean a=l.a||r.a||n==f, b=l.b||r.b||n==s; return new Search(a&&b?n:null,a,b); } private static final class Search{ final TreeNode node; final boolean a,b; Search(TreeNode node,boolean a,boolean b){this.node=node;this.a=a;this.b=b;} }
+    public static TreeNode lowestCommonAncestor(TreeNode root, TreeNode first, TreeNode second) {
+        Search state = new Search();
+        find(root, first, second, state);
+        return state.foundFirst && state.foundSecond ? state.ancestor : null;
+    }
+
+    private static int find(TreeNode node, TreeNode first, TreeNode second, Search state) {
+        if (node == null || state.ancestor != null) {
+            return 0;
+        }
+        int mask = find(node.left, first, second, state) | find(node.right, first, second, state);
+        if (node == first) {
+            mask |= 1;
+            state.foundFirst = true;
+        }
+        if (node == second) {
+            mask |= 2;
+            state.foundSecond = true;
+        }
+        if (mask == 3 && state.ancestor == null) {
+            state.ancestor = node;
+        }
+        return mask;
+    }
+
+    private static final class Search {
+        TreeNode ancestor;
+        boolean foundFirst;
+        boolean foundSecond;
+    }
 }

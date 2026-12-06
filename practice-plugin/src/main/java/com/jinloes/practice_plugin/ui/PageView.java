@@ -22,6 +22,10 @@ interface PageView {
     default void setActive(boolean active) {
     }
 
+    /** Resets zoom/scale and reloads the page view (for example after a JCEF zoom or HiDPI glitch). */
+    default void resetView() {
+    }
+
     /** Creates a React page when JCEF is available, else the Swing HTML fallback; owned by {@code parent}. */
     static PageView create(Disposable parent, Consumer<PageEvent> events) {
         var application = ApplicationManager.getApplication();
@@ -82,6 +86,15 @@ final class LazyPageView implements PageView {
             container.repaint();
         }
         flush();
+    }
+
+    @Override
+    public void resetView() {
+        if (delegate != null) {
+            pushed = null;
+            delegate.resetView();
+            flush();
+        }
     }
 
     private void flush() {

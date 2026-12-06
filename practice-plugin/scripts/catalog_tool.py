@@ -30,6 +30,20 @@ REQUIRED_EXERCISE_FILES = [
 TRACK_NOTE_SECTIONS = ("About this list", "What to expect", "How to prepare")
 GUIDE_LESSON_SECTIONS = ("How it works", "When to reach for it", "Common patterns", "Pitfalls")
 STUDY_LIST_IDS = {"blind-75", "grind-75", "neetcode-150", "coding-patterns"}
+VALID_COMPLEXITY_LABELS = {"O(1)", "O(log n)", "O(n)", "O(n log n)", "O(n^2)", "worse than O(n^2)"}
+SIZES_RE = re.compile(r"SIZES\s*=\s*\{([^}]+)\}")
+UNIT_RE = re.compile(r'UNIT\s*=\s*"([^"]+)"')
+UNITS_BODY_RE = re.compile(r"units\s*\([^)]*\)\s*\{([^}]+)\}", re.S)
+
+
+def _parse_java_int(expr: str) -> int | None:
+    cleaned = expr.replace("_", "").strip()
+    if "<<" in cleaned:
+        parts = cleaned.split("<<")
+        if len(parts) == 2 and parts[0].strip().isdigit() and parts[1].strip().isdigit():
+            return int(parts[0].strip()) << int(parts[1].strip())
+        return None
+    return int(cleaned) if cleaned.isdigit() else None
 
 
 def plugin_root() -> Path:
@@ -196,6 +210,40 @@ def validate_exercises(root: Path, errors: list[str]) -> dict[str, dict]:
             errors.append(f"{ex_id}: exercise.json has {ex_count} examples but ExamplesTest has {examples_test_count} @Test methods")
         if correctness_test_count <= 0:
             errors.append(f"{ex_id}: CorrectnessTest must have at least 1 @Test method")
+
+        for field in ("intendedTime", "intendedSpace"):
+            val = data.get(field)
+            if val not in VALID_COMPLEXITY_LABELS:
+                errors.append(f"{ex_id}: {field} {val!r} is not compatible with ComplexityAnalysis")
+
+        workload_path = d / "Workload.java"
+        if workload_path.is_file():
+            wl = workload_path.read_text(encoding="utf-8")
+            m_sizes = SIZES_RE.search(wl)
+            if not m_sizes:
+                errors.append(f"{ex_id}/Workload.java: missing SIZES array")
+            else:
+                parsed = [_parse_java_int(tok) for tok in m_sizes.group(1).split(",") if tok.strip()]
+                if any(v is None or v <= 0 for v in parsed):
+                    errors.append(f"{ex_id}/Workload.java: unparseable or non-positive entry in SIZES")
+                else:
+                    doubling_pairs = sum(1 for i in range(1, len(parsed)) if parsed[i] == parsed[i - 1] * 2)
+                    if doubling_pairs < 2:
+                        errors.append(
+                            f"{ex_id}/Workload.java: SIZES {parsed} must include at least 2 consecutive doubling pairs"
+                        )
+            m_unit = UNIT_RE.search(wl)
+            m_units = UNITS_BODY_RE.search(wl)
+            unit_label = m_unit.group(1) if m_unit else ""
+            units_body = m_units.group(1).strip() if m_units else ""
+            if (
+                data.get("intendedTime") in ("O(n)", "O(n log n)")
+                and "size" in units_body
+                and unit_label not in ("search", "query")
+            ):
+                errors.append(
+                    f"{ex_id}/Workload.java: units(size) divides by size ({units_body!r}) with whole-run intendedTime {data.get('intendedTime')!r}"
+                )
 
     for ex_id, data in manifests.items():
         similar = data.get("similar")

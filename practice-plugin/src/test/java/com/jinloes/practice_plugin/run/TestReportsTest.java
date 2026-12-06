@@ -58,6 +58,35 @@ class TestReportsTest {
     }
 
     @Test
+    void includesFailingStatementForVisibleExampleFailuresButNotHiddenCases() throws Exception {
+        var tracker = ExerciseCatalog.find("commodity-price-tracker");
+        Path reports = reportDirectory();
+        String exampleFailure = caseXml(
+                "updatesCorrectEarlierTimestampAndRefreshMinMax",
+                "<failure type=\"org.opentest4j.AssertionFailedError\" message=\"expected: 10\n but was: 5\">"
+                        + "at com.jinloes.practice.ExamplesTest.updatesCorrectEarlierTimestampAndRefreshMinMax(ExamplesTest.java:14)"
+                        + "</failure>");
+        String hiddenFailure = caseXml(
+                "hiddenCheck",
+                "<failure type=\"org.opentest4j.AssertionFailedError\" message=\"wrong\">"
+                        + "at com.jinloes.practice.CorrectnessTest.hiddenCheck(CorrectnessTest.java:10)"
+                        + "</failure>");
+        writeSuite(reports, "TEST-Examples.xml", EXAMPLES,
+                exampleFailure + passingCases(tracker.exampleCount() - 1));
+        writeSuite(reports, "TEST-Correctness.xml", CORRECTNESS,
+                hiddenFailure + passingCases(tracker.fullCount() - tracker.exampleCount() - 1));
+
+        CheckResult result = TestReports.read(reports, tracker, 1);
+
+        assertThat(result.status()).isEqualTo(ASSERTION_FAILED);
+        assertThat(result.details())
+                .contains("Input:    " + tracker.examples().get(0).input())
+                .contains("Step:     assertThat(tracker.maxPrice()).isEqualTo(10);")
+                .contains("Hidden case: hidden check")
+                .doesNotContain("CorrectnessTest.java:10\n    Step:");
+    }
+
+    @Test
     void classifiesRuntimeErrorsAndPreservesDetailedMessages() throws Exception {
         Path reports = reportDirectory();
         String error = caseXml(

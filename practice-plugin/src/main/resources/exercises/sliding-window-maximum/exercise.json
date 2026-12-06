@@ -23,9 +23,25 @@
     }
   ],
   "hints": [
-    "A priority queue can find each maximum, but it may leave stale values to remove.",
-    "Keep candidate indices in a deque and discard indices outside the current window.",
-    "Remove smaller values from the back before adding each new index; the front is then the maximum. Intended complexity: O(n) time and O(n) worst-case extra space."
+    "Re-scanning each window takes O(n * k). A max-heap (`PriorityQueue`) of `(value, index)` pairs avoids re-scanning by keeping the largest seen element at the root.",
+    "As the window advances past index `i - k`, lazily pop any heap root whose index is outside the current window; the remaining top is the window maximum.",
+    "Lazy max-heap runs in O(n log n) time and O(n) space and is cleanly interview-accepted. Bonus optimal: maintain a monotonic decreasing deque of indices (popping smaller values from the back and expired indices from the front) for O(n) time."
+  ],
+  "approaches": [
+    {
+      "name": "Max-Heap with Lazy Expiration",
+      "tier": "interview-accepted",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Push (value, index) pairs into a max-PriorityQueue and lazily discard stale tops whose index has left the window."
+    },
+    {
+      "name": "Monotonic Decreasing Deque",
+      "tier": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Maintain candidate indices in decreasing value order in an ArrayDeque so each element is pushed and popped at most once."
+    }
   ],
   "inputSyntax": "Input: the values followed by window size, for example: [1, 3, -1, -3, 5, 3, 6, 7] 3",
   "sampleInput": "[1, 3, -1, -3, 5, 3, 6, 7] 3",

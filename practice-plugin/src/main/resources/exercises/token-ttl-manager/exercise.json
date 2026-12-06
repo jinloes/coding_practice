@@ -26,6 +26,22 @@
     "Because currentTime is strictly increasing and every generate/renew sets expiry = currentTime + timeToLive (also strictly increasing!), keeping tokens in a LinkedHashMap or an explicit expiry queue (Deque/PriorityQueue) lets you evict expired tokens from the front in amortized O(1) time.",
     "On renew(tokenId, currentTime), check expiry > currentTime; if valid, remove and re-insert tokenId at the tail of the LinkedHashMap with currentTime + timeToLive. On countUnexpired(currentTime), pop entries from the head while head.expiry <= currentTime and return map.size(). Intended complexity: O(1) amortized per operation (O(n) total), O(n) space."
   ],
+  "approaches": [
+    {
+      "name": "HashMap + Min-Heap (Lazy Deletion)",
+      "tier": "interview-accepted",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Keep tokenId -> latestExpiry in a HashMap (the source of truth for active count via map.size()) and push (tokenId, expiry) into a min-PriorityQueue; in countUnexpired, pop expired entries and only remove from the map when the popped expiry equals map.get(id)."
+    },
+    {
+      "name": "LinkedHashMap Ordered by Expiration",
+      "tier": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Because currentTime is strictly increasing and timeToLive is constant, removing and re-inserting renewed tokens keeps LinkedHashMap ordered by expiration with zero stale duplicates; evict from the head and return map.size() in O(1) amortized per op."
+    }
+  ],
   "inputSyntax": "Input: ttl; comma-separated ops 'G id t', 'R id t', 'C t', for example: 5; G a 2, C 6, G b 7, R b 10, C 15",
   "sampleInput": "5; G a 2, C 6, G b 7, R b 10, C 15",
   "intendedTime": "O(n)",

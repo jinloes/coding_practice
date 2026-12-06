@@ -2,7 +2,7 @@ package com.jinloes.practice;
 
 final class Workload {
     static final String UNIT = "call";
-    static final int[] SIZES = {1000, 10000, 50000, 100000};
+    static final int[] SIZES = {1024, 2048, 4096, 8192, 16384};
 
     private Workload() {
     }

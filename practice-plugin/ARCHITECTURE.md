@@ -226,9 +226,10 @@ piping the prompt on stdin with bounded output (512 KiB),
 timeout, and cancellation cleanup. `CopilotModels` lists and filters available
 enabled models via the official `com.microsoft:copilot-sdk` client (also spawned from an
 isolated empty scratch directory). `CoachPrompt` builds size-bounded prompts
-(capped at 48,000 chars, with statement, check output, learner source, and
-follow-up individually bounded) with untrusted learner code, check output,
-history, and follow-up questions delimited in XML tags.
+(capped at 48,000 chars, with statement, curated tutor hints, approaches, check
+output, learner source, and follow-up individually bounded) with untrusted
+learner code, check output, history, and follow-up questions delimited in XML
+tags.
 
 ### `state`
 

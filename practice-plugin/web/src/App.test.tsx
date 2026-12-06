@@ -410,7 +410,7 @@ describe('App', () => {
 
     expect(screen.getByText('Model: gpt-5')).toBeInTheDocument();
     expect(screen.getByText('Edited since last check')).toBeInTheDocument();
-    expect(screen.getByText(/model-inferred optimal approach/i)).toBeInTheDocument();
+    expect(screen.getByText(/interview-accepted and bonus optimal approaches/i)).toBeInTheDocument();
     expect(screen.getByText('int[] dp = new int[amount + 1];')).toBeInTheDocument();
     expect(screen.getByRole('table')).toBeInTheDocument();
     expect(screen.getByText('Bottom-up')).toBeInTheDocument();

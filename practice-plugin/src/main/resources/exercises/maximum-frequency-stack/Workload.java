@@ -2,7 +2,7 @@ package com.jinloes.practice;
 
 final class Workload {
     static final String UNIT = "call";
-    static final int[] SIZES = {1000, 10000, 100000, 400000};
+    static final int[] SIZES = {2048, 4096, 8192, 16384, 32768};
 
     private Workload() {
     }
@@ -16,11 +16,12 @@ final class Workload {
 
     static void run(Object state) {
         int size = ((State) state).size();
+        int distinct = Math.max(1, size / 2);
         Solution stack = new Solution();
         for (int i = 0; i < size; i++) {
-            stack.push(i % 50);
+            stack.push(i % distinct);
         }
-        if (stack.pop() != (size - 1) % 50) {
+        if (stack.pop() != (size - 1) % distinct) {
             throw new IllegalStateException("unexpected pop");
         }
         for (int i = 1; i < size; i++) {

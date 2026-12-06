@@ -135,6 +135,18 @@ catalog content.
   `CorrectnessTest.java`. Multi-key tie-breakers must use **anti-correlated**
   inputs where higher-priority keys disagree with later tie-breakers and
   insertion order, so omitting any comparator clause fails the suite.
+- **Complexity workload fidelity:** Every `Workload.java` must declare exact
+  doubling `SIZES` (at least two consecutive `2x` pairs) and match a valid
+  `ComplexityAnalysis` label (`O(1)`, `O(log n)`, `O(n)`, `O(n log n)`,
+  `O(n^2)`, or `worse than O(n^2)`). Scale active cardinality (distinct keys,
+  values, or `k`) with `size` rather than capping with a fixed `% constant`;
+  call every query method `O(size)` times inside the timed loop on stateful
+  data structures; only divide by `size` in `units(size)` for per-operation
+  `O(1)`/`O(log n)` targets (or per-query loops over `O(size)` work); keep
+  working sets in cache and avoid BFS-allocated trees traversed by DFS or
+  power-of-2 depth-parity oscillations; and use `LinkedHashSet` (not `HashSet`,
+  whose `iterator().next()` is `O(capacity)`) in reference frequency buckets
+  that shrink over time.
 
 ## Repository Hygiene
 

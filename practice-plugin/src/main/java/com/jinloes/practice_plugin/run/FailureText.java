@@ -20,6 +20,11 @@ final class FailureText {
 
     static String render(String className, String testName, String type, String message, String trace,
                          Example example) {
+        return render(className, testName, type, message, trace, example, "");
+    }
+
+    static String render(String className, String testName, String type, String message, String trace,
+                         Example example, String failingStep) {
         StringBuilder text = new StringBuilder(origin(className))
                 .append(": ")
                 .append(humanize(testName))
@@ -27,6 +32,9 @@ final class FailureText {
         if (example != null) {
             text.append("    Input:    ").append(example.input()).append('\n');
             text.append("    Expected: ").append(example.output()).append('\n');
+        }
+        if (failingStep != null && !failingStep.isBlank()) {
+            text.append("    Step:     ").append(failingStep).append('\n');
         }
         for (String line : reason(type, message).split("\n", -1)) {
             String stripped = line.stripTrailing();

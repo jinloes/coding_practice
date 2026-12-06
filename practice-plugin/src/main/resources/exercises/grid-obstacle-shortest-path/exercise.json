@@ -25,5 +25,5 @@
   "inputSyntax": "Input: grid and elimination count, for example: grid=[[0,0,0],[1,1,0],[0,0,0],[0,1,1],[0,0,0]]; k=1",
   "sampleInput": "grid=[[0,0,0],[1,1,0],[0,0,0],[0,1,1],[0,0,0]]; k=1",
   "intendedTime": "O(n)",
-  "intendedSpace": "O(1)"
+  "intendedSpace": "O(n)"
 }

@@ -30,7 +30,12 @@ Use this skill when creating a new coding exercise in `practice-plugin/` (or add
    - `CorrectnessTest.java`: dedicated tests for every clause in the statement's `Contract` section — every validation/exception branch, boundary/empty case, input-immutability or fresh-return guarantee, exact/64-bit arithmetic (with values that actually overflow 32-bit `int` intermediates), and every tie-breaker using **anti-correlated** inputs (higher-priority keys disagreeing with alphabetical and insertion order so omitting any comparator key fails).
    - `ExampleRunner.java`: no-arg examples (`Examples passed: N`) + custom-input parser with exact `USAGE`.
    - `Workload.java`: `UNIT`, `SIZES`, `prepare(int size)`, `run(Object state)`, `units(int size)`.
-   - `src/test/resources/reference/<id>/Solution.java`: optimal reference solution.
+     - Use exact doubling `SIZES` (at least 2 consecutive `2x` pairs) and valid `ComplexityAnalysis` labels (`O(1)`, `O(log n)`, `O(n)`, `O(n log n)`, `O(n^2)`, `worse than O(n^2)`).
+     - Scale active cardinality (distinct keys, values, or `k`) with `size` — never cap with a fixed `% constant` smaller than `size` (which disguises `O(n)`/`O(n log n)` solutions as `O(1)`).
+     - On stateful data structures, call every query method `O(size)` times inside the timed loop, not once at the end.
+     - Only divide by `size` in `units(size)` when `intendedTime` is per-operation (`O(1)` or `O(log n)`); whole-run `O(n)` workloads must return `1`.
+     - Keep `prepare()` outside the timed region, ensure largest `rawNanos` clears 50 µs, and avoid BFS-allocated trees traversed by DFS (build trees in DFS order so cache misses don't skew ratios).
+   - `src/test/resources/reference/<id>/Solution.java`: optimal reference solution (use `LinkedHashSet` rather than `HashSet` when taking `iterator().next()` from buckets that shrink, since `HashSet.iterator().next()` is `O(capacity)`).
    - `src/test/resources/known-wrong/<id>/Solution.java`: compiles cleanly against tests and fails at least one.
 3. **Evaluate and author `diagram.svg` (required check)**
    - Explicitly decide whether a diagram clarifies the problem or its key invariant.

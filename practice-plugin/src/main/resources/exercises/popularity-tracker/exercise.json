@@ -18,9 +18,25 @@
     }
   ],
   "hints": [
-    "A map from id to count is enough to start, but finding the max by scanning is expensive.",
-    "Group ids that share a count, and keep those count groups ordered.",
-    "Move an id between adjacent count groups on every increment or decrement."
+    "A map from id to count is enough to track updates, but scanning or rebuilding a heap on every mostPopular() call is O(n) or O(n log n).",
+    "Pair `HashMap<Integer, Integer>` (id -> count) with a `TreeMap<Integer, Set<Integer>>` (count -> ids) so moving an id between counts takes O(log n) and `lastEntry()` returns a most popular id immediately.",
+    "Remove empty count buckets from the `TreeMap` and delete ids whose count hits 0; that gives clean O(log n) per-operation interview-accepted performance. Bonus optimal: replace the `TreeMap` with a `HashMap<Integer, LinkedHashSet<Integer>>` plus a tracked `maxCount` pointer for O(1) average per operation."
+  ],
+  "approaches": [
+    {
+      "name": "HashMap + TreeMap Frequency Buckets",
+      "tier": "interview-accepted",
+      "time": "O(log n)",
+      "space": "O(1)",
+      "summary": "Keep id -> count in a HashMap and count -> Set<id> in a TreeMap so updates move ids in O(log n) and mostPopular() reads lastEntry() without hand-rolling bucket pointers."
+    },
+    {
+      "name": "HashMap + LinkedHashSet Buckets with Tracked Max",
+      "tier": "optimal",
+      "time": "O(1)",
+      "space": "O(1)",
+      "summary": "Keep count -> LinkedHashSet<id> in a HashMap and maintain a maxCount integer that steps down when the top bucket empties for O(1) average per operation."
+    }
   ],
   "inputSyntax": "Input: operations separated by commas, for example: inc 10, inc 20, inc 10, most",
   "sampleInput": "inc 10, inc 20, inc 10, most",

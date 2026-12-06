@@ -14,11 +14,14 @@ import java.util.regex.Pattern;
  */
 final class ExampleFailureDiagnosis {
     private static final Pattern EXAMPLE_LABEL = Pattern.compile("\\bExample\\s+(\\d{1,4})\\b");
+    private static final Pattern ASSERTJ_LABEL = Pattern.compile("AssertionError:\\s*\\[([^\\]]+)]");
     private static final Pattern RUNNER_LINE = Pattern.compile("ExampleRunner\\.java:(\\d{1,6})");
     private static final Pattern ASSERT_CALL = Pattern.compile("^assert[A-Z]\\w*\\(");
     private static final Pattern TEST_METHOD = Pattern.compile("@Test\\b[^\\{]*?\\bvoid\\s+(\\w+)\\s*\\(");
     private static final Pattern EXCEPTION_HEAD = Pattern.compile("Exception in thread \"[^\"]+\"\\s+(.+)");
+    private static final Pattern EXPECTED = Pattern.compile("^expected:\\s+(.+)");
     private static final Pattern BUT_WAS = Pattern.compile("\\bbut was:?\\s+(.+)");
+    private static final int MAX_STATEMENT_LENGTH = 160;
 
     private ExampleFailureDiagnosis() {
     }
@@ -27,13 +30,14 @@ final class ExampleFailureDiagnosis {
         String output = processOutput == null ? "" : processOutput;
         String error = extractErrorSummary(output);
         String actual = extractActualValue(output);
+        String stepExpected = extractExpectedValue(output);
         String frame = FailureText.learnerFrame(output);
         String input = customInput == null ? "" : customInput.trim();
 
         if (!input.isEmpty()) {
             StringBuilder text = new StringBuilder("Failed on custom input:\n");
             text.append("  Input: ").append(input);
-            appendErrorAndFrame(text, "", error, frame);
+            appendErrorAndFrame(text, "", "", error, frame);
             return text.toString();
         }
 
@@ -44,7 +48,13 @@ final class ExampleFailureDiagnosis {
             StringBuilder text = new StringBuilder("Failed on Example ").append(exampleNumber).append(":\n");
             text.append("  Input:    ").append(example.input()).append('\n');
             text.append("  Expected: ").append(example.output());
-            appendErrorAndFrame(text, actual, error, frame);
+            String step = formatStep(extractStepLabel(output, exampleNumber),
+                    failingStatement(runnerSource, output, "ExampleRunner.java"));
+            if (!step.isEmpty()) {
+                text.append("\n  Step:     ").append(step);
+            }
+            String distinctExpected = stepExpected.equals(example.output()) ? "" : stepExpected;
+            appendErrorAndFrame(text, actual, distinctExpected, error, frame);
             return text.toString();
         }
 
@@ -90,15 +100,75 @@ final class ExampleFailureDiagnosis {
         return null;
     }
 
-    private static void appendErrorAndFrame(StringBuilder text, String actual, String error, String frame) {
+    /**
+     * Extracts the single failing statement line from a visible source file ({@code ExampleRunner.java}
+     * or {@code ExamplesTest.java}) referenced in a stack trace, or an empty string if unavailable or
+     * minified onto a single method/class header line.
+     */
+    static String failingStatement(String source, String trace, String fileName) {
+        if (source == null || source.isBlank() || trace == null || trace.isBlank()) {
+            return "";
+        }
+        int lineNumber = extractFileLine(trace, fileName);
+        if (lineNumber <= 0) {
+            return "";
+        }
+        String[] lines = source.split("\n", -1);
+        if (lineNumber > lines.length) {
+            return "";
+        }
+        String trimmed = lines[lineNumber - 1].strip();
+        if (trimmed.isEmpty()
+                || trimmed.length() > MAX_STATEMENT_LENGTH
+                || trimmed.startsWith("public static void main")
+                || trimmed.startsWith("class ")
+                || trimmed.startsWith("@Test")) {
+            return "";
+        }
+        return trimmed;
+    }
+
+    private static void appendErrorAndFrame(StringBuilder text, String actual, String stepExpected,
+                                            String error, String frame) {
         if (!actual.isEmpty()) {
             text.append("\n  Actual:   ").append(actual);
+            if (!stepExpected.isEmpty()) {
+                text.append(" (expected ").append(stepExpected).append(')');
+            }
         } else if (!error.isEmpty()) {
             text.append("\n  Error:    ").append(error);
         }
         if (!frame.isEmpty()) {
             text.append("\n  at ").append(frame);
         }
+    }
+
+    private static String formatStep(String label, String statement) {
+        if (!label.isEmpty() && !statement.isEmpty()) {
+            return label + " — " + statement;
+        }
+        return !label.isEmpty() ? label : statement;
+    }
+
+    private static String extractStepLabel(String output, int exampleNumber) {
+        Matcher matcher = ASSERTJ_LABEL.matcher(output);
+        if (!matcher.find()) {
+            return "";
+        }
+        String label = matcher.group(1).strip();
+        return label.equals("Example " + exampleNumber) ? "" : label;
+    }
+
+    private static int extractFileLine(String trace, String fileName) {
+        Pattern pattern = "ExampleRunner.java".equals(fileName)
+                ? RUNNER_LINE
+                : Pattern.compile(Pattern.quote(fileName) + ":(\\d{1,6})");
+        Matcher matcher = pattern.matcher(trace);
+        int last = -1;
+        while (matcher.find()) {
+            last = Integer.parseInt(matcher.group(1));
+        }
+        return last;
     }
 
     private static int resolveExampleNumber(String runnerSource, String output, int exampleCount) {
@@ -175,6 +245,21 @@ final class ExampleFailureDiagnosis {
             }
             if (line.startsWith("Caused by: ")) {
                 return line.substring("Caused by: ".length()).strip();
+            }
+        }
+        return "";
+    }
+
+    private static String extractExpectedValue(String output) {
+        String[] lines = output.split("\n");
+        for (int i = 0; i < lines.length; i++) {
+            String line = lines[i].strip();
+            Matcher expected = EXPECTED.matcher(line);
+            if (expected.find()) {
+                return expected.group(1).strip();
+            }
+            if ("to be equal to:".equals(line) && i + 1 < lines.length) {
+                return lines[i + 1].strip();
             }
         }
         return "";

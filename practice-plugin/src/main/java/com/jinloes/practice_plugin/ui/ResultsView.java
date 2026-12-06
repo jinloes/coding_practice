@@ -61,6 +61,10 @@ final class ResultsView {
         view.setActive(active);
     }
 
+    void resetView() {
+        view.resetView();
+    }
+
     void clear() {
         displayedResult = false;
         stale = false;

@@ -89,7 +89,7 @@ public final class CoachPrompt {
     public static String build(Request request) {
         Objects.requireNonNull(request, "request");
         String header = instructions(request.mode(), request.exercise());
-        String exerciseSection = exerciseContext(request.exercise());
+        String exerciseSection = exerciseContext(request.exercise(), request.mode());
         String checkSection = checkContext(request.checkStatus(), request.checkDetails(), request.checkComplexity());
         String sourceSection = sourceContext(request.sourceCode());
         String requestSection = requestContext(request.mode(), request.followUp());
@@ -119,48 +119,78 @@ public final class CoachPrompt {
                 Whenever you state a time or space Big-O complexity, briefly explain how you derived it from the
                 learner's actual code: define what each variable (such as `n`, `m`, or `k`) represents in the input,
                 and show how the loops, recursion, or data structures combine (for example, why nested loops over
-                different dimensions multiply to `O(k * m)` rather than `O(n^2)` when `k * m` is the total input size).""";
+                different dimensions multiply to `O(k * m)` rather than `O(n^2)` when `k * m` is the total input size).
+                Interview-first coaching policy: always steer the learner toward a clean, standard interview-accepted
+                solution first — the approach a strong candidate is realistically expected to write bug-free in 25-35
+                minutes using standard library data structures (such as `HashMap`, `TreeMap`, `PriorityQueue`,
+                `ArrayDeque`, sorting, or straightforward DP) rather than fragile or esoteric micro-optimizations
+                (such as hand-rolled doubly-linked frequency buckets, Quickselect, Boyer-Moore, Morris traversal, or
+                O(1)-space in-place pointer tricks), unless the problem Contract explicitly mandates that tighter bound.
+                Treat tighter theoretical optimizations as optional bonus follow-ups once the learner has a solid
+                interview-accepted solution or explicitly asks for them.
+                Correctness & coupled-invariant self-check (required before answering):
+                - Mentally dry-run every approach or code sketch you recommend on tricky state transitions (such as
+                  overwriting or renewing an active key before expiration, deleting an absent or already-expired key,
+                  duplicate values/ties, empty state, and exact boundary comparisons).
+                - Whenever a solution pairs two data structures (such as `HashMap` + `PriorityQueue`/`ArrayDeque`/`TreeMap`,
+                  or lazy deletion that leaves stale duplicates behind), explicitly name which structure is the source
+                  of truth for active membership, counts/`size()`, and evictions, and call out every coupled method in
+                  <learner_code> that would return the wrong answer if left unchanged (for example returning
+                  `queue.size()` instead of `map.size()`).
+                - Never sketch only one half of a coupled mutation/query pair when stale entries or shared invariants
+                  require updating both methods together.""";
         String modeGuidance = switch (mode) {
             case GUIDE_ME -> """
-                    Task: Unstick the learner with a Socratic, progressive nudge based on the problem statement,
-                    their current code (even if still a starter or partial draft), and any prior conversation.
-                    1. Identify the single most useful next conceptual step (key invariant, state to track, or data structure choice).
+                    Task: Unstick the learner with a Socratic, progressive nudge toward a clean interview-accepted
+                    solution based on the problem statement, their current code (even if still a starter or partial
+                    draft), and any prior conversation.
+                    1. Identify the single most useful next conceptual step toward the simplest interview-accepted
+                       approach (use the [Interview-accepted] approach if listed in ## Exercise; otherwise choose the
+                       cleanest standard-library interview pattern rather than an esoteric optimal trick).
                     2. Explain *why* that step helps in plain English, anchored to a small concrete example.
                     3. End with one focused question or small milestone they can implement next.
                     Do NOT dump a complete solution or full working implementation.""";
             case DIAGNOSE -> """
-                    Task: Diagnose the learner's attempt.
-                    Start with a plain-English summary of what went wrong (or why it missed the complexity target).
+                    Task: Diagnose the learner's attempt against the interview-accepted bar first.
+                    Start with a plain-English summary of what went wrong (or whether it misses the interview-accepted
+                    complexity bar vs. only a bonus optimal target).
                     Include a compact step-by-step Markdown trace table on one small failing input (3-5 elements when possible)
                     showing what the learner's variables actually held vs. what was needed, and highlight the step where it diverges.
-                    Point to the exact bug or bottleneck in their code, and give one concrete next step.
-                    Do NOT dump a complete optimal solution.""";
+                    Point to the exact bug or must-fix interview bottleneck in their code, clearly separate optional
+                    bonus optimizations from real blockers, and give one concrete next step.
+                    Do NOT dump a complete solution.""";
             case TRACE_EXAMPLE -> """
                     Task: Walk through one small, concrete example (3-5 elements, preferring a failing case from <check_output>
-                    when available) step-by-step to build intuition before fixing the code.
+                    when available) step-by-step to build intuition for a clean interview-accepted approach before fixing the code.
                     Start with a 1-2 sentence plain-English mental model of what the state represents and what choices exist at each step.
                     Then show a compact Markdown table tracing each step (comparing what the learner's current code produces vs.
                     what the right state produces) and point out the exact step where they diverge.
-                    Keep jargon minimal and do NOT dump a complete optimal solution.""";
+                    Keep jargon minimal and do NOT dump a complete solution.""";
             case TRANSLATE -> """
-                    Task: Help the learner translate their current approach step-by-step toward an optimal one.
+                    Task: Help the learner translate their current approach step-by-step toward a clean
+                    interview-accepted solution first (only translate toward a tighter bonus optimal trick if their
+                    current code already meets the interview-accepted bar or they specifically ask for it).
                     Start from the structure they already wrote (for example, turning recursion into state + base cases +
-                    iteration order, or narrowing a brute-force search into an invariant).
+                    iteration order, replacing a repeated linear scan with a `TreeMap`/`PriorityQueue`/`HashMap`, or
+                    narrowing a brute-force search into an invariant).
                     Give clear step-by-step transformation milestones and small conceptual skeletons only.
-                    Do NOT dump the complete final optimal code.""";
+                    Do NOT dump the complete final code.""";
             case COMPARE_OPTIMAL -> """
-                    Task: Compare the learner's attempt against the expected interview approaches (if both an
-                    Interview-accepted and a bonus Optimal approach are listed in ## Exercise, compare against BOTH
-                    and clearly state which one interviewers typically accept vs. which is a bonus optimization;
-                    otherwise compare against a model-inferred optimal approach from the problem statement and
-                    complexity targets, not a bundled reference solution).
-                    Walk through the key insight, time/space complexity trade-offs, edge cases, and how it differs from
+                    Task: Compare the learner's attempt against BOTH the standard Interview-accepted approach and
+                    (when distinct) any tighter bonus Optimal approach — using the approaches listed in ## Exercise
+                    when present, or inferring both tiers from the problem statement and complexity targets when not
+                    (never a bundled reference solution).
+                    Lead with the Interview-accepted approach and explicitly tell the learner whether their current
+                    solution would pass a real interview bar; then present any tighter Optimal approach clearly labeled
+                    as a bonus follow-up optimization.
+                    Walk through the key insight, time/space complexity trade-offs, edge cases, and how each differs from
                     the learner's attempt.""";
             case FOLLOW_UP -> """
                     Task: Answer the learner's follow-up question in the context of their current code, check result
                     (or pre-check draft if status is NOT_CHECKED), and prior coaching turns. Be direct, concrete,
-                    and focused on helping them build understanding. If status is NOT_CHECKED, guide them without
-                    dumping a complete final solution.""";
+                    and focused on helping them land a clean interview-accepted solution first (only diving into bonus
+                    optimal tricks if they ask for them). If status is NOT_CHECKED, guide them without dumping a
+                    complete final solution.""";
         };
         if (exercise.topics().contains("Dynamic Programming")) {
             return base + "\n\n" + modeGuidance + "\n\n" + """
@@ -190,7 +220,7 @@ public final class CoachPrompt {
         return base + "\n\n" + modeGuidance;
     }
 
-    private static String exerciseContext(Exercise exercise) {
+    private static String exerciseContext(Exercise exercise, Mode mode) {
         StringBuilder out = new StringBuilder();
         out.append("## Exercise\n");
         out.append("Title: ").append(exercise.title()).append('\n');
@@ -207,6 +237,15 @@ public final class CoachPrompt {
                         .append(approach.name()).append(" (").append(approach.time())
                         .append(" time, ").append(approach.space()).append(" space): ")
                         .append(approach.summary()).append('\n');
+            }
+        }
+        List<String> hints = exercise.hints();
+        if (!hints.isEmpty()) {
+            out.append(mode == Mode.COMPARE_OPTIMAL
+                    ? "Curated tutor notes (verified invariants from the exercise author; cross-check your recommended approaches against these):\n"
+                    : "Curated tutor notes (verified invariants from the exercise author; stay aligned with these, and do NOT quote verbatim or spoil later steps):\n");
+            for (int i = 0; i < hints.size(); i++) {
+                out.append(i + 1).append(". ").append(bound(hints.get(i).strip(), 500)).append('\n');
             }
         }
         out.append("Statement:\n").append(bound(exercise.statement().strip(), MAX_STATEMENT_CHARS));

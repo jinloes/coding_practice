@@ -73,9 +73,13 @@ least one of them; `KnownWrongSolutions` loads it from the test resources.
   `inputSyntax`; invalid custom input must print it.
 - `Workload` must declare `UNIT`, `SIZES`, `prepare`, `run`, and `units`.
   Preparation stays outside the timed region, mutable inputs are rebuilt for
-  every repetition, and complexity probes measure rather than assert.
+  every repetition, `SIZES` contains at least two consecutive exact doubling
+  pairs, active cardinality (distinct keys/values/`k`) scales with `size`
+  rather than being capped at a constant modulo, query methods run `O(size)`
+  times in stateful workloads, and complexity probes measure rather than assert.
 - Intended complexity strings must be compatible with the classifier labels in
-  `ComplexityAnalysis`.
+  `ComplexityAnalysis` (`O(1)`, `O(log n)`, `O(n)`, `O(n log n)`, `O(n^2)`, or
+  `worse than O(n^2)`).
 - **Diagrams (`diagram.svg`):** When authoring or updating an exercise, always
   evaluate whether a visual diagram makes the problem or its key invariant
   significantly clearer (especially trees, graphs, 2D grids/matrices, intervals,

@@ -1,7 +1,7 @@
 package com.jinloes.practice;
 
 import java.util.HashMap;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 
@@ -17,7 +17,7 @@ public class Solution {
         if (oldCount > 0) {
             Set<Integer> old = idsByCount.get(oldCount); old.remove(id); if (old.isEmpty()) idsByCount.remove(oldCount);
         }
-        if (newCount == 0) counts.remove(id); else { counts.put(id, newCount); idsByCount.computeIfAbsent(newCount, ignored -> new HashSet<>()).add(id); }
+        if (newCount == 0) counts.remove(id); else { counts.put(id, newCount); idsByCount.computeIfAbsent(newCount, ignored -> new LinkedHashSet<>()).add(id); }
         if (newCount > maxCount) maxCount = newCount;
         while (maxCount > 0 && !idsByCount.containsKey(maxCount)) maxCount--;
     }

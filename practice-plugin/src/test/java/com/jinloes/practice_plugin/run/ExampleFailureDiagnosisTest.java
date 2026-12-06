@@ -249,4 +249,59 @@ class ExampleFailureDiagnosisTest {
         assertThat(ExampleExecution.diagnoseTermination(noAttempt, 1))
                 .contains("finished (exit 1)");
     }
+
+    @Test
+    void pinpointsFailingOperationAndStepExpectedOnMultiStepExample() {
+        var exercise = ExerciseCatalog.find("commodity-price-tracker");
+        String runner = ExerciseCatalog.resource(exercise, "ExampleRunner.java");
+        String trace = """
+                Exception in thread "main" java.lang.AssertionError: [Example 1 max 1]
+                expected: 10
+                 but was: 5
+                \tat com.jinloes.practice.ExampleRunner.main(ExampleRunner.java:24)
+                """;
+
+        String diagnosis = ExampleFailureDiagnosis.describe(exercise, runner, "", trace);
+
+        assertThat(diagnosis)
+                .contains("Failed on Example 1:")
+                .contains("Input:    " + exercise.examples().get(0).input())
+                .contains("Expected: " + exercise.examples().get(0).output())
+                .contains("Step:     Example 1 max 1 — assertThat(t1.maxPrice()).as(\"Example 1 max 1\").isEqualTo(10);")
+                .contains("Actual:   5 (expected 10)")
+                .contains("at ExampleRunner.main(ExampleRunner.java:24)");
+    }
+
+    @Test
+    void extractsFailingStatementsAndFiltersHeadersBlankAndOversizedLines() {
+        assertThat(ExampleFailureDiagnosis.failingStatement(null, "ExampleRunner.java:1", "ExampleRunner.java")).isEmpty();
+        assertThat(ExampleFailureDiagnosis.failingStatement("   ", "ExampleRunner.java:1", "ExampleRunner.java")).isEmpty();
+        assertThat(ExampleFailureDiagnosis.failingStatement("line1", null, "ExampleRunner.java")).isEmpty();
+        assertThat(ExampleFailureDiagnosis.failingStatement("line1", "   ", "ExampleRunner.java")).isEmpty();
+        assertThat(ExampleFailureDiagnosis.failingStatement("line1", "Solution.java:1", "ExampleRunner.java")).isEmpty();
+        assertThat(ExampleFailureDiagnosis.failingStatement("line1", "ExampleRunner.java:9", "ExampleRunner.java")).isEmpty();
+
+        String source = """
+                class ExamplesTest {
+                @Test
+                public static void main(String[] args) {
+
+                assertThat(x).isEqualTo(1);
+                """ + "x".repeat(161);
+        assertThat(ExampleFailureDiagnosis.failingStatement(source, "ExamplesTest.java:1", "ExamplesTest.java")).isEmpty();
+        assertThat(ExampleFailureDiagnosis.failingStatement(source, "ExamplesTest.java:2", "ExamplesTest.java")).isEmpty();
+        assertThat(ExampleFailureDiagnosis.failingStatement(source, "ExamplesTest.java:3", "ExamplesTest.java")).isEmpty();
+        assertThat(ExampleFailureDiagnosis.failingStatement(source, "ExamplesTest.java:4", "ExamplesTest.java")).isEmpty();
+        assertThat(ExampleFailureDiagnosis.failingStatement(source, "ExamplesTest.java:5", "ExamplesTest.java"))
+                .isEqualTo("assertThat(x).isEqualTo(1);");
+        assertThat(ExampleFailureDiagnosis.failingStatement(source, "ExamplesTest.java:6", "ExamplesTest.java")).isEmpty();
+
+        var exercise = ExerciseCatalog.find("valid-palindrome");
+        assertThat(ExampleFailureDiagnosis.describe(
+                exercise, "", "",
+                "Exception in thread \"main\" java.lang.AssertionError: [Example 1]\n"
+                        + "Expecting actual:\n  false\nto be equal to:"))
+                .contains("Actual:   false")
+                .doesNotContain("(expected ");
+    }
 }

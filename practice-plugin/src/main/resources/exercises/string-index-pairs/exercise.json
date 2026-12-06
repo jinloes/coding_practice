@@ -24,7 +24,7 @@
   "hints": [
     "For a fixed start index, which words could possibly match? Think about all prefixes of the remaining text.",
     "Store the words in a trie and walk it from each start position, recording a pair whenever you reach a node that ends a word. Stop as soon as the next character has no child.",
-    "Scanning starts in order and walking forward extends `end` in order, so the output is already sorted. Intended complexity: O(n^2) worst case time, O(n) space."
+    "Scanning starts in order and walking forward extends `end` in order, so the output is already sorted. Intended complexity: O(n * L) time for bounded word length L (O(n) for fixed words), O(n) space."
   ],
   "similar": [
     "prefix-tree",
@@ -32,6 +32,6 @@
   ],
   "inputSyntax": "Input: text|word1,word2,... for example: sunsetbeachsand|set,beach,sunset,and",
   "sampleInput": "sunsetbeachsand|set,beach,sunset,and",
-  "intendedTime": "O(n^2)",
+  "intendedTime": "O(n)",
   "intendedSpace": "O(n)"
 }

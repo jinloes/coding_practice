@@ -17,7 +17,12 @@ class CoachPromptTest {
                 EXERCISE, CoachPrompt.Mode.GUIDE_ME, "class Solution {}", "NOT_CHECKED",
                 "", "", List.of(), ""));
         assertThat(guideMe)
-                .contains("Socratic, progressive nudge")
+                .contains("Interview-first coaching policy")
+                .contains("Correctness & coupled-invariant self-check")
+                .contains("source\n  of truth for active membership, counts/`size()`, and evictions")
+                .contains("Curated tutor notes (verified invariants from the exercise author; stay aligned with these, and do NOT quote verbatim or spoil later steps):")
+                .contains("1. " + EXERCISE.hints().get(0))
+                .contains("Socratic, progressive nudge toward a clean interview-accepted")
                 .contains("Do NOT dump a complete solution")
                 .contains("Status: NOT_CHECKED")
                 .contains("Action: Guide me");
@@ -32,7 +37,8 @@ class CoachPromptTest {
                 EXERCISE, CoachPrompt.Mode.DIAGNOSE, "class Solution {}", "ASSERTION_FAILED",
                 "Expected [0, 1] but got [1, 0]", "", List.of(), ""));
         assertThat(diagnose)
-                .contains("Do NOT dump a complete optimal solution.")
+                .contains("interview-accepted bar first")
+                .contains("Do NOT dump a complete solution.")
                 .contains("Do NOT use LaTeX math syntax")
                 .contains("define what each variable")
                 .contains("trust <learner_code> as the source of truth.")
@@ -50,6 +56,7 @@ class CoachPromptTest {
                 "Expected 24 but got 40", "", List.of(), ""));
         assertThat(trace)
                 .contains("Walk through one small, concrete example")
+                .contains("clean interview-accepted approach")
                 .contains("Dynamic Programming ELI5 coaching note:")
                 .contains("sticky note / cheat sheet")
                 .contains("Action: Trace an example");
@@ -82,7 +89,8 @@ class CoachPromptTest {
                 EXERCISE, CoachPrompt.Mode.TRANSLATE, "int f() { return 0; }", "TIMED_OUT",
                 "Timed out", "O(n^2)", List.of(), ""));
         assertThat(translate)
-                .contains("Do NOT dump the complete final optimal code.")
+                .contains("clean\ninterview-accepted solution first")
+                .contains("Do NOT dump the complete final code.")
                 .contains("Measured complexity: O(n^2)")
                 .contains("Action: Translate my approach");
 
@@ -90,8 +98,9 @@ class CoachPromptTest {
                 EXERCISE, CoachPrompt.Mode.COMPARE_OPTIMAL, "int f() { return 1; }", "PASSED",
                 "All passed", "O(n)", List.of(), ""));
         assertThat(compare)
-                .contains("model-inferred optimal approach")
-                .contains("not a bundled reference solution")
+                .contains("Lead with the Interview-accepted approach")
+                .contains("Curated tutor notes (verified invariants from the exercise author; cross-check your recommended approaches against these):")
+                .contains("never a bundled reference solution")
                 .contains("Intended time: " + EXERCISE.intendedTime())
                 .contains("Intended space: " + EXERCISE.intendedSpace())
                 .contains("Action: Compare with optimal");

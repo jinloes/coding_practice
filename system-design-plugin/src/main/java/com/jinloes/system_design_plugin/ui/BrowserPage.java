@@ -1,6 +1,7 @@
 package com.jinloes.system_design_plugin.ui;
 
 import com.intellij.ide.ui.LafManagerListener;
+import com.intellij.ide.ui.UISettingsListener;
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.diagnostic.Logger;
@@ -13,6 +14,8 @@ import org.cef.browser.CefFrame;
 import org.cef.handler.CefLoadHandlerAdapter;
 
 import javax.swing.JComponent;
+import java.awt.Component;
+import java.awt.event.MouseWheelListener;
 import java.util.function.Consumer;
 
 /**
@@ -44,7 +47,15 @@ final class BrowserPage implements Disposable {
             return null;
         });
         CefBrowser cef = browser.getCefBrowser();
-        browser.getJBCefClient().addRequestHandler(new WebAssetHandler(), cef);
+        browser.getJBCefClient().addRequestHandler(new WebAssetHandler(() ->
+                ApplicationManager.getApplication().invokeLater(() -> {
+                    if (!disposed) {
+                        loaded = false;
+                        browser.setZoomLevel(1.0);
+                        cef.notifyScreenInfoChanged();
+                        browser.loadURL(url);
+                    }
+                })), cef);
         browser.getJBCefClient().addLifeSpanHandler(new WebAssetHandler.Popups(), cef);
         browser.getJBCefClient().addLoadHandler(new CefLoadHandlerAdapter() {
             @Override
@@ -56,18 +67,42 @@ final class BrowserPage implements Disposable {
                     loaded = true;
                     ApplicationManager.getApplication().invokeLater(() -> {
                         if (!disposed) {
+                            browser.setZoomLevel(1.0);
                             onReady.run();
                         }
                     });
                 }
             }
         }, cef);
-        ApplicationManager.getApplication().getMessageBus().connect(this)
-                .subscribe(LafManagerListener.TOPIC, source -> {
-                    if (loaded && !disposed) {
-                        onReady.run();
-                    }
-                });
+        MouseWheelListener blockZoomWheel = event -> {
+            if (event.isControlDown() || event.isMetaDown()) {
+                event.consume();
+                if (!disposed) {
+                    browser.setZoomLevel(1.0);
+                }
+            }
+        };
+        Component uiComponent = cef.getUIComponent();
+        if (uiComponent != null) {
+            uiComponent.addMouseWheelListener(blockZoomWheel);
+        }
+        if (browser.getComponent() != uiComponent) {
+            browser.getComponent().addMouseWheelListener(blockZoomWheel);
+        }
+        var connection = ApplicationManager.getApplication().getMessageBus().connect(this);
+        connection.subscribe(LafManagerListener.TOPIC, source -> {
+            if (loaded && !disposed) {
+                browser.setZoomLevel(1.0);
+                onReady.run();
+            }
+        });
+        connection.subscribe(UISettingsListener.TOPIC, (UISettingsListener) settings -> {
+            if (loaded && !disposed) {
+                browser.setZoomLevel(1.0);
+                cef.notifyScreenInfoChanged();
+                onReady.run();
+            }
+        });
         browser.loadURL(url);
     }
 

@@ -126,6 +126,9 @@ final class PracticePanel extends JPanel implements Disposable, PracticeActions.
                 setCatalogVisible(state);
             }
         });
+        titleActions.add(PracticeActions.action("Reset View",
+                "Reset page zoom and reload the embedded browser tabs",
+                AllIcons.Actions.Refresh, () -> true, () -> guarded(this::resetPageViews)));
         titleActions.add(PracticeActions.action("Limits", "Edit run and check limits",
                 AllIcons.General.Settings, () -> true, () -> guarded(() -> LimitsDialog.edit(project, progress))));
         titleActions.add(PracticeActions.action("AI Coach Settings",
@@ -198,6 +201,14 @@ final class PracticePanel extends JPanel implements Disposable, PracticeActions.
 
     List<AnAction> titleActions() {
         return List.copyOf(titleActions);
+    }
+
+    private void resetPageViews() {
+        problem.resetView();
+        guide.resetView();
+        hints.resetView();
+        results.resetView();
+        coach.resetView();
     }
 
     JComponent preferredFocusedComponent() {
