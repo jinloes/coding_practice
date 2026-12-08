@@ -1,0 +1,39 @@
+{
+  "id": "bipartite-graph-check",
+  "title": "Bipartite Graph Check",
+  "topics": [
+    "Graphs",
+    "Queues"
+  ],
+  "difficulty": "Medium",
+  "statement": "Determine whether an undirected graph can be 2-colored so that no edge connects two vertices of the same color.\n\nContract\n- `isBipartite(nodeCount, edges)` returns `true` if the vertices `0 .. nodeCount - 1` can be partitioned into two sets such that every edge `[u, v]` has one endpoint in each set, and `false` otherwise.\n- The graph may be disconnected; every connected component must be bipartite.\n- Duplicate edges are allowed; any self-loop `[u, u]` cannot be 2-colored and must return `false`.\n- An empty edge list is bipartite (`true`).\n- Do not mutate `edges` or any inner edge array.\n- Throw `IllegalArgumentException` when `nodeCount <= 0`, `edges` is null, any edge is null or does not have length `2`, or any endpoint is outside `[0, nodeCount - 1]`.\n\nExamples\n- With `nodeCount = 4` and `edges = [[0, 1], [1, 2], [2, 3], [3, 0]]` (an even 4-cycle), return `true`.\n- With `nodeCount = 3` and `edges = [[0, 1], [1, 2], [2, 0]]` (an odd 3-cycle), return `false`.\n- With `nodeCount = 5` and `edges = [[0, 1], [2, 3], [3, 4], [4, 2]]` (a disconnected component contains an odd cycle), return `false`.\n",
+  "examples": [
+    {
+      "input": "nodeCount = 4, edges = [[0, 1], [1, 2], [2, 3], [3, 0]]",
+      "output": "true"
+    },
+    {
+      "input": "nodeCount = 3, edges = [[0, 1], [1, 2], [2, 0]]",
+      "output": "false"
+    },
+    {
+      "input": "nodeCount = 5, edges = [[0, 1], [2, 3], [3, 4], [4, 2]]",
+      "output": "false"
+    }
+  ],
+  "hints": [
+    "Once you assign a color (say +1 or -1) to a starting vertex, every neighbor is forced to take the opposite color.",
+    "Build an adjacency list and loop over every vertex 0..nodeCount-1 so disconnected components are never skipped. For each uncolored vertex, run BFS with a queue, assigning color -color[u] to unvisited neighbors and returning false if any neighbor already has color[u].",
+    "Checking every vertex and edge once runs in O(V + E) time and O(V + E) space (O(n) in graph size)."
+  ],
+  "inputSyntax": "Input: nodeCount | u-v,u-v, for example: 4 | 0-1,1-2,2-3,3-0",
+  "sampleInput": "4 | 0-1,1-2,2-3,3-0",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(n)",
+  "similar": [
+    "graph-path-exists",
+    "connected-component-count",
+    "course-schedule",
+    "valid-tree-graph"
+  ]
+}

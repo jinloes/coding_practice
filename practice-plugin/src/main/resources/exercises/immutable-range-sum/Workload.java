@@ -23,7 +23,7 @@ final class Workload {
         Solution solution = (Solution) data[0];
         int size = (Integer) data[1];
         long checksum = 0;
-        for (int i = 0; i < 4096; i++) {
+        for (int i = 0; i < 32768; i++) {
             int left = (i * 31) % size;
             int right = left + ((i * 17) % (size - left));
             checksum += solution.sumRange(left, right);

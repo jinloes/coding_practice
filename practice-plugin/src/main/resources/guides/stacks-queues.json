@@ -32,6 +32,9 @@
     "maximum-binary-tree",
     "binary-tree-max-width",
     "nodes-distance-k-in-tree",
-    "maximum-frequency-stack"
+    "maximum-frequency-stack",
+    "next-greater-element",
+    "circular-queue",
+    "bipartite-graph-check"
   ]
 }

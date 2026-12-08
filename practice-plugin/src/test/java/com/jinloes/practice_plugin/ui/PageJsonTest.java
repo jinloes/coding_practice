@@ -50,6 +50,8 @@ class PageJsonTest {
         assertThat(problem.get("hasAttempt").getAsBoolean()).isTrue();
         assertThat(problem.get("canRunExamples").getAsBoolean()).isFalse();
         assertThat(problem.get("diagram").isJsonNull()).isTrue();
+        assertThat(problem.getAsJsonArray("easier")).isEmpty();
+        assertThat(problem.getAsJsonObject("easierByTopic").size()).isZero();
         assertThat(problem.getAsJsonArray("similar")).isNotEmpty();
         assertThat(ids(problem, "guides"))
                 .containsExactlyElementsOf(GuideCatalog.containing(exercise.id()).stream().map(GuideCatalog.Guide::id).toList());
@@ -63,6 +65,9 @@ class PageJsonTest {
         assertThat(diagram.get("alt").getAsString()).contains("Trapped Rainwater");
         assertThat(visual.get("acceptedTime").getAsString()).isEqualTo("O(n)");
         assertThat(visual.get("acceptedSpace").getAsString()).isEqualTo("O(n)");
+        assertThat(visual.getAsJsonArray("easier")).isNotEmpty();
+        assertThat(visual.getAsJsonObject("easierByTopic").has("Two Pointers")).isTrue();
+        assertThat(visual.getAsJsonArray("easier").get(0).getAsJsonObject().getAsJsonArray("topics")).isNotEmpty();
     }
 
     @Test
@@ -129,7 +134,8 @@ class PageJsonTest {
         JsonObject selected = render(new PracticePage.Study(null, ExerciseCatalog.find("course-schedule"), Set.of()))
                 .getAsJsonObject("page").getAsJsonObject("selected");
         assertThat(selected.get("title").getAsString()).isEqualTo("Course Schedule");
-        assertThat(ids(selected, "tracks")).containsExactly("blind-75", "grind-75", "neetcode-150", "coding-patterns", "google");
+        assertThat(ids(selected, "tracks")).containsExactlyElementsOf(
+                TrackCatalog.containing("course-schedule").stream().map(GuideCatalog.Guide::id).toList());
     }
 
     @Test

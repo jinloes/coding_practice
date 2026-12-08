@@ -1,0 +1,54 @@
+{
+  "id": "equilibrium-pivot-index",
+  "title": "Equilibrium Pivot Index",
+  "topics": [
+    "Prefix Sums",
+    "Arrays"
+  ],
+  "difficulty": "Easy",
+  "statement": "Find the leftmost index in an integer array whose strictly-left elements sum to the same value as its strictly-right elements.\n\nContract\n- `pivotIndex(numbers)` returns the smallest index `i` (`0 <= i < numbers.length`) such that the sum of `numbers[0..i - 1]` equals the sum of `numbers[i + 1..numbers.length - 1]`, or `-1` if no such index exists.\n- The sum to the left of index `0` is `0`, and the sum to the right of index `numbers.length - 1` is `0`.\n- Return `-1` when `numbers` is empty.\n- Accumulate sums in 64-bit `long` arithmetic so large positive or negative values cannot overflow 32-bit `int` intermediates.\n- Do not modify `numbers`.\n- Throw `IllegalArgumentException` when `numbers` is null.\n\nExamples\n- For `numbers = [1, 7, 3, 6, 5, 6]`, return `3` (left sum `1 + 7 + 3 = 11`, right sum `5 + 6 = 11`).\n- For `numbers = [2, 1, -1]`, return `0` (left sum `0`, right sum `1 + (-1) = 0`).\n- For `numbers = [1, 2, 3]`, return `-1`.\n",
+  "examples": [
+    {
+      "input": "numbers = [1, 7, 3, 6, 5, 6]",
+      "output": "3"
+    },
+    {
+      "input": "numbers = [2, 1, -1]",
+      "output": "0"
+    },
+    {
+      "input": "numbers = [1, 2, 3]",
+      "output": "-1"
+    }
+  ],
+  "hints": [
+    "Computing both sides from scratch for every index takes O(n^2) time; precomputing prefix sums lets you check each index in O(1).",
+    "Build a long[] prefix array where prefix[i] is the sum of the first i elements, so left sum is prefix[i] and right sum is prefix[n] - prefix[i + 1].",
+    "That prefix-array solution takes O(n) time and O(n) space. Bonus optimal: compute totalSum once and maintain a single running leftSum variable to drop space to O(1)."
+  ],
+  "inputSyntax": "Input: comma-separated integers, for example: 1,7,3,6,5,6",
+  "sampleInput": "1,7,3,6,5,6",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(1)",
+  "approaches": [
+    {
+      "name": "Prefix sum array",
+      "tier": "interview-accepted",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Precompute a 64-bit prefix sum array and test left == right for each index in order."
+    },
+    {
+      "name": "Total sum plus running left sum",
+      "tier": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Sum the array once in long, then scan left to right comparing leftSum against totalSum - leftSum - numbers[i]."
+    }
+  ],
+  "similar": [
+    "immutable-range-sum",
+    "subarray-sum-count",
+    "product-except-self"
+  ]
+}

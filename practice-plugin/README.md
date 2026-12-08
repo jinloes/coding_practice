@@ -72,8 +72,11 @@ downloading the pinned SDK).
    distinct attempt and never overwrites an earlier one.
 3. Write only the requested API in the opened `Solution.java`. Starters contain
    no main method, assertions, or test harness. The Problem tab shows three
-   structured input/output examples plus a **Custom input format** section with
-   **Copy sample input** and **Run sample** controls.
+   structured input/output examples, a **Custom input format** section with
+   **Copy sample input** and **Run sample** controls, **Easier warm-up
+   problems** on Medium and Hard exercises (filterable by topic/data
+   structure/algorithm so you can step down to an easier version for practice),
+   and **Similar problems**.
 4. **Run Examples** (available on both the Problem tab and the run toolbar)
    generates a temporary AssertJ-backed `ExampleRunner.java`
    outside durable storage, compiled and launched against the AssertJ jars the
@@ -163,6 +166,17 @@ tracks:
 - **NeetCode 150**: original practice versions of the NeetCode 150 study list,
   which keeps the Blind 75 and adds 75 more problems on stacks, backtracking,
   advanced graphs, two-dimensional dynamic programming, greedy, and math.
+- **Coding Patterns**: a pattern-based curriculum organizing core interview
+  exercises around reusable techniques (two pointers, sliding windows,
+  fast/slow pointers, linked-list reversal, trees, graphs, binary search,
+  backtracking, heaps, tries, intervals, and dynamic programming).
+- **AI Recommended DSA**: an AI-curated 60-problem curriculum (Easy, Medium,
+  and Hard) spanning core data structures implemented from scratch (stacks,
+  circular queues, chained hash tables, binary heaps, prefix trees,
+  disjoint-set union, Fenwick trees, LRU/LFU caches) and classic algorithms
+  (two pointers, sliding windows, prefix sums, binary search, BFS/DFS,
+  bipartite 2-coloring, topological sort, Dijkstra, Tarjan bridges,
+  backtracking, and dynamic programming).
 - **Google**: problems whose patterns are commonly reported in Google coding
   interviews. Company tracks are approximate and are not copied from any
   company-tag service.

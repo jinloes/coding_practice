@@ -152,6 +152,71 @@ describe('App', () => {
     expect(sent).toContainEqual({ type: 'clearFilters' });
   });
 
+  it('renders easier warm-up problems with topic filters and forwards exercise clicks', async () => {
+    const user = userEvent.setup();
+    const sent: unknown[] = [];
+    attachSend((message) => sent.push(JSON.parse(message)));
+
+    renderDom(<App />);
+    act(() => {
+      pushState({
+        theme: THEME,
+        page: {
+          kind: 'problem',
+          problem: {
+            id: 'sliding-window-maximum',
+            title: 'Sliding Window Maximum',
+            topics: ['Arrays', 'Sliding Window', 'Queues'],
+            difficulty: 'Hard',
+            passed: false,
+            statement: 'Track window maximums.',
+            examples: [{ input: '[1, 3, -1], 2', output: '[3, 3]' }],
+            inputSyntax: 'Input: <nums> <k>, for example: [1,3,-1] 2',
+            sampleInput: '[1,3,-1] 2',
+            intendedTime: 'O(n)',
+            intendedSpace: 'O(n)',
+            hasAttempt: false,
+            canRunExamples: false,
+            easier: [
+              { id: 'max-average-subarray', title: 'Maximum Average Subarray', difficulty: 'Easy', passed: true, topics: ['Sliding Window', 'Arrays'] },
+              { id: 'max-tracking-queue', title: 'Max-Tracking Queue', difficulty: 'Medium', passed: false, topics: ['Data Structures', 'Queues'] },
+            ],
+            easierByTopic: {
+              'Sliding Window': [
+                { id: 'max-average-subarray', title: 'Maximum Average Subarray', difficulty: 'Easy', passed: true, topics: ['Sliding Window', 'Arrays'] },
+              ],
+              Queues: [
+                { id: 'max-tracking-queue', title: 'Max-Tracking Queue', difficulty: 'Medium', passed: false, topics: ['Data Structures', 'Queues'] },
+              ],
+            },
+            similar: [],
+            guides: [],
+            tracks: [],
+          },
+        },
+      });
+    });
+
+    expect(screen.getByText('Easier warm-up problems')).toBeInTheDocument();
+    expect(screen.getByText('Maximum Average Subarray')).toBeInTheDocument();
+    expect(screen.getByText('Max-Tracking Queue')).toBeInTheDocument();
+
+    const queuesChip = screen.getByRole('button', { name: 'Queues' });
+    await user.click(queuesChip);
+    expect(queuesChip).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByText('Maximum Average Subarray')).not.toBeInTheDocument();
+    expect(screen.getByText('Max-Tracking Queue')).toBeInTheDocument();
+
+    await user.click(screen.getByText('Max-Tracking Queue'));
+    expect(sent).toContainEqual({ type: 'selectExercise', id: 'max-tracking-queue' });
+
+    // Switching to an Easy exercise hides the easier section and resets chip state
+    act(() => {
+      pushState(problemState('pair-sum'));
+    });
+    expect(screen.queryByText('Easier warm-up problems')).not.toBeInTheDocument();
+  });
+
   it('wires problem action buttons and sample input controls', async () => {
     const user = userEvent.setup();
     const writeText = vi.spyOn(navigator.clipboard, 'writeText');

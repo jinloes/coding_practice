@@ -43,6 +43,7 @@
     "ordered-combination-sum-count",
     "count-longest-increasing-subsequences",
     "unique-chars-across-substrings",
-    "concatenated-words"
+    "concatenated-words",
+    "knapsack-max-value"
   ]
 }

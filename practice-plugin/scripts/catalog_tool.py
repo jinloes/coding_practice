@@ -29,7 +29,7 @@ REQUIRED_EXERCISE_FILES = [
 ]
 TRACK_NOTE_SECTIONS = ("About this list", "What to expect", "How to prepare")
 GUIDE_LESSON_SECTIONS = ("How it works", "When to reach for it", "Common patterns", "Pitfalls")
-STUDY_LIST_IDS = {"blind-75", "grind-75", "neetcode-150", "coding-patterns"}
+STUDY_LIST_IDS = {"blind-75", "grind-75", "neetcode-150", "coding-patterns", "ai-recommended-dsa"}
 VALID_COMPLEXITY_LABELS = {"O(1)", "O(log n)", "O(n)", "O(n log n)", "O(n^2)", "worse than O(n^2)"}
 SIZES_RE = re.compile(r"SIZES\s*=\s*\{([^}]+)\}")
 UNIT_RE = re.compile(r'UNIT\s*=\s*"([^"]+)"')

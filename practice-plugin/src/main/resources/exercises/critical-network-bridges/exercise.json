@@ -1,0 +1,39 @@
+{
+  "id": "critical-network-bridges",
+  "title": "Critical Network Bridges",
+  "topics": [
+    "Graphs"
+  ],
+  "difficulty": "Hard",
+  "statement": "Find every bridge (critical edge) in an undirected graph whose removal increases the number of connected components.\n\nContract\n- `findBridges(nodeCount, edges)` returns all bridge edges in the undirected graph with vertices `0 .. nodeCount - 1`.\n- Format each returned bridge as a 2-element list `[u, v]` with `u < v`.\n- Sort the returned list in ascending order by `u`, breaking ties by ascending `v`.\n- The graph may be disconnected; examine every connected component.\n- Parallel (duplicate) edges between the same pair of vertices provide redundancy, so neither copy is a bridge. Self-loops are never bridges.\n- Return an empty list when no bridge exists.\n- Do not mutate `edges` or any inner edge array.\n- Throw `IllegalArgumentException` when `nodeCount <= 0`, `edges` is null, any edge is null or does not have length `2`, or any endpoint is outside `[0, nodeCount - 1]`.\n\nExamples\n- With `nodeCount = 4` and `edges = [[0, 1], [1, 2], [2, 0], [1, 3]]`, return `[[1, 3]]` (the triangle `0-1-2` stays connected if any triangle edge fails, while `[1, 3]` disconnects vertex `3`).\n- With `nodeCount = 5` and `edges = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 2]]`, return `[[0, 1], [1, 2]]`.\n- With `nodeCount = 4` and `edges = [[0, 1], [1, 2], [2, 3], [3, 0]]`, return `[]`.\n",
+  "examples": [
+    {
+      "input": "nodeCount = 4, edges = [[0, 1], [1, 2], [2, 0], [1, 3]]",
+      "output": "[[1, 3]]"
+    },
+    {
+      "input": "nodeCount = 5, edges = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 2]]",
+      "output": "[[0, 1], [1, 2]]"
+    },
+    {
+      "input": "nodeCount = 4, edges = [[0, 1], [1, 2], [2, 3], [3, 0]]",
+      "output": "[]"
+    }
+  ],
+  "hints": [
+    "An undirected edge (u, v) is a bridge if and only if it does not lie on any cycle. Removing every edge one by one and running BFS costs O(E * (V + E)), which is too slow.",
+    "Run Tarjan's DFS tracking each vertex's discovery timestamp `disc[u]` and the earliest discovery timestamp `low[u]` reachable from u's DFS subtree using at most one back-edge. Skip only the parent edge ID (not just parent vertex) so parallel edges update `low[u]`.",
+    "A tree edge (u -> v) is a bridge iff `low[v] > disc[u]`. Use an iterative DFS stack to avoid recursion limits on large chains; Tarjan's algorithm runs in O(V + E) time and O(V + E) space."
+  ],
+  "inputSyntax": "Input: nodeCount | u-v,u-v, for example: 4 | 0-1,1-2,2-0,1-3",
+  "sampleInput": "4 | 0-1,1-2,2-0,1-3",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(n)",
+  "similar": [
+    "graph-path-exists",
+    "connected-component-count",
+    "bipartite-graph-check",
+    "disjoint-set-union",
+    "redundant-edge"
+  ]
+}

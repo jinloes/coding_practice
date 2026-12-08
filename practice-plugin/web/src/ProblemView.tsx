@@ -7,6 +7,7 @@ import type { Problem } from './types';
 
 export function ProblemView({ problem }: { problem: Problem | null }) {
   const [copied, setCopied] = useState(false);
+  const [easierTopic, setEasierTopic] = useState<string>('All');
   const copyTimer = useRef<number | null>(null);
 
   useEffect(() => () => {
@@ -14,6 +15,10 @@ export function ProblemView({ problem }: { problem: Problem | null }) {
       window.clearTimeout(copyTimer.current);
     }
   }, []);
+
+  useEffect(() => {
+    setEasierTopic('All');
+  }, [problem?.id]);
 
   if (!problem) {
     return (
@@ -29,6 +34,12 @@ export function ProblemView({ problem }: { problem: Problem | null }) {
   const runDisabledReason = problem.hasAttempt
     ? 'Wait for the active run to finish'
     : 'Start an attempt to run examples';
+
+  const easierAll = problem.easier ?? [];
+  const easierByTopic = problem.easierByTopic ?? {};
+  const easierTopics = Object.keys(easierByTopic);
+  const activeEasierTopic = easierTopic !== 'All' && easierByTopic[easierTopic] ? easierTopic : 'All';
+  const displayedEasier = activeEasierTopic === 'All' ? easierAll : (easierByTopic[activeEasierTopic] ?? []);
 
   return (
     <Stack gap="md">
@@ -156,6 +167,47 @@ export function ProblemView({ problem }: { problem: Problem | null }) {
           </Accordion.Panel>
         </Accordion.Item>
       </Accordion>
+
+      {easierAll.length > 0 && (
+        <Stack gap={4}>
+          <SectionLabel>Easier warm-up problems</SectionLabel>
+          <Text size="xs" c="dimmed">
+            Practice an easier problem with the same data structure, algorithm, or pattern
+          </Text>
+          {easierTopics.length > 1 && (
+            <Group gap={6} wrap="wrap" mb={2}>
+              {['All', ...easierTopics].map((topic) => (
+                <Button
+                  key={topic}
+                  size="compact-xs"
+                  variant={activeEasierTopic === topic ? 'filled' : 'light'}
+                  aria-pressed={activeEasierTopic === topic}
+                  onClick={() => setEasierTopic(topic)}
+                >
+                  {topic}
+                </Button>
+              ))}
+            </Group>
+          )}
+          {displayedEasier.map((item) => (
+            <NavLink
+              key={item.id}
+              label={item.title}
+              description={item.topics.join(' · ')}
+              variant="light"
+              leftSection={
+                item.passed ? (
+                  <IconCircleCheckFilled size={16} color="var(--mantine-color-teal-6)" aria-label="Passed" />
+                ) : (
+                  <IconCircle size={16} color="var(--mantine-color-dimmed)" aria-label="Not passed" />
+                )
+              }
+              rightSection={<DifficultyBadge difficulty={item.difficulty} />}
+              onClick={() => send({ type: 'selectExercise', id: item.id })}
+            />
+          ))}
+        </Stack>
+      )}
 
       {problem.similar && problem.similar.length > 0 && (
         <Stack gap={4}>

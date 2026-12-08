@@ -1,0 +1,39 @@
+{
+  "id": "disjoint-set-union",
+  "title": "Disjoint Set Union",
+  "topics": [
+    "Data Structures",
+    "Graphs"
+  ],
+  "difficulty": "Medium",
+  "statement": "Implement a Disjoint Set Union (Union-Find) data structure that tracks dynamic connectivity among elements labeled `0` through `count - 1`.\n\nContract\n- `new Solution(count)` initializes `count` separate singleton components `{0}, {1}, ..., {count - 1}`.\n- `union(a, b)` merges the components containing `a` and `b`. Return `true` if `a` and `b` belonged to different components and were merged, or `false` if they were already in the same component.\n- `connected(a, b)` returns `true` if `a` and `b` belong to the same component, and `false` otherwise.\n- `componentSize(x)` returns the number of elements in `x`'s current component.\n- `componentCount()` returns the current number of disjoint components.\n- Throw `IllegalArgumentException` when `count <= 0` or when any element index (`a`, `b`, or `x`) is outside `[0, count - 1]`.\n\nExamples\n- With `count = 5`: `union(0, 1) -> true`, `union(1, 2) -> true`, `connected(0, 2) -> true`, `componentSize(2) -> 3`, `componentCount() -> 3`.\n- Continuing from above: `union(0, 2) -> false`, `componentCount() -> 3`, `connected(0, 4) -> false`.\n- With `count = 4`: `union(0, 1) -> true`, `union(2, 3) -> true`, `union(1, 3) -> true`, `componentSize(0) -> 4`, `componentCount() -> 1`.\n",
+  "examples": [
+    {
+      "input": "count = 5; union(0, 1), union(1, 2), connected(0, 2), componentSize(2), componentCount()",
+      "output": "true, true, true, 3, 3"
+    },
+    {
+      "input": "count = 5; union(0, 1), union(1, 2), union(0, 2), componentCount(), connected(0, 4)",
+      "output": "false, 3, false"
+    },
+    {
+      "input": "count = 4; union(0, 1), union(2, 3), union(1, 3), componentSize(0), componentCount()",
+      "output": "true, true, true, 4, 1"
+    }
+  ],
+  "hints": [
+    "Store a parent[] array where parent[i] = i initially and a size[] array initialized to 1 for every root, plus a running componentCount.",
+    "In find(x), follow parent pointers to the root and flatten the path (path compression); in union(a, b), attach the smaller root under the larger root (union by size) and add their sizes.",
+    "Path compression plus union by size achieves amortized O(alpha(n)) (effectively O(1)) time per operation and O(n) space."
+  ],
+  "inputSyntax": "Input: count | op,op,... (union a b, conn a b, size x, count), for example: 5 | union 0 1,union 1 2,conn 0 2,size 2,count",
+  "sampleInput": "5 | union 0 1,union 1 2,conn 0 2,size 2,count",
+  "intendedTime": "O(1)",
+  "intendedSpace": "O(1)",
+  "similar": [
+    "graph-path-exists",
+    "connected-component-count",
+    "redundant-edge",
+    "valid-tree-graph"
+  ]
+}

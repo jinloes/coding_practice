@@ -1,0 +1,39 @@
+{
+  "id": "circular-queue",
+  "title": "Circular Queue",
+  "topics": [
+    "Data Structures",
+    "Queues"
+  ],
+  "difficulty": "Easy",
+  "statement": "Design a fixed-capacity first-in, first-out (FIFO) circular queue (ring buffer) backed by a single array without shifting elements.\n\nContract\n- `new Solution(capacity)` creates an empty circular queue that can hold up to `capacity` integers.\n- `enqueue(value)` appends `value` to the rear in O(1) time and returns `true`, or returns `false` without changing the queue if it is already full.\n- `dequeue()` removes and returns the front element in O(1) time, or returns `null` when the queue is empty.\n- `peekFront()` returns the front element without removing it, or `null` when empty.\n- `peekRear()` returns the most recently enqueued element without removing it, or `null` when empty.\n- `size()`, `isEmpty()`, and `isFull()` report the current occupancy in O(1) time.\n- Throw `IllegalArgumentException` when `capacity <= 0`.\n\nExamples\n- With `capacity = 3`: `enqueue(10) -> true`, `enqueue(20) -> true`, `enqueue(30) -> true`, `enqueue(40) -> false`, `peekRear() -> 30`, `isFull() -> true`.\n- Continuing from the full queue `[10, 20, 30]`: `dequeue() -> 10`, `enqueue(40) -> true`, `peekFront() -> 20`, `peekRear() -> 40`.\n- On a new queue of `capacity = 2`: `isEmpty() -> true`, `peekFront() -> null`, `peekRear() -> null`, `dequeue() -> null`.\n",
+  "examples": [
+    {
+      "input": "capacity = 3; enqueue(10), enqueue(20), enqueue(30), enqueue(40), peekRear(), isFull()",
+      "output": "true, true, true, false, 30, true"
+    },
+    {
+      "input": "capacity = 3; enqueue(10, 20, 30), dequeue(), enqueue(40), peekFront(), peekRear()",
+      "output": "10, true, 20, 40"
+    },
+    {
+      "input": "capacity = 2; isEmpty(), peekFront(), peekRear(), dequeue()",
+      "output": "true, null, null, null"
+    }
+  ],
+  "hints": [
+    "Store elements in an int[capacity] array and track the index of the current front element plus the current element count.",
+    "Compute the next insertion slot as (head + count) % capacity and the rear element's slot as (head + count - 1) % capacity; advancing head on dequeue is (head + 1) % capacity.",
+    "Tracking head and count instead of only head and tail avoids ambiguity between empty and full states, and keeps every operation O(1) time with O(capacity) space."
+  ],
+  "inputSyntax": "Input: capacity | op,op,... (enq <v>, deq, front, rear, size), for example: 3 | enq 10,enq 20,enq 30,deq,enq 40,front,rear",
+  "sampleInput": "3 | enq 10,enq 20,enq 30,deq,enq 40,front,rear",
+  "intendedTime": "O(1)",
+  "intendedSpace": "O(1)",
+  "similar": [
+    "queue-from-stacks",
+    "array-stack",
+    "max-tracking-queue",
+    "rolling-hit-counter"
+  ]
+}

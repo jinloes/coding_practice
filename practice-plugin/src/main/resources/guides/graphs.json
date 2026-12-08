@@ -32,6 +32,10 @@
     "currency-exchange-queries",
     "merge-user-accounts",
     "minimum-height-tree-roots",
-    "nodes-distance-k-in-tree"
+    "nodes-distance-k-in-tree",
+    "graph-path-exists",
+    "disjoint-set-union",
+    "bipartite-graph-check",
+    "critical-network-bridges"
   ]
 }

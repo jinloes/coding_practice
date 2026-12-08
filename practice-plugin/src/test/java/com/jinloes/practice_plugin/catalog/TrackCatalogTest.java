@@ -15,7 +15,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class TrackCatalogTest {
     private static final List<String> NOTE_SECTIONS = List.of("About this list", "What to expect", "How to prepare");
-    private static final Set<String> STUDY_LIST_IDS = Set.of("blind-75", "grind-75", "neetcode-150", "coding-patterns");
+    private static final Set<String> STUDY_LIST_IDS = Set.of(
+            "blind-75", "grind-75", "neetcode-150", "coding-patterns", "ai-recommended-dsa");
 
     @Test
     void indexListsEveryTrackManifestOnceInDisplayOrder() throws IOException {

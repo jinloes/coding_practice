@@ -1,0 +1,38 @@
+{
+  "id": "graph-path-exists",
+  "title": "Graph Path Exists",
+  "topics": [
+    "Graphs"
+  ],
+  "difficulty": "Easy",
+  "statement": "Given an undirected graph with vertices labeled `0` through `nodeCount - 1`, determine whether at least one path connects `source` to `target`.\n\nContract\n- `hasPath(nodeCount, edges, source, target)` returns `true` if `target` can be reached from `source` by following zero or more undirected edges, and `false` otherwise.\n- Every pair `[u, v]` in `edges` connects `u` and `v` in both directions.\n- When `source == target`, return `true` even if `edges` is empty.\n- `edges` may be empty and may contain duplicate edges, self-loops, or cycles.\n- Do not mutate `edges` or any inner edge array.\n- Throw `IllegalArgumentException` when `nodeCount <= 0`, `edges` is null, any edge is null or does not have length `2`, any edge endpoint is outside `[0, nodeCount - 1]`, or `source` or `target` is outside `[0, nodeCount - 1]`.\n\nExamples\n- With `nodeCount = 5`, `edges = [[0, 1], [1, 2], [2, 3], [3, 4]]`, `source = 0`, `target = 4`, return `true`.\n- With `nodeCount = 5`, `edges = [[0, 1], [1, 2], [3, 4]]`, `source = 0`, `target = 4`, return `false`.\n- With `nodeCount = 3`, `edges = []`, `source = 1`, `target = 1`, return `true`.\n",
+  "examples": [
+    {
+      "input": "nodeCount = 5, edges = [[0, 1], [1, 2], [2, 3], [3, 4]], source = 0, target = 4",
+      "output": "true"
+    },
+    {
+      "input": "nodeCount = 5, edges = [[0, 1], [1, 2], [3, 4]], source = 0, target = 4",
+      "output": "false"
+    },
+    {
+      "input": "nodeCount = 3, edges = [], source = 1, target = 1",
+      "output": "true"
+    }
+  ],
+  "hints": [
+    "Build an adjacency list from the edge list so you can look up every vertex's neighbors quickly.",
+    "Run a breadth-first search (queue) or depth-first search (stack) starting from source, marking each vertex visited the first time you enqueue or push it.",
+    "Stop as soon as you reach target. Visiting each vertex and edge at most once runs in O(V + E) time and O(V + E) space (O(n) in graph size)."
+  ],
+  "inputSyntax": "Input: nodeCount | u-v,u-v | source | target, for example: 5 | 0-1,1-2,2-3,3-4 | 0 | 4",
+  "sampleInput": "5 | 0-1,1-2,2-3,3-4 | 0 | 4",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(n)",
+  "similar": [
+    "connected-component-count",
+    "bipartite-graph-check",
+    "valid-tree-graph",
+    "disjoint-set-union"
+  ]
+}

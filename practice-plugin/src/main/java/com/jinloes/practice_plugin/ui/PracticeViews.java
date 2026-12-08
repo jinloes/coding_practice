@@ -17,6 +17,7 @@ import com.intellij.util.ui.UIUtil;
 import com.jinloes.practice_plugin.catalog.ExerciseCatalog.Exercise;
 import com.jinloes.practice_plugin.catalog.GuideCatalog;
 import com.jinloes.practice_plugin.catalog.GuideCatalog.Guide;
+import com.jinloes.practice_plugin.catalog.SimilarExercises;
 import com.jinloes.practice_plugin.catalog.TrackCatalog;
 import com.jinloes.practice_plugin.catalog.TrackRecency.Recency;
 import org.jetbrains.annotations.NotNull;
@@ -87,6 +88,15 @@ final class PracticeViews {
         html.append("</ul><p>Custom input format<br><code>")
                 .append(MarkdownHtml.inline(exercise.inputSyntax()))
                 .append("</code></p>");
+        List<Exercise> easier = SimilarExercises.easierFor(exercise);
+        if (!easier.isEmpty()) {
+            html.append("<p>Easier warm-up problems: ")
+                    .append(easier.stream()
+                            .map(warmup -> MarkdownHtml.inline(warmup.title())
+                                    + " (" + MarkdownHtml.inline(warmup.difficulty()) + ")")
+                            .collect(Collectors.joining(", ")))
+                    .append("</p>");
+        }
         List<Guide> guides = GuideCatalog.containing(exercise.id());
         html.append("<p>Study guides: ")
                 .append(guides.isEmpty() ? "Not part of any guide yet." : titles(guides))

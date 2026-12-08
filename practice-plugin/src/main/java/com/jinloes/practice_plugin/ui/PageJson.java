@@ -120,19 +120,43 @@ final class PageJson {
             diag.addProperty("alt", diagram.alt());
             problem.add("diagram", diag);
         }
+        JsonArray easier = new JsonArray();
+        for (Exercise warmup : SimilarExercises.easierFor(exercise)) {
+            easier.add(relatedProblem(warmup, source.passed(), true));
+        }
+        problem.add("easier", easier);
+        JsonObject easierByTopic = new JsonObject();
+        for (String topic : exercise.topics()) {
+            List<Exercise> topicWarmups = SimilarExercises.easierForTopic(exercise, topic);
+            if (!topicWarmups.isEmpty()) {
+                JsonArray list = new JsonArray();
+                for (Exercise warmup : topicWarmups) {
+                    list.add(relatedProblem(warmup, source.passed(), true));
+                }
+                easierByTopic.add(topic, list);
+            }
+        }
+        problem.add("easierByTopic", easierByTopic);
         JsonArray similar = new JsonArray();
         for (Exercise related : SimilarExercises.forExercise(exercise)) {
-            JsonObject item = new JsonObject();
-            item.addProperty("id", related.id());
-            item.addProperty("title", related.title());
-            item.addProperty("difficulty", related.difficulty());
-            item.addProperty("passed", source.passed().contains(related.id()));
-            similar.add(item);
+            similar.add(relatedProblem(related, source.passed(), false));
         }
         problem.add("similar", similar);
         addMemberships(problem, exercise);
         page.add("problem", problem);
         return page;
+    }
+
+    private static JsonObject relatedProblem(Exercise related, Set<String> passed, boolean includeTopics) {
+        JsonObject item = new JsonObject();
+        item.addProperty("id", related.id());
+        item.addProperty("title", related.title());
+        item.addProperty("difficulty", related.difficulty());
+        item.addProperty("passed", passed.contains(related.id()));
+        if (includeTopics) {
+            item.add("topics", stringArray(related.topics()));
+        }
+        return item;
     }
 
     private static JsonObject guidePage(Guide guide, Exercise selected, Set<String> passed) {

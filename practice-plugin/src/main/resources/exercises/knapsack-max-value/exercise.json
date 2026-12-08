@@ -1,0 +1,54 @@
+{
+  "id": "knapsack-max-value",
+  "title": "Zero-One Knapsack Max Value",
+  "topics": [
+    "Dynamic Programming"
+  ],
+  "difficulty": "Medium",
+  "statement": "Given items with weights and values and a maximum bag capacity, choose each item at most once to maximize total value without exceeding capacity.\n\nContract\n- `maxValue(weights, values, capacity)` returns the maximum total value achievable as a `long` by picking a subset of indices `S` with `sum(weights[i] for i in S) <= capacity`.\n- Each item may be selected at most once.\n- Items with `weights[i] == 0` consume zero capacity and may be taken freely.\n- Return `0` when `weights` is empty or `capacity == 0` (unless zero-weight items exist when `capacity == 0`, which still contribute their values).\n- Accumulate values in 64-bit `long` arithmetic so totals above `Integer.MAX_VALUE` do not overflow.\n- Do not modify `weights` or `values`.\n- Throw `IllegalArgumentException` when `weights` or `values` is null, `weights.length != values.length`, `capacity < 0`, or any weight or value is negative.\n\nExamples\n- With `weights = [2, 3, 4, 5]`, `values = [3, 4, 5, 8]`, `capacity = 5`, return `8` (pick item 3 with weight 5, value 8).\n- With `weights = [1, 3, 4, 5]`, `values = [1, 4, 5, 7]`, `capacity = 7`, return `9` (pick items 1 and 2 with weights 3 + 4 = 7, values 4 + 5 = 9).\n- With `weights = [4, 5]`, `values = [10, 20]`, `capacity = 3`, return `0`.\n",
+  "examples": [
+    {
+      "input": "weights = [2, 3, 4, 5], values = [3, 4, 5, 8], capacity = 5",
+      "output": "8"
+    },
+    {
+      "input": "weights = [1, 3, 4, 5], values = [1, 4, 5, 7], capacity = 7",
+      "output": "9"
+    },
+    {
+      "input": "weights = [4, 5], values = [10, 20], capacity = 3",
+      "output": "0"
+    }
+  ],
+  "hints": [
+    "Greedy by value-to-weight ratio can fail because each item is all-or-nothing (0/1). Think about the best value using the first i items with remaining capacity w.",
+    "Define dp[i][w] as the maximum value using the first i items with capacity at most w. Either skip item i-1 (dp[i-1][w]) or, if weights[i-1] <= w, take it (dp[i-1][w - weights[i-1]] + values[i-1]).",
+    "The 2D table runs in O(n * capacity) time and O(n * capacity) space (O(n^2) when capacity scales with n). Bonus optimal: collapse to a 1D long[capacity + 1] array and iterate w downwards from capacity to weights[i] so each item is used at most once, cutting space to O(capacity)."
+  ],
+  "inputSyntax": "Input: [weights] | [values] | capacity, for example: [1,3,4,5] | [1,4,5,7] | 7",
+  "sampleInput": "[1,3,4,5] | [1,4,5,7] | 7",
+  "intendedTime": "O(n^2)",
+  "intendedSpace": "O(n)",
+  "approaches": [
+    {
+      "name": "2D item-by-capacity DP table",
+      "tier": "interview-accepted",
+      "time": "O(n^2)",
+      "space": "O(n^2)",
+      "summary": "Fill dp[i][w] over items and capacities using skip-or-take transitions."
+    },
+    {
+      "name": "1D rolling-capacity DP",
+      "tier": "optimal",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Maintain a single long[capacity + 1] row updated backwards from capacity down to weights[i]."
+    }
+  ],
+  "similar": [
+    "equal-subset-partition",
+    "subset-sum-decision",
+    "fewest-coins",
+    "stair-climbing-ways"
+  ]
+}

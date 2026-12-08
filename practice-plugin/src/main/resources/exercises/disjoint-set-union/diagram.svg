@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 175" width="460" height="175">
+  <title>Disjoint Set Union: union(0,1) and union(1,2) form a 3-node tree leaving components {0,1,2}, {3}, {4}</title>
+  <rect width="460" height="175" rx="6" fill="#f8f9fa"/>
+  <text x="230" y="20" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#1e293b">Example 1: count = 5 after union(0, 1) and union(1, 2)</text>
+  <!-- Component {0,1,2} -->
+  <rect x="34" y="36" width="196" height="118" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <line x1="132" y1="74" x2="84" y2="118" stroke="#2563eb" stroke-width="2"/>
+  <line x1="132" y1="74" x2="180" y2="118" stroke="#2563eb" stroke-width="2"/>
+  <circle cx="132" cy="68" r="16" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <circle cx="84" cy="122" r="16" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <circle cx="180" cy="122" r="16" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <g font-family="ui-monospace, monospace" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">
+    <text x="132" y="72">0</text>
+    <text x="84" y="126">1</text>
+    <text x="180" y="126">2</text>
+  </g>
+  <text x="132" y="148" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#1d4ed8">root 0 · size = 3</text>
+  <!-- Singleton {3} -->
+  <rect x="256" y="54" width="76" height="82" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <circle cx="294" cy="90" r="16" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="294" y="94" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="600" fill="#0f172a">3</text>
+  <text x="294" y="126" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#475569">size = 1</text>
+  <!-- Singleton {4} -->
+  <rect x="352" y="54" width="76" height="82" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <circle cx="390" cy="90" r="16" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="390" y="94" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="600" fill="#0f172a">4</text>
+  <text x="390" y="126" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#475569">size = 1</text>
+  <text x="342" y="156" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#334155">componentCount() = 3</text>
+</svg>

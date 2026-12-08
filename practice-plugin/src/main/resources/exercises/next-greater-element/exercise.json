@@ -1,0 +1,38 @@
+{
+  "id": "next-greater-element",
+  "title": "Next Greater Element",
+  "topics": [
+    "Stacks",
+    "Arrays"
+  ],
+  "difficulty": "Easy",
+  "statement": "For each element in an integer array, find the first value to its right that is strictly greater.\n\nContract\n- `nextGreater(values)` returns an array `result` of the same length as `values`.\n- `result[i]` is the first `values[j]` with `j > i` and `values[j] > values[i]`, or `-1` if no strictly greater element appears to the right of index `i`.\n- Equal values do not count as strictly greater.\n- Return an empty array when `values` is empty.\n- Return a fresh array and do not modify `values`.\n- Throw `IllegalArgumentException` when `values` is null.\n\nExamples\n- For `values = [4, 5, 2, 10, 8]`, return `[5, 10, 10, -1, -1]`.\n- For `values = [3, 3, 2, 1]`, return `[-1, -1, -1, -1]`.\n- For `values = [-5, -2, -3, 0]`, return `[-2, 0, 0, -1]`.\n",
+  "examples": [
+    {
+      "input": "values = [4, 5, 2, 10, 8]",
+      "output": "[5, 10, 10, -1, -1]"
+    },
+    {
+      "input": "values = [3, 3, 2, 1]",
+      "output": "[-1, -1, -1, -1]"
+    },
+    {
+      "input": "values = [-5, -2, -3, 0]",
+      "output": "[-2, 0, 0, -1]"
+    }
+  ],
+  "hints": [
+    "Scanning right from each index independently takes O(n^2) time; notice that indices still waiting for a larger value form a non-increasing sequence.",
+    "Maintain a stack of unresolved indices whose values are monotonically non-increasing. When the current value is strictly greater than values[stack.peek()], pop and record the current value as its answer.",
+    "Each index is pushed once and popped at most once, giving O(n) time and O(n) space; any indices left on the stack at the end receive -1."
+  ],
+  "inputSyntax": "Input: comma-separated integers, for example: 4,5,2,10,8",
+  "sampleInput": "4,5,2,10,8",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(n)",
+  "similar": [
+    "warmer-day-wait",
+    "sunset-view-buildings",
+    "largest-histogram-rectangle"
+  ]
+}

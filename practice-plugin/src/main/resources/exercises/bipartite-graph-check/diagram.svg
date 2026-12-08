@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 175" width="460" height="175">
+  <title>Bipartite Graph Check: Example 1 even 4-cycle is 2-colorable vs Example 2 odd 3-cycle conflict</title>
+  <rect width="460" height="175" rx="6" fill="#f8f9fa"/>
+  <!-- Left: Example 1 (4-cycle, true) -->
+  <text x="115" y="22" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#1e293b">Example 1: 4-cycle → true</text>
+  <line x1="65" y1="62" x2="165" y2="62" stroke="#475569" stroke-width="2"/>
+  <line x1="165" y1="62" x2="165" y2="132" stroke="#475569" stroke-width="2"/>
+  <line x1="165" y1="132" x2="65" y2="132" stroke="#475569" stroke-width="2"/>
+  <line x1="65" y1="132" x2="65" y2="62" stroke="#475569" stroke-width="2"/>
+  <circle cx="65" cy="62" r="16" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <circle cx="165" cy="62" r="16" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <circle cx="165" cy="132" r="16" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <circle cx="65" cy="132" r="16" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <g font-family="ui-monospace, monospace" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">
+    <text x="65" y="66">0</text>
+    <text x="165" y="66">1</text>
+    <text x="165" y="136">2</text>
+    <text x="65" y="136">3</text>
+  </g>
+  <text x="115" y="162" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#15803d">Set A = {0, 2} · Set B = {1, 3}</text>
+  <!-- Divider -->
+  <line x1="230" y1="16" x2="230" y2="162" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 4"/>
+  <!-- Right: Example 2 (3-cycle, false) -->
+  <text x="345" y="22" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#1e293b">Example 2: 3-cycle → false</text>
+  <line x1="345" y1="54" x2="290" y2="132" stroke="#475569" stroke-width="2"/>
+  <line x1="345" y1="54" x2="400" y2="132" stroke="#475569" stroke-width="2"/>
+  <line x1="290" y1="132" x2="400" y2="132" stroke="#dc2626" stroke-width="2.5"/>
+  <circle cx="345" cy="54" r="16" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <circle cx="290" cy="132" r="16" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <circle cx="400" cy="132" r="16" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <g font-family="ui-monospace, monospace" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">
+    <text x="345" y="58">0</text>
+    <text x="290" y="136">1</text>
+    <text x="400" y="136">2</text>
+  </g>
+  <text x="345" y="162" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#dc2626">edge [1, 2] connects same color</text>
+</svg>

@@ -78,8 +78,12 @@ class StudyGuideViewTest {
         assertThat(StudyGuideView.html(null, unguided, Set.of()))
                 .contains("<p>Unguided Sample is not part of any guide yet.</p>")
                 .doesNotContain("Practice tracks");
+        String expectedCourseTracks = TrackCatalog.containing("course-schedule").stream()
+                .map(GuideCatalog.Guide::title)
+                .reduce((a, b) -> a + ", " + b)
+                .orElseThrow();
         assertThat(StudyGuideView.html(null, ExerciseCatalog.find("course-schedule"), Set.of()))
-                .contains("<p>Practice tracks: Blind 75, Grind 75, NeetCode 150, Coding Patterns, Google.</p>");
+                .contains("<p>Practice tracks: " + expectedCourseTracks + ".</p>");
     }
 
     @Test

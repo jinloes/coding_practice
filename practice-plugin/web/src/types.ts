@@ -25,6 +25,10 @@ export type SimilarProblem = {
   passed: boolean;
 };
 
+export type EasierProblem = SimilarProblem & {
+  topics: string[];
+};
+
 export type Problem = {
   id: string;
   title: string;
@@ -42,6 +46,8 @@ export type Problem = {
   hasAttempt: boolean;
   canRunExamples: boolean;
   diagram?: Diagram | null;
+  easier?: EasierProblem[];
+  easierByTopic?: Record<string, EasierProblem[]>;
   similar?: SimilarProblem[];
   guides: Link[];
   tracks: Link[];

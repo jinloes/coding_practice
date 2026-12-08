@@ -359,3 +359,12 @@ string-index-pairs
 prefix-suffix-word-filter
 concatenated-words
 word-squares
+graph-path-exists
+equilibrium-pivot-index
+next-greater-element
+circular-queue
+disjoint-set-union
+mutable-range-sum
+bipartite-graph-check
+knapsack-max-value
+critical-network-bridges

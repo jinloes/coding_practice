@@ -48,7 +48,7 @@ practice-plugin/
 | Package | Responsibility | Important classes |
 |---|---|---|
 | `app` | Cross-package application use cases | `LegacyImportService` |
-| `catalog` | Exercise, study guide, practice track, optional recency, optional SVG diagram, multi-approach, and similar-exercise registries, manifest parsing, bundled example/verification libraries | `ExerciseCatalog`, `ExerciseApproaches`, `ExerciseDiagrams`, `SimilarExercises`, `GuideCatalog`, `TrackCatalog`, `TrackRecency`, `ExampleLibraries` |
+| `catalog` | Exercise, study guide, practice track, optional recency, optional SVG diagram, multi-approach, and similar/easier-warmup exercise registries, manifest parsing, bundled example/verification libraries | `ExerciseCatalog`, `ExerciseApproaches`, `ExerciseDiagrams`, `SimilarExercises`, `GuideCatalog`, `TrackCatalog`, `TrackRecency`, `ExampleLibraries` |
 | `coach` | Pre-submission and post-check AI Coach prompt assembly and sandboxed Copilot CLI execution (`CopilotModels` comes from `plugin-common`) | `CoachPrompt`, `CopilotCoach` |
 | `platform` | OS differences (`OwnedDirectory` comes from `plugin-common`) | `Os` |
 | `run` | Run/debug/check lifecycle, process control, reports, complexity | `PracticeRunner`, `ExampleExecution`, `RunEvent`, `RunDecisions` (pure run messages/decisions), `RunSession`, `FullCheck`, `FullCheckLaunchCleanup`, `CheckRunConfigurations`, `ExampleRunConfigurations`, `CheckResult`, `TestReports`, `ComplexityAnalysis` |

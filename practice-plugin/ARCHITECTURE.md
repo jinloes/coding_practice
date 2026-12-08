@@ -86,6 +86,12 @@ verified question lists; company tracks are approximate pattern practice and
 are not derived from third-party company-tag data. Tracks add no persisted
 state.
 
+`SimilarExercises` ranks related exercises (`forExercise`) and strictly easier
+warm-up exercises (`easierFor`, `easierForTopic`) for any catalog problem by
+combining symmetric explicit `"similar"` pins with shared topics, study guides,
+and title keywords (excluding track-only overlap for easier warm-ups so stepping
+down stays anchored to the same data structure, algorithm, or pattern).
+
 `ExampleLibraries` reads the generated library indexes and extracts bundled
 AssertJ jars for example compilation/execution and bundled JUnit Platform +
 verification runner jars for offline full checks.

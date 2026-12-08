@@ -44,6 +44,30 @@ public final class SimilarExercises {
         return rank(target, ExerciseCatalog.all(), EXPLICIT_PINS, limit);
     }
 
+    /**
+     * Returns strictly easier exercises that share a data structure, algorithm, or problem type with
+     * {@code target}, so learners can step down to a warm-up problem before retrying {@code target}.
+     */
+    public static List<Exercise> easierFor(Exercise target) {
+        return easierFor(target, DEFAULT_LIMIT);
+    }
+
+    public static List<Exercise> easierFor(Exercise target, int limit) {
+        return rankEasier(target, null, ExerciseCatalog.all(), EXPLICIT_PINS, limit);
+    }
+
+    /**
+     * Returns strictly easier exercises matching {@code target} filtered to a specific {@code topic}
+     * (data structure, algorithm, or pattern).
+     */
+    public static List<Exercise> easierForTopic(Exercise target, String topic) {
+        return easierForTopic(target, topic, DEFAULT_LIMIT);
+    }
+
+    public static List<Exercise> easierForTopic(Exercise target, String topic, int limit) {
+        return rankEasier(target, Objects.requireNonNull(topic, "topic"), ExerciseCatalog.all(), EXPLICIT_PINS, limit);
+    }
+
     static List<Exercise> rank(
             Exercise target,
             List<Exercise> catalog,
@@ -104,6 +128,80 @@ public final class SimilarExercises {
         return List.copyOf(result);
     }
 
+    static List<Exercise> rankEasier(
+            Exercise target,
+            String requiredTopic,
+            List<Exercise> catalog,
+            Map<String, List<String>> explicitPins,
+            int limit) {
+        Objects.requireNonNull(target, "target");
+        int targetDiff = difficultyRank(target.difficulty());
+        if (limit <= 0 || targetDiff == 0) {
+            return List.of();
+        }
+
+        Map<String, Exercise> byId = new LinkedHashMap<>();
+        for (Exercise exercise : catalog) {
+            byId.put(exercise.id(), exercise);
+        }
+
+        Set<String> pickedIds = new LinkedHashSet<>();
+        List<Exercise> result = new ArrayList<>();
+        for (String pinnedId : explicitPins.getOrDefault(target.id(), List.of())) {
+            if (result.size() >= limit) {
+                return List.copyOf(result);
+            }
+            Exercise pinned = byId.get(pinnedId);
+            if (isEligibleEasier(target, pinned, targetDiff, requiredTopic) && pickedIds.add(pinned.id())) {
+                result.add(pinned);
+            }
+        }
+
+        Set<String> targetTopics = new HashSet<>(target.topics());
+        Set<String> targetGuides = guideIds(GuideCatalog.containing(target.id()));
+        Set<String> targetTokens = tokens(target.id());
+
+        record ScoredEasier(Exercise exercise, int score, int diffRank, int order) {
+        }
+        List<ScoredEasier> scored = new ArrayList<>();
+        for (int i = 0; i < catalog.size(); i++) {
+            Exercise candidate = catalog.get(i);
+            if (!isEligibleEasier(target, candidate, targetDiff, requiredTopic)
+                    || pickedIds.contains(candidate.id())) {
+                continue;
+            }
+            int score = patternScore(target, targetTopics, targetGuides, targetTokens, candidate);
+            if (score > 0) {
+                scored.add(new ScoredEasier(candidate, score, difficultyRank(candidate.difficulty()), i));
+            }
+        }
+        scored.sort(Comparator.comparingInt(ScoredEasier::score).reversed()
+                .thenComparingInt(ScoredEasier::diffRank)
+                .thenComparingInt(ScoredEasier::order));
+
+        for (ScoredEasier entry : scored) {
+            if (result.size() >= limit) {
+                break;
+            }
+            result.add(entry.exercise());
+        }
+        return List.copyOf(result);
+    }
+
+    private static boolean isEligibleEasier(
+            Exercise target,
+            Exercise candidate,
+            int targetDiff,
+            String requiredTopic) {
+        if (candidate == null || candidate.id().equals(target.id())) {
+            return false;
+        }
+        if (difficultyRank(candidate.difficulty()) >= targetDiff) {
+            return false;
+        }
+        return requiredTopic == null || candidate.topics().contains(requiredTopic);
+    }
+
     static Map<String, List<String>> loadExplicitPins(List<Exercise> catalog) {
         Map<String, Set<String>> symmetric = new LinkedHashMap<>();
         for (Exercise exercise : catalog) {
@@ -148,11 +246,10 @@ public final class SimilarExercises {
         return List.copyOf(seen);
     }
 
-    private static int score(
+    private static int patternScore(
             Exercise target,
             Set<String> targetTopics,
             Set<String> targetGuides,
-            Set<String> targetTracks,
             Set<String> targetTokens,
             Exercise candidate) {
         int score = 0;
@@ -169,13 +266,24 @@ public final class SimilarExercises {
                 score += 2;
             }
         }
-        for (Guide track : TrackCatalog.containing(candidate.id())) {
-            if (targetTracks.contains(track.id())) {
+        for (String token : tokens(candidate.id())) {
+            if (targetTokens.contains(token)) {
                 score += 2;
             }
         }
-        for (String token : tokens(candidate.id())) {
-            if (targetTokens.contains(token)) {
+        return score;
+    }
+
+    private static int score(
+            Exercise target,
+            Set<String> targetTopics,
+            Set<String> targetGuides,
+            Set<String> targetTracks,
+            Set<String> targetTokens,
+            Exercise candidate) {
+        int score = patternScore(target, targetTopics, targetGuides, targetTokens, candidate);
+        for (Guide track : TrackCatalog.containing(candidate.id())) {
+            if (targetTracks.contains(track.id())) {
                 score += 2;
             }
         }

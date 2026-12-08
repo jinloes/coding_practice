@@ -35,7 +35,10 @@ class HtmlPageViewTest {
                 List.of(), List.of(), "Input: x", "x", "O(1)", "O(1)", 0, 0);
         assertThat(HtmlPageView.html(new PracticePage.Problem(unguided, Set.of())))
                 .contains("Not part of any guide yet.")
-                .doesNotContain("Practice tracks:");
+                .doesNotContain("Practice tracks:")
+                .doesNotContain("Easier warm-up problems:");
+        assertThat(HtmlPageView.html(new PracticePage.Problem(ExerciseCatalog.find("trapped-rainwater"), Set.of())))
+                .contains("Easier warm-up problems:");
         assertThat(HtmlPageView.html(new PracticePage.Problem(null, Set.of())))
                 .isEqualTo("<p>No exercises match these filters. Use Reset filters above the exercise list to show all exercises.</p>");
     }

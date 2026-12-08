@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 180" width="460" height="180">
+  <title>Graph Path Exists: Example 1 connected path 0-1-2-3-4 vs Example 2 disconnected components</title>
+  <rect width="460" height="180" rx="6" fill="#f8f9fa"/>
+  <text x="230" y="22" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#1e293b">Example 1: 0 → 4 is reachable (true)</text>
+  <!-- Example 1 edges -->
+  <line x1="65" y1="58" x2="145" y2="58" stroke="#2563eb" stroke-width="2.5"/>
+  <line x1="145" y1="58" x2="225" y2="58" stroke="#2563eb" stroke-width="2.5"/>
+  <line x1="225" y1="58" x2="305" y2="58" stroke="#2563eb" stroke-width="2.5"/>
+  <line x1="305" y1="58" x2="385" y2="58" stroke="#2563eb" stroke-width="2.5"/>
+  <!-- Example 1 nodes -->
+  <circle cx="65" cy="58" r="16" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <circle cx="145" cy="58" r="16" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <circle cx="225" cy="58" r="16" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <circle cx="305" cy="58" r="16" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <circle cx="385" cy="58" r="16" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <g font-family="ui-monospace, monospace" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">
+    <text x="65" y="62">0</text>
+    <text x="145" y="62">1</text>
+    <text x="225" y="62">2</text>
+    <text x="305" y="62">3</text>
+    <text x="385" y="62">4</text>
+  </g>
+  <line x1="24" y1="96" x2="436" y2="96" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 4"/>
+  <text x="230" y="116" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#1e293b">Example 2: edge [2, 3] missing → 0 to 4 unreachable (false)</text>
+  <!-- Example 2 edges -->
+  <line x1="65" y1="148" x2="145" y2="148" stroke="#475569" stroke-width="2"/>
+  <line x1="145" y1="148" x2="225" y2="148" stroke="#475569" stroke-width="2"/>
+  <line x1="305" y1="148" x2="385" y2="148" stroke="#475569" stroke-width="2"/>
+  <line x1="252" y1="138" x2="278" y2="158" stroke="#dc2626" stroke-width="2"/>
+  <line x1="278" y1="138" x2="252" y2="158" stroke="#dc2626" stroke-width="2"/>
+  <!-- Example 2 nodes -->
+  <circle cx="65" cy="148" r="16" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <circle cx="145" cy="148" r="16" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <circle cx="225" cy="148" r="16" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <circle cx="305" cy="148" r="16" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <circle cx="385" cy="148" r="16" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <g font-family="ui-monospace, monospace" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">
+    <text x="65" y="152">0</text>
+    <text x="145" y="152">1</text>
+    <text x="225" y="152">2</text>
+    <text x="305" y="152">3</text>
+    <text x="385" y="152">4</text>
+  </g>
+</svg>
