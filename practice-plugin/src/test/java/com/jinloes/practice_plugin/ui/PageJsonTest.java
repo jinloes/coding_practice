@@ -220,6 +220,21 @@ class PageJsonTest {
         assertThat(results.get("staleReason").getAsString()).isEqualTo("edited");
         assertThat(results.get("askCoachEnabled").getAsBoolean()).isTrue();
         assertThat(results.get("output").getAsString()).isEqualTo("All 12 supplied cases passed.");
+        assertThat(results.has("aiComplexity")).isFalse();
+
+        var withAi = new PracticePage.Results(
+                "passed", "Passed", "2026-11-24T21:34:55Z", "2026-11-24T21:34:55Z",
+                false, "", true, "All 12 supplied cases passed.",
+                PracticePage.AiComplexity.ready("O(n)", "O(1)", true, true, "Bounded set.", "gpt-5"));
+        JsonObject ai = render(withAi).getAsJsonObject("page")
+                .getAsJsonObject("results").getAsJsonObject("aiComplexity");
+        assertThat(ai.get("status").getAsString()).isEqualTo("ready");
+        assertThat(ai.get("time").getAsString()).isEqualTo("O(n)");
+        assertThat(ai.get("space").getAsString()).isEqualTo("O(1)");
+        assertThat(ai.get("timeMatchesTarget").getAsBoolean()).isTrue();
+        assertThat(ai.get("spaceMatchesTarget").getAsBoolean()).isTrue();
+        assertThat(ai.get("summary").getAsString()).isEqualTo("Bounded set.");
+        assertThat(ai.get("model").getAsString()).isEqualTo("gpt-5");
     }
 
     private static JsonObject render(PracticePage page) {

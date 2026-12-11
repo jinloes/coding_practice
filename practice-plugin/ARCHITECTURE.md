@@ -154,8 +154,11 @@ re-selected. There are two concrete implementations:
 
 `CoachController` owns the AI Coach tab's unlock rule, background request
 lifecycle, generation-guarded cancellation/clear/disposal, and per-attempt
-history persistence; `CoachSettingsDialog` edits the Copilot CLI path, model
-selector, and timeout. `AttemptFiles.readCurrentSource` reads the live unsaved
+history persistence; `AiComplexityController` runs opt-in post-pass Big-O
+complexity analysis (`ComplexityAiAnalyzer` + `CopilotCoach.runAutoComplexity`)
+cached by solution fingerprint and displays it on `ResultsView`;
+`CoachSettingsDialog` edits the Copilot CLI path, model selector, timeout, and
+auto-analyze Big-O toggle. `AttemptFiles.readCurrentSource` reads the live unsaved
 IntelliJ `Document` text (falling back to disk) for coaching prompts.
 
 JCEF is the optional bundled plugin `com.intellij.modules.jcef`. `plugin.xml`
@@ -241,7 +244,8 @@ tags.
 
 `ManagedPracticeProgress` is non-roaming application state keyed by managed
 attempt ID. It stores selections, limits, AI Coach settings (`coachCliPath`,
-`coachModel`, `coachTimeoutSeconds`) and per-attempt `coachHistory` (capped at
+`coachModel`, `coachTimeoutSeconds`, `coachAutoAnalyzeComplexity`), cached
+fingerprint-keyed AI complexity results, and per-attempt `coachHistory` (capped at
 20 turns / 16,000 chars per turn), hint progress, fingerprints,
 current/previous results, complexity text, historical passes, and legacy
 mappings.

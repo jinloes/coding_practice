@@ -1,8 +1,8 @@
-# Coding Practice Architecture
+# SWE Interview Prep Architecture
 
 ## Overview
 
-This repository is a multi-module Gradle project for Java platform, regex engine, cryptography, and distributed system design practice, plus two standalone IDE plugin builds: `practice-plugin` (algorithm and data structure exercises) and `system-design-plugin` (system design interview problems).
+This repository is a multi-module Gradle project for software engineering interview preparation—covering Java concurrency, cryptography, distributed system design, and Java/regex explorations—plus two standalone IDE plugin builds: `practice-plugin` (algorithm and data structure exercises) and `system-design-plugin` (system design interview problems).
 
 ## Build System
 
@@ -41,7 +41,7 @@ Each topic is implemented as an independent Gradle submodule.
 
 ## Naming And Packaging
 
-- Group ID: `com.jinloes.coding_practice`
+- Group ID: `com.jinloes.swe_interview_prep`
 - Version: `1.0-SNAPSHOT`
 - Java packages follow `com.jinloes.<module_name>`
 

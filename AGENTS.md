@@ -1,4 +1,4 @@
-# Coding Practice Agent Guide
+# SWE Interview Prep Agent Guide
 
 This file contains practical instructions for coding agents and contributors working in this repository.
 
@@ -68,5 +68,5 @@ The tracked repository (~5.0 MB, roughly 1.28M tokens across ~2,650 files) canno
 
 ## Versioning Metadata
 
-- Group: `com.jinloes.coding_practice`
+- Group: `com.jinloes.swe_interview_prep`
 - Version: `1.0-SNAPSHOT`

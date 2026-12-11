@@ -22,7 +22,7 @@ import {
   IconSparkles,
 } from '@tabler/icons-react';
 import { send } from './bridge';
-import type { Results } from './types';
+import type { AiComplexity, Results } from './types';
 
 type ScalingSample = {
   n: number;
@@ -152,6 +152,8 @@ export function ResultsView({ results }: { results: Results }) {
         </Paper>
       )}
 
+      {results.aiComplexity && <AiComplexitySection ai={results.aiComplexity} />}
+
       {parsed.scaling && <ScalingSection scaling={parsed.scaling} />}
 
       {parsed.failure && <FailureSection failure={parsed.failure} />}
@@ -176,6 +178,77 @@ export function ResultsView({ results }: { results: Results }) {
   );
 }
 
+function AiComplexitySection({ ai }: { ai: AiComplexity }) {
+  if (ai.status === 'loading') {
+    return (
+      <Paper withBorder p="sm" radius="sm">
+        <Group gap="xs" wrap="nowrap">
+          <Loader size="xs" />
+          <Text size="sm" c="dimmed">
+            Analyzing Big-O complexity with AI{ai.model ? ` (${ai.model})` : ''}...
+          </Text>
+        </Group>
+      </Paper>
+    );
+  }
+  if (ai.status === 'error') {
+    return (
+      <Paper withBorder p="sm" radius="sm">
+        <Group justify="space-between" align="center" wrap="wrap" gap="xs">
+          <Text size="xs" c="dimmed">
+            AI Big-O analysis unavailable: {ai.error || 'Request failed.'}
+          </Text>
+          <Button
+            size="compact-xs"
+            variant="subtle"
+            onClick={() => send({ type: 'coachSettings' })}
+          >
+            AI Coach Settings
+          </Button>
+        </Group>
+      </Paper>
+    );
+  }
+  if (ai.status !== 'ready') {
+    return null;
+  }
+
+  return (
+    <Stack gap="xs">
+      <SimpleGrid cols={{ base: 1, xs: 2 }} spacing="sm">
+        <MetricCard
+          label="Time (AI)"
+          metric={{
+            measured: ai.time,
+            note: ai.timeMatchesTarget ? 'Matches target' : 'Differs from target',
+            status: ai.timeMatchesTarget ? 'match' : 'mismatch',
+          }}
+        />
+        <MetricCard
+          label="Space (AI)"
+          metric={{
+            measured: ai.space,
+            note: ai.spaceMatchesTarget ? 'Matches target' : 'Differs from target',
+            status: ai.spaceMatchesTarget ? 'match' : 'mismatch',
+          }}
+        />
+      </SimpleGrid>
+      {(ai.summary || ai.model) && (
+        <Paper withBorder p="sm" radius="sm">
+          <Stack gap={4}>
+            {ai.summary && <Text size="sm">{ai.summary}</Text>}
+            {ai.model && (
+              <Text size="xs" c="dimmed">
+                Derived by AI ({ai.model}) from your current solution.
+              </Text>
+            )}
+          </Stack>
+        </Paper>
+      )}
+    </Stack>
+  );
+}
+
 function ScalingSection({ scaling }: { scaling: ParsedScaling }) {
   const maxNanos = scaling.samples.reduce((max, s) => Math.max(max, s.timeNanos), 0);
 
@@ -184,7 +257,7 @@ function ScalingSection({ scaling }: { scaling: ParsedScaling }) {
       {(scaling.time || scaling.space) && (
         <SimpleGrid cols={{ base: 1, xs: 2 }} spacing="sm">
           {scaling.time && <MetricCard label="Time (measured)" metric={scaling.time} />}
-          {scaling.space && <MetricCard label="Space (measured)" metric={scaling.space} />}
+          {scaling.space && <MetricCard label="Allocation (measured)" metric={scaling.space} />}
         </SimpleGrid>
       )}
 
@@ -233,6 +306,11 @@ function ScalingSection({ scaling }: { scaling: ParsedScaling }) {
                 {note}
               </Text>
             ))}
+            <Text size="xs" c="dimmed">
+              Measured allocation tracks cumulative bytes allocated per call (not peak live heap);
+              short-lived loop churn such as HashSet nodes or boxed primitives can scale O(n) even
+              when live space is O(1).
+            </Text>
           </Stack>
         </Paper>
       )}

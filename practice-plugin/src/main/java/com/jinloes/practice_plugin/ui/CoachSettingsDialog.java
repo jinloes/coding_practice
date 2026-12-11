@@ -11,6 +11,7 @@ import com.intellij.openapi.ui.ValidationInfo;
 import com.intellij.ui.ColoredListCellRenderer;
 import com.intellij.ui.DocumentAdapter;
 import com.intellij.ui.SimpleTextAttributes;
+import com.intellij.ui.components.JBCheckBox;
 import com.intellij.ui.components.JBLabel;
 import com.intellij.util.Alarm;
 import com.intellij.util.ui.FormBuilder;
@@ -47,6 +48,8 @@ final class CoachSettingsDialog extends DialogWrapper {
     private final JButton refresh = new JButton("Refresh");
     private final JBLabel status = new JBLabel(" ");
     private final JSpinner timeout;
+    private final JBCheckBox autoAnalyzeComplexity = new JBCheckBox(
+            "Automatically analyze Big-O complexity after a passing check");
     private final Map<String, String> names = new HashMap<>();
     private final AtomicInteger generation = new AtomicInteger();
     private final Alarm reload;
@@ -83,6 +86,7 @@ final class CoachSettingsDialog extends DialogWrapper {
         timeout = new JSpinner(new SpinnerNumberModel(currentTimeout,
                 ManagedPracticeProgress.MIN_COACH_TIMEOUT_SECONDS,
                 ManagedPracticeProgress.MAX_COACH_TIMEOUT_SECONDS, 15));
+        autoAnalyzeComplexity.setSelected(data.coachAutoAnalyzeComplexity);
         reload = new Alarm(Alarm.ThreadToUse.SWING_THREAD, getDisposable());
         setTitle("AI Coach Settings");
         init();
@@ -104,6 +108,7 @@ final class CoachSettingsDialog extends DialogWrapper {
             data.coachCliPath = dialog.cliPath.getText().strip();
             data.coachModel = dialog.modelText();
             data.coachTimeoutSeconds = (int) dialog.timeout.getValue();
+            data.coachAutoAnalyzeComplexity = dialog.autoAnalyzeComplexity.isSelected();
             return true;
         }
         return false;
@@ -187,6 +192,9 @@ final class CoachSettingsDialog extends DialogWrapper {
                 .addComponentToRightColumn(status)
                 .addTooltip("Optional; passed as --model. Leave empty for the CLI default.")
                 .addLabeledComponent("Timeout (seconds):", timeout)
+                .addComponent(autoAnalyzeComplexity)
+                .addTooltip("When enabled, runs a tool-free Copilot CLI Big-O analysis after tests pass "
+                        + "and caches it by solution fingerprint. Never blocks or fails the check.")
                 .addTooltip("The AI Coach runs with every tool disabled and only sees your problem statement, "
                         + "latest check result, and current solution file. Listing models sends no learner content.")
                 .getPanel();

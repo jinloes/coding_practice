@@ -120,8 +120,11 @@ downloading the pinned SDK).
    Copilot CLI (`copilot`) in an isolated empty scratch directory with tools,
    file access, URL fetches, and custom instructions disabled, using the current
    editor buffer (including unsaved edits). Configure the CLI path, model
-   (fetched dynamically via the Copilot SDK), and timeout (`15`–`600` seconds)
-   from **AI Coach Settings**.
+   (fetched dynamically via the Copilot SDK), timeout (`15`–`600` seconds), and
+   an optional **Automatically analyze Big-O complexity after a passing check**
+   toggle from **AI Coach Settings**. When enabled, a passing check triggers a
+   tool-free AI time/space derivation (cached by solution fingerprint) displayed
+   on the **Results** tab alongside the empirical runtime and allocation probe.
 
 The catalog is defined in `src/main/resources/exercises/index.txt` (which lists
 every exercise ID in display order) and spans Easy, Medium, and Hard problems
@@ -236,11 +239,15 @@ still apply.
 - Tests are intentionally inspectable and editable. This is not a tamper-proof
   judge or proof of correctness for every possible input.
 - The scaling measurement is advisory and never decides a pass or a failure. It
-  times the solution on doubling inputs and counts bytes allocated, displaying
+  times the solution on doubling inputs and counts cumulative bytes allocated
+  (shown as **Allocation (measured)** rather than peak live heap, since
+  short-lived loop churn such as `HashSet` nodes or boxed primitives can scale
+  O(n) even when live space is O(1)), displaying
   the doubling ratios (or constant-space threshold) that produced each growth
   classification, so it describes observed growth on this machine under its
-  current load rather than static code analysis or proof of complexity. Use
-  **Ask AI Coach** for a line-by-line Big-O derivation from your code. Timing
+  current load rather than static code analysis or proof of complexity. Enable
+  auto-analyze Big-O in **AI Coach Settings** or use **Ask AI Coach** for a
+  line-by-line Big-O derivation from your code. Timing
   at these sizes cannot separate O(1) from O(log n) or
   O(n) from O(n log n), so those are reported as one range. A per-operation
   time can be legitimately tiny for a fast solution; only a measured call whose

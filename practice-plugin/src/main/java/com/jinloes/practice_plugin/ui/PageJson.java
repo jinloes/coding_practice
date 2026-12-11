@@ -247,6 +247,18 @@ final class PageJson {
         results.addProperty("staleReason", source.staleReason());
         results.addProperty("askCoachEnabled", source.askCoachEnabled());
         results.addProperty("output", source.output());
+        if (source.aiComplexity() != null) {
+            JsonObject ai = new JsonObject();
+            ai.addProperty("status", source.aiComplexity().status());
+            ai.addProperty("time", source.aiComplexity().time());
+            ai.addProperty("space", source.aiComplexity().space());
+            ai.addProperty("timeMatchesTarget", source.aiComplexity().timeMatchesTarget());
+            ai.addProperty("spaceMatchesTarget", source.aiComplexity().spaceMatchesTarget());
+            ai.addProperty("summary", source.aiComplexity().summary());
+            ai.addProperty("model", source.aiComplexity().model());
+            ai.addProperty("error", source.aiComplexity().error());
+            results.add("aiComplexity", ai);
+        }
         page.add("results", results);
         return page;
     }

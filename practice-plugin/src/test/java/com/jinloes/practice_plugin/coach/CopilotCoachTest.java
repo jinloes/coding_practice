@@ -98,6 +98,13 @@ class CopilotCoachTest {
                 .isInstanceOf(CopilotCoach.CoachException.class)
                 .hasMessageContaining("already running");
 
+        Path fastScript = writeScript(MapOf(
+                "record", temporary.resolve("auto-record").toString(),
+                "stdout", "{\"time\":\"O(n)\",\"space\":\"O(1)\"}"));
+        String autoReply = coach.runAutoComplexity("auto prompt",
+                new CopilotCoach.Settings(fastScript.toString(), "", 10), () -> false);
+        assertThat(autoReply).isEqualTo("{\"time\":\"O(n)\",\"space\":\"O(1)\"}");
+
         cancel.set(true);
         assertThatThrownBy(first::join).hasCauseInstanceOf(CopilotCoach.CoachException.class);
         assertThat(CopilotCoach.isRunning()).isFalse();

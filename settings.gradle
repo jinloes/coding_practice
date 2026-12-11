@@ -1,4 +1,4 @@
-rootProject.name = 'coding_practice'
+rootProject.name = 'swe-interview-prep'
 
 include ":regex", ":concurrency", ":reflection", ":cryptography", ":system-design"
 

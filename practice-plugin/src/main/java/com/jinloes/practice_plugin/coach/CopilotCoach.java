@@ -55,6 +55,7 @@ public final class CopilotCoach {
     private static final long POLL_MILLIS = 100;
     private static final int MAX_ERROR_CHARS = 2_000;
     private static final AtomicBoolean RUNNING = new AtomicBoolean();
+    private static final AtomicBoolean AUTO_COMPLEXITY_RUNNING = new AtomicBoolean();
 
     private final OwnedDirectory runs;
     private final List<String> commandPrefix;
@@ -128,11 +129,26 @@ public final class CopilotCoach {
 
     /** Runs one coaching turn and returns the stripped Markdown response. */
     public String run(String prompt, Settings settings, BooleanSupplier canceled) throws CoachException {
+        return runWithLock(RUNNING, "Another AI Coach request is already running. Wait for it or cancel it.",
+                prompt, settings, canceled);
+    }
+
+    /**
+     * Runs one automatic post-pass Big-O complexity analysis on its own lock so it never blocks or
+     * collides with interactive AI Coach turns.
+     */
+    public String runAutoComplexity(String prompt, Settings settings, BooleanSupplier canceled) throws CoachException {
+        return runWithLock(AUTO_COMPLEXITY_RUNNING, "Another automatic complexity analysis is already running.",
+                prompt, settings, canceled);
+    }
+
+    private String runWithLock(AtomicBoolean lock, String busyMessage, String prompt, Settings settings,
+                               BooleanSupplier canceled) throws CoachException {
         if (canceled.getAsBoolean()) {
             throw new CoachException("AI Coach request cancelled.");
         }
-        if (!RUNNING.compareAndSet(false, true)) {
-            throw new CoachException("Another AI Coach request is already running. Wait for it or cancel it.");
+        if (!lock.compareAndSet(false, true)) {
+            throw new CoachException(busyMessage);
         }
         try {
             String executable = resolveExecutable(settings.cliPath());
@@ -148,7 +164,7 @@ public final class CopilotCoach {
                 deleteRunDirectory(directory);
             }
         } finally {
-            RUNNING.set(false);
+            lock.set(false);
         }
     }
 

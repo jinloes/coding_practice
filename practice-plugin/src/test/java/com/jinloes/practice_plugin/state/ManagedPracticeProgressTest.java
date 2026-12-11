@@ -119,6 +119,48 @@ class ManagedPracticeProgressTest {
     }
 
     @Test
+    void recordsAndClearsAiComplexityCacheAndNormalizesNullFields() {
+        ManagedPracticeProgress progress = new ManagedPracticeProgress();
+        String attemptId = "longest-unique-substring-0123456789abcdef";
+        progress.getState().coachAutoAnalyzeComplexity = true;
+        progress.record(attemptId, "longest-unique-substring", "fp-1",
+                new CheckResult(CheckResult.Status.PASSED, 5, 0, "passed"));
+        progress.recordAiComplexity(attemptId, "longest-unique-substring", "fp-1",
+                "O(n)", "O(1)", true, true, "Bounded set.", "gpt-5");
+
+        ManagedPracticeProgress.Entry entry = progress.entry(attemptId, "longest-unique-substring");
+        assertThat(entry.aiComplexityFingerprint).isEqualTo("fp-1");
+        assertThat(entry.aiComplexityTime).isEqualTo("O(n)");
+        assertThat(entry.aiComplexitySpace).isEqualTo("O(1)");
+        assertThat(entry.aiComplexityTimeMatches).isTrue();
+        assertThat(entry.aiComplexitySpaceMatches).isTrue();
+        assertThat(entry.aiComplexitySummary).isEqualTo("Bounded set.");
+        assertThat(entry.aiComplexityModel).isEqualTo("gpt-5");
+
+        // Changing code on re-check clears stale AI complexity.
+        progress.record(attemptId, "longest-unique-substring", "fp-2",
+                new CheckResult(CheckResult.Status.PASSED, 5, 0, "passed"));
+        assertThat(entry.aiComplexityFingerprint).isEmpty();
+        assertThat(entry.aiComplexityTime).isEmpty();
+
+        // Loading legacy state with null AI complexity fields normalizes them.
+        entry.aiComplexityFingerprint = null;
+        entry.aiComplexityTime = null;
+        entry.aiComplexitySpace = null;
+        entry.aiComplexitySummary = null;
+        entry.aiComplexityModel = null;
+        ManagedPracticeProgress restored = new ManagedPracticeProgress();
+        restored.loadState(progress.getState());
+        ManagedPracticeProgress.Entry restoredEntry = restored.entry(attemptId, "longest-unique-substring");
+        assertThat(restored.getState().coachAutoAnalyzeComplexity).isTrue();
+        assertThat(restoredEntry.aiComplexityFingerprint).isEmpty();
+        assertThat(restoredEntry.aiComplexityTime).isEmpty();
+        assertThat(restoredEntry.aiComplexitySpace).isEmpty();
+        assertThat(restoredEntry.aiComplexitySummary).isEmpty();
+        assertThat(restoredEntry.aiComplexityModel).isEmpty();
+    }
+
+    @Test
     void detectsDefaultLimitsAcrossAllThreeFields() {
         ManagedPracticeProgress progress = new ManagedPracticeProgress();
         assertThat(progress.hasDefaultLimits()).isTrue();

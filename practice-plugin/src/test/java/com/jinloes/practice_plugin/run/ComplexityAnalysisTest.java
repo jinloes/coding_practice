@@ -121,6 +121,34 @@ class ComplexityAnalysisTest {
     }
 
     @Test
+    void subNanosecondPerOperationSamplesUseRawNanosPerUnitInsteadOfTruncatedZero() throws Exception {
+        ComplexityReport report = parse("""
+                schema=1
+                unit=operation
+                size=4096 nanos=0 bytes=6 rawNanos=4096 units=8192
+                size=8192 nanos=1 bytes=6 rawNanos=8192 units=16384
+                size=16384 nanos=1 bytes=6 rawNanos=16384 units=32768
+                size=32768 nanos=0 bytes=6 rawNanos=32768 units=65536
+                size=65536 nanos=0 bytes=6 rawNanos=65536 units=131072
+                status=ok
+                """);
+
+        assertThat(report.timeClass()).isEqualTo("O(1) or O(log n)");
+        assertThat(report.spaceClass()).isEqualTo("O(1)");
+        String rendered = report.render("O(1)", "O(1)");
+        assertThat(rendered)
+                .contains("0.50 ns")
+                .contains("Time:  O(1) or O(log n) (consistent with the intended O(1))")
+                .contains("Time basis: doubling n scaled runtime by 1.00x");
+
+        // Verify >= 10ns with units > 0 and negative rawNanos fallback formatting.
+        ComplexityReport mixed = new ComplexityReport("operation", "O(1) or O(log n)", "O(1)", List.of(
+                new ComplexityReport.Sample(1000, 25, 0, 25_000, 1000),
+                new ComplexityReport.Sample(2000, -1, 0, -1, 2000)), "");
+        assertThat(mixed.render("O(1)", "O(1)")).contains("25 ns").contains("-");
+    }
+
+    @Test
     void noisyMeasurementsAreInconclusiveRatherThanGuessed() throws Exception {
         ComplexityReport report = parse("""
                 schema=1

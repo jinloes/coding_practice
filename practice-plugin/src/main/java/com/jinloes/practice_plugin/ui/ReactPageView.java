@@ -19,6 +19,8 @@ import org.cef.handler.CefRequestHandlerAdapter;
 
 import javax.swing.JComponent;
 import java.awt.Component;
+import java.awt.GraphicsConfiguration;
+import java.awt.event.HierarchyEvent;
 import java.awt.event.MouseWheelListener;
 import java.io.IOException;
 import java.io.InputStream;
@@ -44,6 +46,7 @@ final class ReactPageView implements PageView {
     private PracticePage shown;
     private boolean loaded;
     private boolean disposed;
+    private double lastScale = Double.NaN;
 
     ReactPageView(Disposable parent, Consumer<PageEvent> events) {
         browser = JBCefBrowser.createBuilder().build();
@@ -80,6 +83,7 @@ final class ReactPageView implements PageView {
                         if (!disposed) {
                             browser.setZoomLevel(1.0);
                             loaded = true;
+                            syncScreenScale(true);
                             push();
                         }
                     });
@@ -112,13 +116,20 @@ final class ReactPageView implements PageView {
         if (browser.getComponent() != uiComponent) {
             browser.getComponent().addMouseWheelListener(blockZoomWheel);
         }
+        JComponent root = browser.getComponent();
+        root.addPropertyChangeListener("graphicsConfiguration", event -> syncScreenScale(false));
+        root.addHierarchyListener(event -> {
+            if ((event.getChangeFlags() & (HierarchyEvent.SHOWING_CHANGED | HierarchyEvent.DISPLAYABILITY_CHANGED)) != 0
+                    && root.isShowing()) {
+                syncScreenScale(false);
+            }
+        });
         var connection = ApplicationManager.getApplication().getMessageBus().connect(browser);
         connection.subscribe(LafManagerListener.TOPIC, source -> push());
         connection.subscribe(EditorColorsManager.TOPIC, (EditorColorsListener) scheme -> push());
         connection.subscribe(UISettingsListener.TOPIC, (UISettingsListener) settings -> {
             if (!disposed) {
-                resetZoom();
-                browser.getCefBrowser().notifyScreenInfoChanged();
+                syncScreenScale(true);
                 push();
             }
         });
@@ -128,6 +139,13 @@ final class ReactPageView implements PageView {
     @Override
     public JComponent component() {
         return browser.getComponent();
+    }
+
+    @Override
+    public void setActive(boolean active) {
+        if (active) {
+            syncScreenScale(false);
+        }
     }
 
     @Override
@@ -142,11 +160,44 @@ final class ReactPageView implements PageView {
             return;
         }
         loaded = false;
-        browser.setZoomLevel(1.0);
+        lastScale = Double.NaN;
+        resyncDisplay();
+        browser.loadHTML(Html.PAGE);
+    }
+
+    private void syncScreenScale(boolean force) {
+        if (disposed) {
+            return;
+        }
+        GraphicsConfiguration gc = browser.getComponent().getGraphicsConfiguration();
+        double scale = gc == null ? Double.NaN : gc.getDefaultTransform().getScaleX();
+        boolean changed = !Double.isNaN(scale)
+                && (Double.isNaN(lastScale) || Math.abs(scale - lastScale) > 0.01);
+        if (!force && !changed) {
+            return;
+        }
+        if (!Double.isNaN(scale)) {
+            lastScale = scale;
+        }
+        resyncDisplay();
+        // macOS can finish updating the native surface scale one EDT tick after graphicsConfiguration fires.
+        ApplicationManager.getApplication().invokeLater(this::resyncDisplay);
+    }
+
+    private void resyncDisplay() {
+        if (disposed) {
+            return;
+        }
+        resetZoom();
+        JComponent comp = browser.getComponent();
         CefBrowser cef = browser.getCefBrowser();
         cef.notifyScreenInfoChanged();
-        cef.wasResized(0, 0);
-        browser.loadHTML(Html.PAGE);
+        cef.wasResized(Math.max(0, comp.getWidth()), Math.max(0, comp.getHeight()));
+        comp.revalidate();
+        comp.repaint();
+        if (loaded) {
+            cef.executeJavaScript("window.dispatchEvent(new Event('resize'));", cef.getURL(), 0);
+        }
     }
 
     private void push() {

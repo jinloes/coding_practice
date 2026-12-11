@@ -78,6 +78,7 @@ final class PracticePanel extends JPanel implements Disposable, PracticeActions.
     private final PageView hints;
     private final PageView coach;
     private final CoachController coachController;
+    private final AiComplexityController aiComplexity;
     private final JBTabbedPane tabs = new JBTabbedPane();
     private final ResultsView results;
     private final JBLabel status = new JBLabel("Choose an exercise.");
@@ -159,6 +160,8 @@ final class PracticePanel extends JPanel implements Disposable, PracticeActions.
         coachController = new CoachController(
                 project, progress, coach, exercises::getSelectedValue, attemptBar::selected,
                 () -> passed, runner::isRunning, () -> !disposed);
+        aiComplexity = new AiComplexityController(
+                project, progress, results, attemptBar::selected, () -> !disposed);
         runStatus = new RunStatusPresenter(project, progress, workspace, attemptBar, results, status, tasks);
         toolbar = PracticeActions.runToolbar(this, this);
         footerPanel = PracticeViews.footer(attemptBar.component(), toolbar.getComponent(), status, false);
@@ -270,6 +273,7 @@ final class PracticePanel extends JPanel implements Disposable, PracticeActions.
     private void editCoachSettings() {
         if (CoachSettingsDialog.edit(project, progress)) {
             coachController.refresh();
+            aiComplexity.onSettingsUpdated(attemptBar.selected(), exercises.getSelectedValue());
         }
     }
 
@@ -309,6 +313,7 @@ final class PracticePanel extends JPanel implements Disposable, PracticeActions.
         progress.getState().selectedAttempts.put(exercise.id(), attempt.id());
         var entry = progress.entry(attempt.id(), exercise.id());
         runStatus.showAttempt(attempt, entry);
+        aiComplexity.onAttemptShown(attempt);
         coachController.refreshFreshness(attempt, entry, workspace, tasks);
     }
 
@@ -491,6 +496,7 @@ final class PracticePanel extends JPanel implements Disposable, PracticeActions.
         var attempt = attemptBar.selected();
         Exercise exercise = exercises.getSelectedValue();
         runStatus.onAttemptEdited(attempt, exercise);
+        aiComplexity.onAttemptEdited(attempt);
         coachController.onAttemptEdited(attempt, exercise);
     }
 
@@ -529,6 +535,9 @@ final class PracticePanel extends JPanel implements Disposable, PracticeActions.
     private void onRunEvent(RunEvent event) {
         if (!disposed) {
             runStatus.onRunEvent(event, this::refreshAfterCheck, this::updateButtons);
+            if (event instanceof RunEvent.CheckFinished finished) {
+                aiComplexity.onCheckFinished(finished.attemptId(), finished.exerciseId());
+            }
         }
     }
 
@@ -552,6 +561,7 @@ final class PracticePanel extends JPanel implements Disposable, PracticeActions.
     public void dispose() {
         disposed = true;
         coachController.dispose();
+        aiComplexity.dispose();
         PracticeIdeActions.unregister(project, this);
         runner.removeEventListener(runEvents);
     }

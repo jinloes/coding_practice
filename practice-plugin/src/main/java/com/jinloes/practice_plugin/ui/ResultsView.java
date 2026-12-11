@@ -18,6 +18,7 @@ final class ResultsView {
     private String lastPassedAt = "";
     private String output = "";
     private String staleReason = "";
+    private PracticePage.AiComplexity aiComplexity;
     private boolean askCoachEnabled;
     private boolean displayedResult;
     private boolean stale;
@@ -65,6 +66,34 @@ final class ResultsView {
         view.resetView();
     }
 
+    void setAiComplexity(PracticePage.AiComplexity value) {
+        if (!Objects.equals(aiComplexity, value)) {
+            aiComplexity = value;
+            render();
+        }
+    }
+
+    PracticePage.AiComplexity aiComplexity() {
+        return aiComplexity;
+    }
+
+    static PracticePage.AiComplexity cachedAiComplexity(ManagedPracticeProgress.Entry entry) {
+        if (entry == null || !"PASSED".equals(entry.status)
+                || entry.checkedFingerprint == null || entry.checkedFingerprint.isEmpty()
+                || !entry.checkedFingerprint.equals(entry.aiComplexityFingerprint)
+                || entry.aiComplexityTime == null || entry.aiComplexityTime.isBlank()
+                || entry.aiComplexitySpace == null || entry.aiComplexitySpace.isBlank()) {
+            return null;
+        }
+        return PracticePage.AiComplexity.ready(
+                entry.aiComplexityTime,
+                entry.aiComplexitySpace,
+                entry.aiComplexityTimeMatches,
+                entry.aiComplexitySpaceMatches,
+                entry.aiComplexitySummary,
+                entry.aiComplexityModel);
+    }
+
     void clear() {
         displayedResult = false;
         stale = false;
@@ -74,6 +103,7 @@ final class ResultsView {
         lastPassedAt = "";
         staleReason = "";
         output = "";
+        aiComplexity = null;
         render();
     }
 
@@ -92,6 +122,7 @@ final class ResultsView {
                 ? "\n\n" + entry.complexity
                 : "";
         output = details + complexity;
+        aiComplexity = cachedAiComplexity(entry);
         render();
     }
 
@@ -104,6 +135,7 @@ final class ResultsView {
         banner = label(entry.status);
         checkedAt = nonBlank(entry.checkedAt);
         lastPassedAt = nonBlank(entry.lastPassedAt);
+        aiComplexity = cachedAiComplexity(entry);
         render();
     }
 
@@ -113,6 +145,7 @@ final class ResultsView {
         staleReason = "";
         tone = "running";
         banner = "Running...";
+        aiComplexity = null;
         render();
     }
 
@@ -131,6 +164,7 @@ final class ResultsView {
         checkedAt = "";
         lastPassedAt = "";
         output = text == null ? "" : text;
+        aiComplexity = null;
         render();
     }
 
@@ -150,6 +184,7 @@ final class ResultsView {
         banner = run.text();
         checkedAt = "";
         lastPassedAt = "";
+        aiComplexity = null;
         render();
     }
 
@@ -258,6 +293,6 @@ final class ResultsView {
 
     private void render() {
         view.show(new PracticePage.Results(
-                tone, banner, checkedAt, lastPassedAt, stale, staleReason, askCoachEnabled, output));
+                tone, banner, checkedAt, lastPassedAt, stale, staleReason, askCoachEnabled, output, aiComplexity));
     }
 }

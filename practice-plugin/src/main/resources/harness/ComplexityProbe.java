@@ -43,6 +43,7 @@ public final class ComplexityProbe {
                         .append(" nanos=").append(measurement.nanos())
                         .append(" bytes=").append(measurement.bytes())
                         .append(" rawNanos=").append(measurement.rawNanos())
+                        .append(" units=").append(measurement.units())
                         .append("\n");
                 completed++;
                 writeReport(directory, measurements, "failed",
@@ -128,7 +129,7 @@ public final class ComplexityProbe {
                 targetRepetitions = Math.min(targetRepetitions, SLOW_REPETITIONS);
             }
         }
-        return new Measurement(median(times), median(allocations), median(rawTimes));
+        return new Measurement(median(times), median(allocations), median(rawTimes), units);
     }
 
     private static long median(List<Long> values) {
@@ -150,6 +151,6 @@ public final class ComplexityProbe {
         return -1;
     }
 
-    private record Measurement(long nanos, long bytes, long rawNanos) {
+    private record Measurement(long nanos, long bytes, long rawNanos, long units) {
     }
 }

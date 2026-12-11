@@ -5,7 +5,7 @@ plugins {
     alias(libs.plugins.node.gradle)
 }
 
-group = 'com.jinloes.coding_practice'
+group = 'com.jinloes.swe_interview_prep'
 version = '1.0-SNAPSHOT'
 
 repositories {
@@ -39,7 +39,7 @@ ext {
 def idePath = providers.gradleProperty('idePath').filter { !it.isBlank() }
 
 dependencies {
-    implementation 'com.jinloes.coding_practice:plugin-common'
+    implementation 'com.jinloes.swe_interview_prep:plugin-common'
     exampleLibraries libs.assertj.core
     verificationLibraries platform(libs.junit.bom)
     verificationLibraries libs.junit.jupiter

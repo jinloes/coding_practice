@@ -15,6 +15,8 @@ import org.cef.handler.CefLoadHandlerAdapter;
 
 import javax.swing.JComponent;
 import java.awt.Component;
+import java.awt.GraphicsConfiguration;
+import java.awt.event.HierarchyEvent;
 import java.awt.event.MouseWheelListener;
 import java.util.function.Consumer;
 
@@ -29,6 +31,7 @@ final class BrowserPage implements Disposable {
     private final JBCefBrowser browser;
     private volatile boolean loaded;
     private volatile boolean disposed;
+    private double lastScale = Double.NaN;
 
     BrowserPage(Disposable parent, String url, Consumer<String> messages, Runnable onReady) {
         browser = JBCefBrowser.createBuilder().build();
@@ -67,7 +70,7 @@ final class BrowserPage implements Disposable {
                     loaded = true;
                     ApplicationManager.getApplication().invokeLater(() -> {
                         if (!disposed) {
-                            browser.setZoomLevel(1.0);
+                            syncScreenScale(true);
                             onReady.run();
                         }
                     });
@@ -89,6 +92,14 @@ final class BrowserPage implements Disposable {
         if (browser.getComponent() != uiComponent) {
             browser.getComponent().addMouseWheelListener(blockZoomWheel);
         }
+        JComponent root = browser.getComponent();
+        root.addPropertyChangeListener("graphicsConfiguration", event -> syncScreenScale(false));
+        root.addHierarchyListener(event -> {
+            if ((event.getChangeFlags() & (HierarchyEvent.SHOWING_CHANGED | HierarchyEvent.DISPLAYABILITY_CHANGED)) != 0
+                    && root.isShowing()) {
+                syncScreenScale(false);
+            }
+        });
         var connection = ApplicationManager.getApplication().getMessageBus().connect(this);
         connection.subscribe(LafManagerListener.TOPIC, source -> {
             if (loaded && !disposed) {
@@ -98,12 +109,45 @@ final class BrowserPage implements Disposable {
         });
         connection.subscribe(UISettingsListener.TOPIC, (UISettingsListener) settings -> {
             if (loaded && !disposed) {
-                browser.setZoomLevel(1.0);
-                cef.notifyScreenInfoChanged();
+                syncScreenScale(true);
                 onReady.run();
             }
         });
         browser.loadURL(url);
+    }
+
+    private void syncScreenScale(boolean force) {
+        if (disposed) {
+            return;
+        }
+        GraphicsConfiguration gc = browser.getComponent().getGraphicsConfiguration();
+        double scale = gc == null ? Double.NaN : gc.getDefaultTransform().getScaleX();
+        boolean changed = !Double.isNaN(scale)
+                && (Double.isNaN(lastScale) || Math.abs(scale - lastScale) > 0.01);
+        if (!force && !changed) {
+            return;
+        }
+        if (!Double.isNaN(scale)) {
+            lastScale = scale;
+        }
+        resyncDisplay();
+        ApplicationManager.getApplication().invokeLater(this::resyncDisplay);
+    }
+
+    private void resyncDisplay() {
+        if (disposed) {
+            return;
+        }
+        browser.setZoomLevel(1.0);
+        JComponent comp = browser.getComponent();
+        CefBrowser cef = browser.getCefBrowser();
+        cef.notifyScreenInfoChanged();
+        cef.wasResized(Math.max(0, comp.getWidth()), Math.max(0, comp.getHeight()));
+        comp.revalidate();
+        comp.repaint();
+        if (loaded) {
+            cef.executeJavaScript("window.dispatchEvent(new Event('resize'));", cef.getURL(), 0);
+        }
     }
 
     JComponent component() {

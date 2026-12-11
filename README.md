@@ -1,6 +1,6 @@
-# Coding Practice
+# SWE Interview Prep
 
-A Java repository for practicing algorithms, data structures, concurrency, regex engine work, cryptography, and system design. Algorithm and data structure problems live in the IntelliJ practice plugin (`practice-plugin`); system design pattern guides, reference implementations, and labs live in `system-design`, paired with interactive mock interviews in the System Design Practice plugin (`system-design-plugin`).
+A software engineering interview preparation repository in Java covering algorithms and data structures, system design, concurrency, cryptography, and Java platform explorations. Algorithm, data structure, and object-design problems live in the IntelliJ practice plugin (`practice-plugin`); system design pattern guides, reference implementations, and labs live in `system-design`, paired with interactive mock interviews in the System Design Practice plugin (`system-design-plugin`).
 
 ## What Is In This Repository
 

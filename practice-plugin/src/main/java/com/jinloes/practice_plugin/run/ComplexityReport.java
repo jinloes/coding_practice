@@ -21,15 +21,24 @@ public record ComplexityReport(
     /**
      * @param nanos time per {@link #unit}, for display; can be legitimately tiny for fast operations
      * @param rawNanos the total wall-clock time this sample's measured call actually took, before
-     *     dividing by its unit count; used only to judge whether {@code nanos} is trustworthy, since
-     *     a tiny {@code nanos} value is fine when {@code rawNanos} was comfortably above timer
-     *     resolution, and unreliable when it was not
+     *     dividing by its unit count; used to judge whether the call cleared timer resolution and
+     *     to compute sub-nanosecond per-unit ratios when {@code units > 0}
+     * @param units number of work units per call ({@code 0} when omitted by older reports)
      */
-    public record Sample(int size, long nanos, long bytes, long rawNanos) {
+    public record Sample(int size, long nanos, long bytes, long rawNanos, long units) {
         public Sample {
             if (size <= 0) {
                 throw new IllegalArgumentException("Sample size must be positive: " + size);
             }
+        }
+
+        public Sample(int size, long nanos, long bytes, long rawNanos) {
+            this(size, nanos, bytes, rawNanos, 0);
+        }
+
+        /** Sub-nanosecond per-unit time when {@code units > 0}, otherwise the integer {@code nanos}. */
+        double nanosPerUnit() {
+            return units > 0 && rawNanos >= 0 ? (double) rawNanos / units : nanos;
         }
     }
 
@@ -50,10 +59,11 @@ public record ComplexityReport(
         text.append(String.format("%10s  %14s  %14s%n", "n", "time", "allocated"));
         for (Sample sample : samples) {
             text.append(String.format("%10d  %14s  %14s%n",
-                    sample.size(), time(sample.nanos()), bytes(sample.bytes())));
+                    sample.size(), time(sample), bytes(sample.bytes())));
         }
         text.append("\nTime:  ").append(timeClass).append(compare(timeClass, intendedTime, acceptedTime));
-        String timeBasis = ratioBasis(timeClass, samples, samples.stream().map(Sample::nanos).toList(), "runtime");
+        String timeBasis = ratioBasis(timeClass, samples,
+                samples.stream().map(Sample::nanosPerUnit).toList(), "runtime");
         if (!timeBasis.isEmpty()) {
             text.append("\nTime basis: ").append(timeBasis);
         }
@@ -78,10 +88,11 @@ public record ComplexityReport(
                 return "peak allocation " + bytes(peak) + " is below the 8 KiB constant-space threshold";
             }
         }
-        return ratioBasis(spaceClass, samples, samples.stream().map(Sample::bytes).toList(), "allocation");
+        return ratioBasis(spaceClass, samples,
+                samples.stream().map(sample -> (double) sample.bytes()).toList(), "allocation");
     }
 
-    private static String ratioBasis(String growthClass, List<Sample> samples, List<Long> values, String metric) {
+    private static String ratioBasis(String growthClass, List<Sample> samples, List<Double> values, String metric) {
         String band = ComplexityAnalysis.growthBand(growthClass);
         if (band.isEmpty()) {
             return "";
@@ -113,6 +124,16 @@ public record ComplexityReport(
             return " (consistent with interview-accepted " + accepted + "; optimal is " + intended + ")";
         }
         return " (intended " + intended + ")";
+    }
+
+    private static String time(Sample sample) {
+        if (sample.units() > 0 && sample.rawNanos() >= 0) {
+            double perUnit = sample.nanosPerUnit();
+            if (perUnit < 10.0) {
+                return String.format(Locale.ROOT, "%.2f ns", perUnit);
+            }
+        }
+        return time(sample.nanos());
     }
 
     private static String time(long nanos) {

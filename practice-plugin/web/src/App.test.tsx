@@ -703,10 +703,110 @@ describe('App', () => {
     expect(screen.getByText('peak allocation 792 B is below the 8 KiB constant-space threshold')).toBeInTheDocument();
     expect(screen.getByText('524,288')).toBeInTheDocument();
     expect(screen.getByText('1193 us')).toBeInTheDocument();
+    expect(screen.getByText('Allocation (measured)')).toBeInTheDocument();
     expect(screen.getByText('Raw output')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Ask AI Coach' }));
     expect(sent).toEqual([{ type: 'openCoach' }]);
+
+    // AI Big-O cards: loading, ready, and error states.
+    act(() => {
+      pushState({
+        theme: THEME,
+        page: {
+          kind: 'results',
+          results: {
+            tone: 'passed',
+            banner: 'Passed',
+            checkedAt: '',
+            lastPassedAt: '',
+            stale: false,
+            staleReason: '',
+            askCoachEnabled: true,
+            output: 'Passed',
+            aiComplexity: {
+              status: 'loading',
+              time: '',
+              space: '',
+              timeMatchesTarget: false,
+              spaceMatchesTarget: false,
+              summary: '',
+              model: 'gpt-5',
+              error: '',
+            },
+          },
+        },
+      });
+    });
+    expect(screen.getByText('Analyzing Big-O complexity with AI (gpt-5)...')).toBeInTheDocument();
+
+    act(() => {
+      pushState({
+        theme: THEME,
+        page: {
+          kind: 'results',
+          results: {
+            tone: 'passed',
+            banner: 'Passed',
+            checkedAt: '',
+            lastPassedAt: '',
+            stale: false,
+            staleReason: '',
+            askCoachEnabled: true,
+            output: 'Passed',
+            aiComplexity: {
+              status: 'ready',
+              time: 'O(n)',
+              space: 'O(1)',
+              timeMatchesTarget: true,
+              spaceMatchesTarget: true,
+              summary: 'Sliding window scans each character at most twice; HashSet is bounded by alphabet.',
+              model: 'gpt-5',
+              error: '',
+            },
+          },
+        },
+      });
+    });
+    expect(screen.getByText('Time (AI)')).toBeInTheDocument();
+    expect(screen.getByText('Space (AI)')).toBeInTheDocument();
+    expect(screen.getByText('O(n)')).toBeInTheDocument();
+    expect(screen.getByText('O(1)')).toBeInTheDocument();
+    expect(
+      screen.getByText('Sliding window scans each character at most twice; HashSet is bounded by alphabet.'),
+    ).toBeInTheDocument();
+
+    act(() => {
+      pushState({
+        theme: THEME,
+        page: {
+          kind: 'results',
+          results: {
+            tone: 'passed',
+            banner: 'Passed',
+            checkedAt: '',
+            lastPassedAt: '',
+            stale: false,
+            staleReason: '',
+            askCoachEnabled: true,
+            output: 'Passed',
+            aiComplexity: {
+              status: 'error',
+              time: '',
+              space: '',
+              timeMatchesTarget: false,
+              spaceMatchesTarget: false,
+              summary: '',
+              model: '',
+              error: 'Copilot CLI not found',
+            },
+          },
+        },
+      });
+    });
+    expect(screen.getByText('AI Big-O analysis unavailable: Copilot CLI not found')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'AI Coach Settings' }));
+    expect(sent).toContainEqual({ type: 'coachSettings' });
 
     act(() => {
       pushState({

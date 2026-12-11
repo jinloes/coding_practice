@@ -79,7 +79,7 @@ public final class ComplexityAnalysis {
     }
 
     static ComplexityReport classify(String unit, List<ComplexityReport.Sample> samples, String message) {
-        List<Long> times = samples.stream().map(ComplexityReport.Sample::nanos).toList();
+        List<Double> times = samples.stream().map(ComplexityReport.Sample::nanosPerUnit).toList();
         List<Long> rawTimes = samples.stream().map(ComplexityReport.Sample::rawNanos).toList();
         List<Long> allocations = samples.stream().map(ComplexityReport.Sample::bytes).toList();
         boolean tooBriefToTrust = samples.size() < MIN_SAMPLES || max(rawTimes) < MIN_TRUSTED_RAW_NANOS;
@@ -94,7 +94,8 @@ public final class ComplexityAnalysis {
         } else if (samples.size() < MIN_SAMPLES) {
             spaceClass = ComplexityReport.INCONCLUSIVE;
         } else {
-            spaceClass = growth(doublingRatios(samples, allocations));
+            List<Double> allocationValues = allocations.stream().map(Long::doubleValue).toList();
+            spaceClass = growth(doublingRatios(samples, allocationValues));
         }
         String note = message;
         if (ComplexityReport.INCONCLUSIVE.equals(timeClass) && samples.size() >= MIN_SAMPLES
@@ -108,14 +109,14 @@ public final class ComplexityAnalysis {
      * Ratios between successive measurements whose sizes actually doubled, so a workload that
      * skipped or reordered sizes cannot masquerade as a growth rate.
      */
-    static List<Double> doublingRatios(List<ComplexityReport.Sample> samples, List<Long> values) {
+    static List<Double> doublingRatios(List<ComplexityReport.Sample> samples, List<Double> values) {
         List<Double> ratios = new ArrayList<>();
         for (int i = 1; i < samples.size(); i++) {
-            long previous = values.get(i - 1);
-            if (previous <= 0 || samples.get(i).size() != samples.get(i - 1).size() * 2) {
+            double previous = values.get(i - 1);
+            if (previous <= 0.0 || samples.get(i).size() != samples.get(i - 1).size() * 2) {
                 continue;
             }
-            ratios.add((double) values.get(i) / previous);
+            ratios.add(values.get(i) / previous);
         }
         return ratios.size() > 3 ? ratios.subList(ratios.size() - 3, ratios.size()) : ratios;
     }
@@ -174,6 +175,7 @@ public final class ComplexityAnalysis {
         long nanos = -1;
         long bytes = -1;
         long rawNanos = -1;
+        long units = 0;
         for (String field : line.split("\\s+")) {
             int split = field.indexOf('=');
             if (split < 0) {
@@ -187,6 +189,7 @@ public final class ComplexityAnalysis {
                     case "nanos" -> nanos = Long.parseLong(raw);
                     case "bytes" -> bytes = Long.parseLong(raw);
                     case "rawNanos" -> rawNanos = Long.parseLong(raw);
+                    case "units" -> units = Long.parseLong(raw);
                     default -> { }
                 }
             } catch (NumberFormatException exception) {
@@ -196,6 +199,6 @@ public final class ComplexityAnalysis {
         if (size <= 0 || nanos < 0 || rawNanos < 0) {
             throw new IOException("Incomplete complexity measurement: " + line);
         }
-        return new ComplexityReport.Sample(size, nanos, bytes, rawNanos);
+        return new ComplexityReport.Sample(size, nanos, bytes, rawNanos, units);
     }
 }

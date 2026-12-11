@@ -46,6 +46,23 @@ final class HtmlPageView implements PageView {
                     .append(MarkdownHtml.inline(results.lastPassedAt().isBlank() ? "never" : results.lastPassedAt()))
                     .append("</p>");
         }
+        if (results.aiComplexity() != null) {
+            PracticePage.AiComplexity ai = results.aiComplexity();
+            if ("ready".equals(ai.status())) {
+                out.append("<p><strong>AI Big-O:</strong> Time ")
+                        .append(MarkdownHtml.inline(ai.time()))
+                        .append(" &middot; Space ")
+                        .append(MarkdownHtml.inline(ai.space()))
+                        .append("</p>");
+                if (!ai.summary().isBlank()) {
+                    out.append("<p>").append(MarkdownHtml.inline(ai.summary())).append("</p>");
+                }
+            } else if ("loading".equals(ai.status())) {
+                out.append("<p>Analyzing Big-O complexity with AI...</p>");
+            } else if ("error".equals(ai.status()) && !ai.error().isBlank()) {
+                out.append("<p>AI Big-O unavailable: ").append(MarkdownHtml.inline(ai.error())).append("</p>");
+            }
+        }
         if (!results.output().isBlank()) {
             out.append("<pre>").append(MarkdownHtml.inline(results.output())).append("</pre>");
         }

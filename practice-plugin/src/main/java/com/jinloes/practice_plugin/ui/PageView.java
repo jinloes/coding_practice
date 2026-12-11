@@ -85,6 +85,9 @@ final class LazyPageView implements PageView {
             container.revalidate();
             container.repaint();
         }
+        if (delegate != null) {
+            delegate.setActive(active);
+        }
         flush();
     }
 

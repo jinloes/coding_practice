@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -39,6 +40,7 @@ public final class ManagedPracticeProgress implements PersistentStateComponent<M
         public String coachCliPath = "";
         public String coachModel = "";
         public int coachTimeoutSeconds = DEFAULT_COACH_TIMEOUT_SECONDS;
+        public boolean coachAutoAnalyzeComplexity;
     }
 
     public static final class CoachTurn {
@@ -69,6 +71,13 @@ public final class ManagedPracticeProgress implements PersistentStateComponent<M
         public int tests;
         public int failures;
         public List<CoachTurn> coachHistory = new ArrayList<>();
+        public String aiComplexityFingerprint = "";
+        public String aiComplexityTime = "";
+        public String aiComplexitySpace = "";
+        public boolean aiComplexityTimeMatches;
+        public boolean aiComplexitySpaceMatches;
+        public String aiComplexitySummary = "";
+        public String aiComplexityModel = "";
     }
 
     private Data data = new Data();
@@ -108,6 +117,11 @@ public final class ManagedPracticeProgress implements PersistentStateComponent<M
             } else {
                 normalizeCoachHistory(entry.coachHistory);
             }
+            entry.aiComplexityFingerprint = Objects.requireNonNullElse(entry.aiComplexityFingerprint, "");
+            entry.aiComplexityTime = Objects.requireNonNullElse(entry.aiComplexityTime, "");
+            entry.aiComplexitySpace = Objects.requireNonNullElse(entry.aiComplexitySpace, "");
+            entry.aiComplexitySummary = Objects.requireNonNullElse(entry.aiComplexitySummary, "");
+            entry.aiComplexityModel = Objects.requireNonNullElse(entry.aiComplexityModel, "");
         }
         data = state;
     }
@@ -166,7 +180,38 @@ public final class ManagedPracticeProgress implements PersistentStateComponent<M
                 && result.status() != CheckResult.Status.CANCELLED
                 && result.status() != CheckResult.Status.RUNNER_ERROR) {
             entry.coachHistory.clear();
+            clearAiComplexity(entry);
         }
+    }
+
+    public void recordAiComplexity(
+            String attemptId,
+            String exerciseId,
+            String fingerprint,
+            String time,
+            String space,
+            boolean timeMatches,
+            boolean spaceMatches,
+            String summary,
+            String model) {
+        Entry entry = entry(attemptId, exerciseId);
+        entry.aiComplexityFingerprint = Objects.requireNonNullElse(fingerprint, "");
+        entry.aiComplexityTime = Objects.requireNonNullElse(time, "");
+        entry.aiComplexitySpace = Objects.requireNonNullElse(space, "");
+        entry.aiComplexityTimeMatches = timeMatches;
+        entry.aiComplexitySpaceMatches = spaceMatches;
+        entry.aiComplexitySummary = Objects.requireNonNullElse(summary, "");
+        entry.aiComplexityModel = Objects.requireNonNullElse(model, "");
+    }
+
+    private static void clearAiComplexity(Entry entry) {
+        entry.aiComplexityFingerprint = "";
+        entry.aiComplexityTime = "";
+        entry.aiComplexitySpace = "";
+        entry.aiComplexityTimeMatches = false;
+        entry.aiComplexitySpaceMatches = false;
+        entry.aiComplexitySummary = "";
+        entry.aiComplexityModel = "";
     }
 
     public String importedAttempt(String legacyRoot, String legacyAttemptId) {

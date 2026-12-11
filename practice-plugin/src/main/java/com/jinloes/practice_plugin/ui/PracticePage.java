@@ -92,7 +92,40 @@ sealed interface PracticePage {
         }
     }
 
-    /** The Results tab state: verdict, timestamps, staleness, raw output, and AI Coach unlock state. */
+    /** AI-derived Big-O time/space complexity for a passing check on the Results tab. */
+    record AiComplexity(
+            String status,
+            String time,
+            String space,
+            boolean timeMatchesTarget,
+            boolean spaceMatchesTarget,
+            String summary,
+            String model,
+            String error) {
+        public AiComplexity {
+            status = Objects.requireNonNullElse(status, "");
+            time = Objects.requireNonNullElse(time, "");
+            space = Objects.requireNonNullElse(space, "");
+            summary = Objects.requireNonNullElse(summary, "");
+            model = Objects.requireNonNullElse(model, "");
+            error = Objects.requireNonNullElse(error, "");
+        }
+
+        static AiComplexity loading(String model) {
+            return new AiComplexity("loading", "", "", false, false, "", model, "");
+        }
+
+        static AiComplexity ready(String time, String space, boolean timeMatchesTarget,
+                                  boolean spaceMatchesTarget, String summary, String model) {
+            return new AiComplexity("ready", time, space, timeMatchesTarget, spaceMatchesTarget, summary, model, "");
+        }
+
+        static AiComplexity error(String message) {
+            return new AiComplexity("error", "", "", false, false, "", "", message);
+        }
+    }
+
+    /** The Results tab state: verdict, timestamps, staleness, raw output, AI Big-O, and AI Coach unlock state. */
     record Results(
             String tone,
             String banner,
@@ -101,7 +134,8 @@ sealed interface PracticePage {
             boolean stale,
             String staleReason,
             boolean askCoachEnabled,
-            String output) implements PracticePage {
+            String output,
+            AiComplexity aiComplexity) implements PracticePage {
         public Results {
             tone = Objects.requireNonNullElse(tone, "idle");
             banner = Objects.requireNonNullElse(banner, "");
@@ -109,6 +143,18 @@ sealed interface PracticePage {
             lastPassedAt = Objects.requireNonNullElse(lastPassedAt, "");
             staleReason = Objects.requireNonNullElse(staleReason, "");
             output = Objects.requireNonNullElse(output, "");
+        }
+
+        Results(
+                String tone,
+                String banner,
+                String checkedAt,
+                String lastPassedAt,
+                boolean stale,
+                String staleReason,
+                boolean askCoachEnabled,
+                String output) {
+            this(tone, banner, checkedAt, lastPassedAt, stale, staleReason, askCoachEnabled, output, null);
         }
 
         @Override

@@ -108,6 +108,17 @@ export type Coach = {
   turns: CoachTurn[];
 };
 
+export type AiComplexity = {
+  status: 'loading' | 'ready' | 'error' | string;
+  time: string;
+  space: string;
+  timeMatchesTarget: boolean;
+  spaceMatchesTarget: boolean;
+  summary: string;
+  model: string;
+  error: string;
+};
+
 export type Results = {
   tone: 'passed' | 'failed' | 'error' | 'running' | 'stale' | 'info' | 'idle' | string;
   banner: string;
@@ -117,6 +128,7 @@ export type Results = {
   staleReason: string;
   askCoachEnabled: boolean;
   output: string;
+  aiComplexity?: AiComplexity | null;
 };
 
 export type Page =
