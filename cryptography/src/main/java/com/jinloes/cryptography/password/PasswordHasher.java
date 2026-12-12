@@ -41,21 +41,61 @@ public final class PasswordHasher {
     }
 
     public boolean verify(char[] password, String encoded) throws GeneralSecurityException {
-        String[] parts = encoded.split("\\$");
-        if (parts.length != 4 || !PREFIX.equals(parts[0])) {
+        if (password == null) {
             return false;
         }
-        Base64.Decoder b64 = Base64.getDecoder();
-        byte[] expected = b64.decode(parts[3]);
-        byte[] actual = pbkdf2(password, b64.decode(parts[2]), Integer.parseInt(parts[1]));
+        ParsedHash parsed = parseEncoded(encoded);
+        if (parsed == null) {
+            return false;
+        }
+        byte[] actual = pbkdf2(password, parsed.salt(), parsed.iterations());
         // Constant-time comparison: a short-circuiting equals leaks how many leading bytes matched.
-        return MessageDigest.isEqual(expected, actual);
+        return MessageDigest.isEqual(parsed.hash(), actual);
     }
 
     /** True when the stored hash used weaker parameters and should be re-hashed after a successful login. */
     public boolean needsRehash(String encoded) {
-        String[] parts = encoded.split("\\$");
-        return parts.length != 4 || !PREFIX.equals(parts[0]) || Integer.parseInt(parts[1]) < iterations;
+        ParsedHash parsed = parseEncoded(encoded);
+        return parsed == null || parsed.iterations() < iterations;
+    }
+
+    private static ParsedHash parseEncoded(String encoded) {
+        if (encoded == null) {
+            return null;
+        }
+        String[] parts = encoded.split("\\$", -1);
+        if (parts.length != 4 || !PREFIX.equals(parts[0])) {
+            return null;
+        }
+        int parsedIterations = parsePositiveIterations(parts[1]);
+        if (parsedIterations < 1) {
+            return null;
+        }
+        byte[] salt;
+        byte[] expected;
+        try {
+            Base64.Decoder b64 = Base64.getDecoder();
+            salt = b64.decode(parts[2]);
+            expected = b64.decode(parts[3]);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+        if (salt.length == 0 || expected.length == 0) {
+            return null;
+        }
+        return new ParsedHash(parsedIterations, salt, expected);
+    }
+
+    private record ParsedHash(int iterations, byte[] salt, byte[] hash) {
+    }
+
+    private static int parsePositiveIterations(String raw) {
+        try {
+            int value = Integer.parseInt(raw);
+            return value > 0 ? value : -1;
+        } catch (NumberFormatException e) {
+            return -1;
+        }
     }
 
     private static byte[] pbkdf2(char[] password, byte[] salt, int iterations) throws GeneralSecurityException {

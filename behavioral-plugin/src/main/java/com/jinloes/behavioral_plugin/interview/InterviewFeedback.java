@@ -7,6 +7,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 import com.jinloes.behavioral_plugin.catalog.QuestionCatalog;
 
 import java.util.ArrayList;
@@ -97,7 +98,7 @@ public record InterviewFeedback(
             List<String> followUps = stringList(obj.get("followUpQuestions"));
             List<String> missed = stringList(obj.get("missedSignals"));
             return new InterviewFeedback(true, verdict, summary, dimensions, followUps, missed, text);
-        } catch (JsonParseException | IllegalStateException exception) {
+        } catch (JsonParseException | IllegalStateException | NumberFormatException exception) {
             return unparsed(text);
         }
     }
@@ -123,8 +124,14 @@ public record InterviewFeedback(
         for (JsonElement item : array) {
             if (item instanceof JsonObject obj) {
                 String name = stringField(obj, "name");
-                int score = obj.has("score") && obj.get("score").isJsonPrimitive()
-                        ? obj.get("score").getAsInt() : 1;
+                int score = 1;
+                if (obj.has("score")) {
+                    JsonElement scoreEl = obj.get("score");
+                    if (!(scoreEl instanceof JsonPrimitive prim) || !prim.isNumber()) {
+                        throw new JsonParseException("Dimension score must be numeric");
+                    }
+                    score = prim.getAsInt();
+                }
                 result.add(new Dimension(name, score, stringList(obj.get("strengths")), stringList(obj.get("gaps"))));
             }
         }

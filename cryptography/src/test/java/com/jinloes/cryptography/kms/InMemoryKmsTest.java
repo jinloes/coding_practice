@@ -142,4 +142,85 @@ class InMemoryKmsTest {
                         tuple("Decrypt", true),
                         tuple("Decrypt", false));
     }
+
+    @Test
+    void concurrentDestroyDoesNotCorruptInFlightDecryptOrEncrypt() throws Exception {
+        byte[] blob = kms.encrypt(keyId, secret, CONTEXT);
+        kms.rotateKey(keyId);
+        java.util.concurrent.CountDownLatch start = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.atomic.AtomicReference<Throwable> failure = new java.util.concurrent.atomic.AtomicReference<>();
+
+        Thread reader = new Thread(() -> {
+            try {
+                start.await();
+                for (int i = 0; i < 50; i++) {
+                    try {
+                        byte[] plain = kms.decrypt(blob, CONTEXT);
+                        assertThat(plain).isEqualTo(secret);
+                    } catch (GeneralSecurityException expectedAfterDestroy) {
+                        assertThat(expectedAfterDestroy.getMessage()).contains("DESTROYED");
+                    }
+                }
+            } catch (Throwable t) {
+                failure.set(t);
+            }
+        });
+        Thread destroyer = new Thread(() -> {
+            try {
+                start.await();
+                kms.destroyVersion(keyId, 1);
+            } catch (Throwable t) {
+                failure.set(t);
+            }
+        });
+        reader.start();
+        destroyer.start();
+        start.countDown();
+        reader.join(5_000);
+        destroyer.join(5_000);
+        assertThat(reader.isAlive()).isFalse();
+        assertThat(destroyer.isAlive()).isFalse();
+        assertThat(failure.get()).isNull();
+
+        String encKeyId = kms.createKey();
+        java.util.concurrent.CountDownLatch encStart = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.atomic.AtomicReference<Throwable> encFailure = new java.util.concurrent.atomic.AtomicReference<>();
+        Thread encryptor = new Thread(() -> {
+            try {
+                encStart.await();
+                for (int i = 0; i < 50; i++) {
+                    try {
+                        byte[] ct = kms.encrypt(encKeyId, secret, CONTEXT);
+                        int headerLen = 1 + Short.BYTES + encKeyId.getBytes(UTF_8).length + Integer.BYTES;
+                        byte[] header = java.util.Arrays.copyOf(ct, headerLen);
+                        byte[] body = java.util.Arrays.copyOfRange(ct, headerLen, ct.length);
+                        byte[] ctx = EncryptionContext.canonicalize(CONTEXT);
+                        byte[] aad = java.nio.ByteBuffer.allocate(header.length + ctx.length).put(header).put(ctx).array();
+                        assertThatThrownBy(() -> new com.jinloes.cryptography.aead.AesGcm(new byte[32]).decrypt(body, aad))
+                                .isInstanceOf(GeneralSecurityException.class);
+                    } catch (IllegalStateException expectedAfterDestroy) {
+                        assertThat(expectedAfterDestroy.getMessage()).contains("DESTROYED");
+                    }
+                }
+            } catch (Throwable t) {
+                encFailure.set(t);
+            }
+        });
+        Thread encDestroyer = new Thread(() -> {
+            try {
+                encStart.await();
+                kms.destroyVersion(encKeyId, 1);
+            } catch (Throwable t) {
+                encFailure.set(t);
+            }
+        });
+        encryptor.start();
+        encDestroyer.start();
+        encStart.countDown();
+        encryptor.join(5_000);
+        encDestroyer.join(5_000);
+        assertThat(encryptor.isAlive()).isFalse();
+        assertThat(encDestroyer.isAlive()).isFalse();
+        assertThat(encFailure.get()).isNull();
+    }
 }

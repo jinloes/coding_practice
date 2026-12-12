@@ -1,13 +1,16 @@
 package com.jinloes.behavioral_plugin.workspace;
 
+import com.intellij.openapi.diagnostic.Logger;
 import com.jinloes.behavioral_plugin.catalog.QuestionCatalog;
 import com.jinloes.behavioral_plugin.interview.InterviewFeedback;
 import com.jinloes.plugin_common.platform.OwnedDirectory;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
@@ -31,6 +34,7 @@ public final class StoryWorkspace {
     public static final String FEEDBACK_DIR = "feedback";
     static final String MARKER = ".behavioral-practice-marker";
 
+    private static final Logger LOG = Logger.getInstance(StoryWorkspace.class);
     private static final DateTimeFormatter ID_TIME =
             DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").withZone(ZoneOffset.UTC);
 
@@ -78,8 +82,9 @@ public final class StoryWorkspace {
             for (Path dir : entries.toList()) {
                 Path story = dir.resolve(STORY_FILE);
                 if (Files.isDirectory(dir) && Files.isRegularFile(story)) {
-                    Instant created = Files.getLastModifiedTime(dir).toInstant();
-                    result.add(new Attempt(dir.getFileName().toString(), dir, story, created));
+                    String id = dir.getFileName().toString();
+                    Instant created = parseCreatedAt(id, dir);
+                    result.add(new Attempt(id, dir, story, created));
                 }
             }
         }
@@ -106,7 +111,19 @@ public final class StoryWorkspace {
         Path feedbackDir = attemptDir(questionId, attemptId).resolve(FEEDBACK_DIR);
         Files.createDirectories(feedbackDir);
         String fileName = ID_TIME.format(Instant.now()) + "-" + UUID.randomUUID().toString().substring(0, 6) + ".json";
-        Files.writeString(feedbackDir.resolve(fileName), stored.toJson(), StandardCharsets.UTF_8);
+        Path target = feedbackDir.resolve(fileName);
+        Path tmp = Files.createTempFile(feedbackDir, ".feedback-", ".tmp");
+        try {
+            Files.writeString(tmp, stored.toJson(), StandardCharsets.UTF_8);
+            try {
+                Files.move(tmp, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException fallback) {
+                Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } catch (IOException | RuntimeException exception) {
+            Files.deleteIfExists(tmp);
+            throw exception;
+        }
     }
 
     public List<InterviewFeedback.Stored> feedbackHistory(String questionId, String attemptId) throws IOException {
@@ -124,9 +141,24 @@ public final class StoryWorkspace {
         }
         List<InterviewFeedback.Stored> history = new ArrayList<>(files.size());
         for (Path file : files) {
-            history.add(InterviewFeedback.Stored.fromJson(Files.readString(file, StandardCharsets.UTF_8)));
+            try {
+                history.add(InterviewFeedback.Stored.fromJson(Files.readString(file, StandardCharsets.UTF_8)));
+            } catch (IOException | RuntimeException exception) {
+                LOG.warn("Skipping unreadable behavioral feedback file " + file, exception);
+            }
         }
         return List.copyOf(history);
+    }
+
+    private static Instant parseCreatedAt(String attemptId, Path dir) throws IOException {
+        if (attemptId.length() >= 15) {
+            try {
+                return ID_TIME.parse(attemptId.substring(0, 15), Instant::from);
+            } catch (RuntimeException ignored) {
+                // Fall back to directory mtime for legacy or custom IDs.
+            }
+        }
+        return Files.getLastModifiedTime(dir).toInstant();
     }
 
     public void deleteAttempt(String questionId, String attemptId) throws IOException {

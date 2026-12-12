@@ -64,9 +64,14 @@ public final class InMemoryKms implements KeyManagementService {
             throw new IllegalArgumentException("plaintext exceeds " + MAX_PLAINTEXT_BYTES + " bytes; use envelope encryption");
         }
         KeyRing ring = ring(keyId);
-        KeyRing.Version primary = ring.primary();
+        KeyRing.VersionSnapshot primary = ring.primarySnapshot();
         byte[] header = header(keyId, primary.number());
-        byte[] body = new AesGcm(primary.material()).encrypt(plaintext, associatedData(header, context));
+        byte[] body;
+        try {
+            body = new AesGcm(primary.material()).encrypt(plaintext, associatedData(header, context));
+        } finally {
+            Arrays.fill(primary.material(), (byte) 0);
+        }
         audit("Encrypt", keyId, primary.number(), context, true);
         return ByteBuffer.allocate(header.length + body.length).put(header).put(body).array();
     }
@@ -96,7 +101,12 @@ public final class InMemoryKms implements KeyManagementService {
                 throw new GeneralSecurityException("decryption failed");
             }
             byte[] material = ring.usableMaterial(versionNumber);
-            byte[] plaintext = new AesGcm(material).decrypt(body, associatedData(header, context));
+            byte[] plaintext;
+            try {
+                plaintext = new AesGcm(material).decrypt(body, associatedData(header, context));
+            } finally {
+                Arrays.fill(material, (byte) 0);
+            }
             audit("Decrypt", keyId, versionNumber, context, true);
             return plaintext;
         } catch (BufferUnderflowException e) {
@@ -185,6 +195,11 @@ public final class InMemoryKms implements KeyManagementService {
             return versions.size();
         }
 
+        synchronized VersionSnapshot primarySnapshot() {
+            Version primary = primary();
+            return new VersionSnapshot(primary.number(), primary.material().clone());
+        }
+
         synchronized Version primary() {
             Version primary = versions.get(primaryIndex);
             if (primary.state() != KeyState.ENABLED) {
@@ -208,7 +223,10 @@ public final class InMemoryKms implements KeyManagementService {
             if (version.state() != KeyState.ENABLED) {
                 throw new GeneralSecurityException("key version " + number + " is " + version.state());
             }
-            return version.material();
+            return version.material().clone();
+        }
+
+        record VersionSnapshot(int number, byte[] material) {
         }
 
         synchronized void setState(int number, KeyState next) {

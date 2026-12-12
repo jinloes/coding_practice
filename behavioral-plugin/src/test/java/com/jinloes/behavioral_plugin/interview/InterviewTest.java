@@ -44,18 +44,46 @@ class InterviewTest {
         Path failScript = tempDir.resolve("fake-copilot-fail.sh");
         Files.writeString(failScript, "#!/bin/sh\necho 'auth error' >&2\nexit 2\n", StandardCharsets.UTF_8);
         assertThat(failScript.toFile().setExecutable(true)).isTrue();
-        assertThatThrownBy(() -> interviewer.review("prompt",
+        assertThatThrownBy(() -> interviewer.review("x".repeat(128 * 1024),
                 new CopilotInterviewer.Settings(failScript.toString(), "gpt-5", 30), () -> false))
                 .isInstanceOf(CopilotInterviewer.InterviewException.class)
-                .hasMessageContaining("exit 2");
+                .hasMessageContaining("exit 2")
+                .hasMessageContaining("auth error");
 
+        Path pidFile = tempDir.resolve("slow.pid");
         Path slowScript = tempDir.resolve("fake-copilot-slow.sh");
-        Files.writeString(slowScript, "#!/bin/sh\nsleep 5\n", StandardCharsets.UTF_8);
+        Files.writeString(slowScript,
+                "#!/bin/sh\necho $$ > '" + pidFile + ".tmp' && mv '" + pidFile + ".tmp' '" + pidFile + "'\nsleep 10\n",
+                StandardCharsets.UTF_8);
         assertThat(slowScript.toFile().setExecutable(true)).isTrue();
         assertThatThrownBy(() -> interviewer.review("prompt",
                 new CopilotInterviewer.Settings(slowScript.toString(), "", 30), () -> true))
                 .isInstanceOf(CopilotInterviewer.InterviewException.class)
                 .hasMessageContaining("cancelled");
+
+        Files.deleteIfExists(pidFile);
+        Thread caller = Thread.currentThread();
+        Thread interrupter = new Thread(() -> {
+            long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(5);
+            while (!Files.isRegularFile(pidFile) && System.nanoTime() < deadline) {
+                Thread.onSpinWait();
+            }
+            caller.interrupt();
+        });
+        interrupter.start();
+        try {
+            assertThatThrownBy(() -> interviewer.review("prompt",
+                    new CopilotInterviewer.Settings(slowScript.toString(), "", 30), () -> false))
+                    .isInstanceOf(CopilotInterviewer.InterviewException.class)
+                    .hasMessageContaining("interrupted");
+            assertThat(Thread.currentThread().isInterrupted()).isTrue();
+        } finally {
+            Thread.interrupted();
+            interrupter.join(2_000);
+        }
+        assertThat(pidFile).isRegularFile();
+        long pid = Long.parseLong(Files.readString(pidFile, StandardCharsets.UTF_8).trim());
+        assertThat(ProcessHandle.of(pid).map(ProcessHandle::isAlive).orElse(false)).isFalse();
 
         assertThatThrownBy(() -> interviewer.resolveExecutable(tempDir.resolve("missing").toString()))
                 .isInstanceOf(CopilotInterviewer.InterviewException.class)
@@ -109,6 +137,12 @@ class InterviewTest {
         assertThat(InterviewFeedback.parse("{broken}").parsed()).isFalse();
         assertThat(InterviewFeedback.parse(
                 "{\"verdict\":\"Hire\",\"dimensions\":\"bad\",\"followUpQuestions\":[{}]}").parsed()).isTrue();
+        assertThat(InterviewFeedback.parse(
+                "{\"verdict\":\"Hire\",\"summary\":\"ok\",\"dimensions\":[{\"name\":\"STAR\",\"score\":\"3/4\"}]}").parsed()).isFalse();
+        assertThat(InterviewFeedback.parse(
+                "{\"verdict\":\"Hire\",\"summary\":\"ok\",\"dimensions\":[{\"name\":\"STAR\",\"score\":true}]}").parsed()).isFalse();
+        assertThat(InterviewFeedback.parse(
+                "{\"verdict\":\"Hire\",\"summary\":\"ok\",\"dimensions\":[{\"name\":\"STAR\",\"score\":NaN}]}").parsed()).isFalse();
         assertThatThrownBy(() -> InterviewFeedback.Stored.fromJson("{}"))
                 .isInstanceOf(IllegalStateException.class);
     }

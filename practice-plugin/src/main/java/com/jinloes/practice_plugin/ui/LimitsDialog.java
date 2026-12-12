@@ -15,9 +15,18 @@ final class LimitsDialog {
     }
 
     static void edit(Project project, ManagedPracticeProgress progress) {
-        JSpinner perTest = new JSpinner(new SpinnerNumberModel(progress.getState().testSeconds, 1, 300, 1));
-        JSpinner perSuite = new JSpinner(new SpinnerNumberModel(progress.getState().suiteSeconds, 1, 1800, 5));
-        JSpinner heap = new JSpinner(new SpinnerNumberModel(progress.getState().heapMb, 64, 2048, 64));
+        int currentTest = Math.clamp(progress.getState().testSeconds,
+                ManagedPracticeProgress.MIN_TEST_SECONDS, ManagedPracticeProgress.MAX_TEST_SECONDS);
+        int currentSuite = Math.clamp(progress.getState().suiteSeconds,
+                ManagedPracticeProgress.MIN_SUITE_SECONDS, ManagedPracticeProgress.MAX_SUITE_SECONDS);
+        int currentHeap = Math.clamp(progress.getState().heapMb,
+                ManagedPracticeProgress.MIN_HEAP_MB, ManagedPracticeProgress.MAX_HEAP_MB);
+        JSpinner perTest = new JSpinner(new SpinnerNumberModel(
+                currentTest, ManagedPracticeProgress.MIN_TEST_SECONDS, ManagedPracticeProgress.MAX_TEST_SECONDS, 1));
+        JSpinner perSuite = new JSpinner(new SpinnerNumberModel(
+                currentSuite, ManagedPracticeProgress.MIN_SUITE_SECONDS, ManagedPracticeProgress.MAX_SUITE_SECONDS, 5));
+        JSpinner heap = new JSpinner(new SpinnerNumberModel(
+                currentHeap, ManagedPracticeProgress.MIN_HEAP_MB, ManagedPracticeProgress.MAX_HEAP_MB, 64));
         JPanel fields = new JPanel(new GridLayout(0, 2, 8, 8));
         fields.add(new JLabel("Seconds per test")); fields.add(perTest);
         fields.add(new JLabel("Seconds per suite")); fields.add(perSuite);

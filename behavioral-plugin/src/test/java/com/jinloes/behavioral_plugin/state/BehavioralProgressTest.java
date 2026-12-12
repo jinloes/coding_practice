@@ -47,12 +47,31 @@ class BehavioralProgressTest {
 
         progress.updateInterviewerSettings(null, null, 0);
         assertThat(progress.timeoutSeconds()).isEqualTo(BehavioralProgress.DEFAULT_TIMEOUT_SECONDS);
+        progress.updateInterviewerSettings("", "", 10);
+        assertThat(progress.timeoutSeconds()).isEqualTo(BehavioralProgress.DEFAULT_TIMEOUT_SECONDS);
+        progress.updateInterviewerSettings("", "", 900);
+        assertThat(progress.timeoutSeconds()).isEqualTo(BehavioralProgress.DEFAULT_TIMEOUT_SECONDS);
         progress.selectQuestion(null);
         assertThat(progress.selectedQuestion()).isEmpty();
+        progress.recordVerdict(null, "Hire");
+        progress.recordVerdict(" ", "Hire");
         progress.recordVerdict("q2", null);
-        assertThat(progress.bestVerdicts().get("q2")).isEmpty();
-        BehavioralProgress.Data state = progress.getState();
-        progress.loadState(state);
-        assertThat(progress.getState()).isSameAs(state);
+        progress.recordVerdict("q2", "");
+        progress.recordVerdict("q2", "Unknown");
+        assertThat(progress.bestVerdicts()).doesNotContainKey("q2");
+
+        BehavioralProgress.Data nullMap = new BehavioralProgress.Data();
+        nullMap.bestVerdicts = null;
+        progress.loadState(nullMap);
+        assertThat(progress.bestVerdicts()).isEmpty();
+
+        BehavioralProgress.Data dirty = new BehavioralProgress.Data();
+        dirty.timeoutSeconds = 5;
+        dirty.bestVerdicts.put("q-bad", "");
+        dirty.bestVerdicts.put("q-good", "Hire");
+        progress.loadState(dirty);
+        assertThat(progress.timeoutSeconds()).isEqualTo(BehavioralProgress.DEFAULT_TIMEOUT_SECONDS);
+        assertThat(progress.bestVerdicts()).containsOnlyKeys("q-good");
+        assertThat(progress.getState()).isSameAs(dirty);
     }
 }

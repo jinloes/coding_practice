@@ -39,6 +39,17 @@ class StoryWorkspaceTest {
                 new InterviewFeedback.Stored(fb, fp2, "gpt-test", "2026-12-11T00:00:00Z", "Principal / Staff+", "initial", ""));
         assertThat(workspace.feedbackHistory(qId, attempt.id())).hasSize(1);
 
+        // Corrupt feedback JSON should be skipped without breaking history loading.
+        Files.writeString(attempt.directory().resolve(StoryWorkspace.FEEDBACK_DIR).resolve("99999999-corrupt.json"),
+                "{not valid json", StandardCharsets.UTF_8);
+        assertThat(workspace.feedbackHistory(qId, attempt.id())).hasSize(1);
+
+        // Saving feedback must not alter attempt creation timestamp or ordering.
+        java.time.Instant originalCreatedAt = workspace.attempts(qId).get(0).createdAt();
+        Files.setLastModifiedTime(attempt.directory(),
+                java.nio.file.attribute.FileTime.from(originalCreatedAt.plusSeconds(3600)));
+        assertThat(workspace.attempts(qId).get(0).createdAt()).isEqualTo(originalCreatedAt);
+
         workspace.deleteAttempt(qId, attempt.id());
         assertThat(workspace.attempts(qId)).isEmpty();
     }

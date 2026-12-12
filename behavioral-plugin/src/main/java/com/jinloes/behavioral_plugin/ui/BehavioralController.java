@@ -5,6 +5,7 @@ import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.fileEditor.FileDocumentManager;
 import com.intellij.openapi.fileEditor.FileEditorManager;
 import com.intellij.openapi.project.Project;
+import com.intellij.openapi.util.Disposer;
 import com.intellij.openapi.vfs.LocalFileSystem;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.jinloes.behavioral_plugin.catalog.QuestionCatalog;
@@ -19,6 +20,7 @@ import com.jinloes.behavioral_plugin.workspace.StoryWorkspace;
 
 import javax.swing.JComponent;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -38,6 +40,8 @@ final class BehavioralController implements Disposable {
     private final BrowserPage page;
     private final AtomicBoolean running = new AtomicBoolean(false);
     private final AtomicBoolean cancelRequested = new AtomicBoolean(false);
+    private volatile boolean disposed;
+    private volatile String activeReviewAttemptId;
     private String lastError = "";
 
     BehavioralController(Project project) {
@@ -47,6 +51,7 @@ final class BehavioralController implements Disposable {
         this.workspace = new StoryWorkspace(Path.of(basePath == null ? System.getProperty("user.home") : basePath));
         this.interviewer = new CopilotInterviewer();
         this.page = new BrowserPage(this::handleRawEvent);
+        Disposer.register(this, page);
         refresh();
     }
 
@@ -125,6 +130,11 @@ final class BehavioralController implements Disposable {
         if (questionId.isEmpty()) {
             return;
         }
+        if (running.get() && attemptId.equals(activeReviewAttemptId)) {
+            lastError = "Cancel or wait for the active review before deleting this story.";
+            refresh();
+            return;
+        }
         try {
             workspace.deleteAttempt(questionId, attemptId);
             progress.clearAttempt(attemptId);
@@ -138,7 +148,7 @@ final class BehavioralController implements Disposable {
     }
 
     private void runReview(String questionId, String attemptId, String followUpAnswers) {
-        if (!QuestionCatalog.exists(questionId) || running.get()) {
+        if (!QuestionCatalog.exists(questionId) || running.get() || disposed || project.isDisposed()) {
             return;
         }
         FileDocumentManager.getInstance().saveAllDocuments();
@@ -147,6 +157,7 @@ final class BehavioralController implements Disposable {
         CopilotInterviewer.Settings settings = new CopilotInterviewer.Settings(
                 progress.cliPath(), progress.model(), progress.timeoutSeconds());
         running.set(true);
+        activeReviewAttemptId = attemptId;
         cancelRequested.set(false);
         refresh();
 
@@ -164,35 +175,64 @@ final class BehavioralController implements Disposable {
                     round = "follow-up";
                 }
                 String prompt = InterviewPrompt.build(question, targetLevel, story, priorFollowUps, followUpAnswers);
-                String raw = interviewer.review(prompt, settings, cancelRequested::get);
+                String raw = interviewer.review(prompt, settings, () -> cancelRequested.get() || disposed || project.isDisposed());
                 InterviewFeedback parsed = InterviewFeedback.parse(raw);
                 InterviewFeedback.Stored stored = new InterviewFeedback.Stored(
                         parsed, fingerprint, settings.model().isBlank() ? "default" : settings.model(),
                         Instant.now().toString(), targetLevel, round, followUpAnswers == null ? "" : followUpAnswers);
-                workspace.saveFeedback(questionId, attemptId, stored);
+                boolean saved = false;
+                if (!disposed && !project.isDisposed() && !cancelRequested.get()
+                        && Files.isDirectory(workspace.attemptDir(questionId, attemptId))) {
+                    workspace.saveFeedback(questionId, attemptId, stored);
+                    saved = true;
+                }
+                boolean finalSaved = saved;
                 ApplicationManager.getApplication().invokeLater(() -> {
-                    progress.recordVerdict(questionId, parsed.verdict());
+                    activeReviewAttemptId = null;
                     running.set(false);
+                    if (disposed || project.isDisposed()) {
+                        return;
+                    }
+                    if (finalSaved && parsed.parsed()) {
+                        progress.recordVerdict(questionId, parsed.verdict());
+                    }
                     refresh();
-                });
+                }, project.getDisposed());
             } catch (Exception exception) {
                 ApplicationManager.getApplication().invokeLater(() -> {
-                    lastError = exception.getMessage() == null ? "Review failed." : exception.getMessage();
+                    activeReviewAttemptId = null;
                     running.set(false);
+                    if (disposed || project.isDisposed()) {
+                        return;
+                    }
+                    lastError = exception.getMessage() == null ? "Review failed." : exception.getMessage();
                     refresh();
-                });
+                }, project.getDisposed());
             }
         });
     }
 
     private void openFile(Path path) {
-        VirtualFile vf = LocalFileSystem.getInstance().refreshAndFindFileByNioFile(path);
-        if (vf != null) {
-            FileEditorManager.getInstance(project).openFile(vf, true);
-        }
+        ApplicationManager.getApplication().executeOnPooledThread(() -> {
+            VirtualFile vf = LocalFileSystem.getInstance().refreshAndFindFileByNioFile(path);
+            ApplicationManager.getApplication().invokeLater(() -> {
+                if (disposed || project.isDisposed()) {
+                    return;
+                }
+                if (vf == null || !vf.isValid()) {
+                    lastError = "Could not open " + path.getFileName() + ".";
+                    refresh();
+                    return;
+                }
+                FileEditorManager.getInstance(project).openFile(vf, true);
+            }, project.getDisposed());
+        });
     }
 
     private void refresh() {
+        if (disposed || project.isDisposed()) {
+            return;
+        }
         String qId = progress.selectedQuestion();
         Question selected = QuestionCatalog.exists(qId) ? QuestionCatalog.find(qId) : null;
         List<PageState.AttemptInfo> attemptInfos = new ArrayList<>();
@@ -222,7 +262,7 @@ final class BehavioralController implements Disposable {
                         reviews.add(new PageState.Review(stored, !currentFp.equals(stored.fingerprint())));
                     }
                 }
-            } catch (IOException exception) {
+            } catch (IOException | IllegalStateException exception) {
                 lastError = "Could not load stories: " + exception.getMessage();
             }
         }
@@ -234,6 +274,7 @@ final class BehavioralController implements Disposable {
 
     @Override
     public void dispose() {
-        page.dispose();
+        disposed = true;
+        cancelRequested.set(true);
     }
 }

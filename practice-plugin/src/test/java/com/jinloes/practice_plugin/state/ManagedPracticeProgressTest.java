@@ -87,6 +87,31 @@ class ManagedPracticeProgressTest {
     }
 
     @Test
+    void loadStateResetsOutOfRangeExecutionLimitsToDefaults() {
+        ManagedPracticeProgress.Data corrupted = new ManagedPracticeProgress.Data();
+        corrupted.testSeconds = 0;
+        corrupted.suiteSeconds = 9999;
+        corrupted.heapMb = 16;
+
+        ManagedPracticeProgress progress = new ManagedPracticeProgress();
+        progress.loadState(corrupted);
+
+        assertThat(progress.getState().testSeconds).isEqualTo(ManagedPracticeProgress.DEFAULT_TEST_SECONDS);
+        assertThat(progress.getState().suiteSeconds).isEqualTo(ManagedPracticeProgress.DEFAULT_SUITE_SECONDS);
+        assertThat(progress.getState().heapMb).isEqualTo(ManagedPracticeProgress.DEFAULT_HEAP_MB);
+
+        ManagedPracticeProgress.Data highCorrupted = new ManagedPracticeProgress.Data();
+        highCorrupted.testSeconds = 500;
+        highCorrupted.suiteSeconds = 0;
+        highCorrupted.heapMb = 4096;
+        progress.loadState(highCorrupted);
+
+        assertThat(progress.getState().testSeconds).isEqualTo(ManagedPracticeProgress.DEFAULT_TEST_SECONDS);
+        assertThat(progress.getState().suiteSeconds).isEqualTo(ManagedPracticeProgress.DEFAULT_SUITE_SECONDS);
+        assertThat(progress.getState().heapMb).isEqualTo(ManagedPracticeProgress.DEFAULT_HEAP_MB);
+    }
+
+    @Test
     void loadStateBackfillsCollectionsForOlderPersistentState() {
         ManagedPracticeProgress progress = new ManagedPracticeProgress();
         ManagedPracticeProgress.Data state = new ManagedPracticeProgress.Data();

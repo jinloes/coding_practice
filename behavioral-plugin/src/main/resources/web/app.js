@@ -7,6 +7,9 @@
   let timerSeconds = 300;
   let timerRunning = false;
   let timerId = null;
+  let timerDisplayEl = null;
+  let timerToggleBtn = null;
+  const followUpDrafts = new Map();
 
   const RECENCY_LABELS = { high: 'Recent', medium: 'Moderate', low: 'Older' };
   const RECENCY_RANK = { high: 0, medium: 1, low: 2 };
@@ -51,6 +54,15 @@
     return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   }
 
+  function updateTimerUi() {
+    if (timerDisplayEl) {
+      timerDisplayEl.textContent = `STAR Timer: ${formatTimer(timerSeconds)}`;
+    }
+    if (timerToggleBtn) {
+      timerToggleBtn.textContent = timerRunning ? 'Pause' : 'Start 5m';
+    }
+  }
+
   function toggleTimer() {
     if (timerRunning) {
       clearInterval(timerId);
@@ -61,23 +73,13 @@
       timerId = setInterval(() => {
         if (timerSeconds > 0) timerSeconds -= 1;
         else { clearInterval(timerId); timerId = null; timerRunning = false; }
-        render();
+        updateTimerUi();
       }, 1000);
     }
-    render();
+    updateTimerUi();
   }
 
-  function render() {
-    const root = document.getElementById('app');
-    if (!root || !state) return;
-    applyTheme(state.theme);
-    root.textContent = '';
-
-    const activeTrack = state.tracks.find((t) => t.id === trackFilter) || null;
-    const activeRecency = activeTrack ? activeTrack.recency : null;
-    const effectiveSort = activeRecency ? sortOrder : 'default';
-
-    const competencies = Array.from(new Set(state.questions.map((q) => q.competency))).sort();
+  function filteredQuestions(activeRecency, effectiveSort) {
     const qLower = query.trim().toLowerCase();
     let filtered = state.questions.filter((q) => {
       if (trackFilter !== 'all' && !q.tracks.includes(trackFilter)) return false;
@@ -92,6 +94,49 @@
         return ra - rb;
       });
     }
+    return filtered;
+  }
+
+  function populateQuestionList(listEl, activeRecency, effectiveSort) {
+    listEl.textContent = '';
+    const filtered = filteredQuestions(activeRecency, effectiveSort);
+    if (filtered.length === 0) {
+      listEl.appendChild(el('div', { className: 'muted', style: 'padding:10px' }, 'No questions match current filters.'));
+      return;
+    }
+    for (const q of filtered) {
+      const levelKey = activeRecency ? activeRecency.levels[q.id] : null;
+      const badges = el('div', { className: 'badges' },
+        levelKey ? el('span', { className: `badge badge-${levelKey}` }, RECENCY_LABELS[levelKey]) : null,
+        q.reviewed ? el('span', { className: 'badge badge-verdict' }, q.verdict || 'Reviewed') : null,
+        el('span', { className: 'badge' }, q.competency)
+      );
+      listEl.appendChild(el('button', {
+        className: `q-item${q.selected ? ' active' : ''}`,
+        onClick: () => send({ type: 'selectQuestion', id: q.id }),
+      },
+        el('div', {},
+          el('div', { className: 'q-title' }, q.title),
+          el('div', { className: 'muted' }, q.summary)
+        ),
+        badges
+      ));
+    }
+  }
+
+  function render() {
+    const root = document.getElementById('app');
+    if (!root || !state) return;
+    applyTheme(state.theme);
+    root.textContent = '';
+    timerDisplayEl = null;
+    timerToggleBtn = null;
+
+    const activeTrack = state.tracks.find((t) => t.id === trackFilter) || null;
+    const activeRecency = activeTrack ? activeTrack.recency : null;
+    const effectiveSort = activeRecency ? sortOrder : 'default';
+
+    const competencies = Array.from(new Set(state.questions.map((q) => q.competency))).sort();
 
     const reviewedCount = state.questions.filter((q) => q.reviewed).length;
     const passingCount = state.questions.filter((q) => q.verdict === 'Strong hire' || q.verdict === 'Hire').length;
@@ -110,10 +155,16 @@
       )
     );
 
+    const list = el('div', { className: 'q-list' });
+    populateQuestionList(list, activeRecency, effectiveSort);
+
     const searchInput = el('input', {
       placeholder: 'Search behavioral prompts or competencies...',
       value: query,
-      onInput: (e) => { query = e.target.value; render(); },
+      onInput: (e) => {
+        query = e.target.value;
+        populateQuestionList(list, activeRecency, effectiveSort);
+      },
     });
 
     const trackSelect = el('select', {
@@ -141,29 +192,6 @@
       el('option', { value: 'recent', selected: effectiveSort === 'recent' }, 'Most recent')
     );
 
-    const list = el('div', { className: 'q-list' },
-      ...(filtered.length === 0
-        ? [el('div', { className: 'muted', style: 'padding:10px' }, 'No questions match current filters.')]
-        : filtered.map((q) => {
-            const levelKey = activeRecency ? activeRecency.levels[q.id] : null;
-            const badges = el('div', { className: 'badges' },
-              levelKey ? el('span', { className: `badge badge-${levelKey}` }, RECENCY_LABELS[levelKey]) : null,
-              q.reviewed ? el('span', { className: 'badge badge-verdict' }, q.verdict || 'Reviewed') : null,
-              el('span', { className: 'badge' }, q.competency)
-            );
-            return el('button', {
-              className: `q-item${q.selected ? ' active' : ''}`,
-              onClick: () => send({ type: 'selectQuestion', id: q.id }),
-            },
-              el('div', {},
-                el('div', { className: 'q-title' }, q.title),
-                el('div', { className: 'muted' }, q.summary)
-              ),
-              badges
-            );
-          }))
-    );
-
     const children = [
       header,
       searchInput,
@@ -186,6 +214,9 @@
           }, ...sel.attempts.map((a) => el('option', { value: a.id, selected: a.id === sel.selectedAttempt }, a.label)))
         : null;
 
+      timerDisplayEl = el('span', { className: 'muted' }, `STAR Timer: ${formatTimer(timerSeconds)}`);
+      timerToggleBtn = el('button', { onClick: toggleTimer }, timerRunning ? 'Pause' : 'Start 5m');
+
       const selectedCard = el('div', { className: 'card stack' },
         el('div', { className: 'row-between' },
           el('h2', {}, sel.title),
@@ -194,9 +225,9 @@
         el('div', {}, sel.prompt),
         el('div', { className: 'row-between' },
           el('div', { className: 'row' },
-            el('span', { className: 'muted' }, `STAR Timer: ${formatTimer(timerSeconds)}`),
-            el('button', { onClick: toggleTimer }, timerRunning ? 'Pause' : 'Start 5m'),
-            el('button', { onClick: () => { timerSeconds = 300; render(); } }, 'Reset')
+            timerDisplayEl,
+            timerToggleBtn,
+            el('button', { onClick: () => { timerSeconds = 300; updateTimerUi(); } }, 'Reset')
           ),
           el('button', { className: 'primary', onClick: () => send({ type: 'newAttempt', id: sel.id }) }, '+ New Story Draft')
         ),
@@ -228,10 +259,11 @@
 
       if (state.reviews.length > 0) {
         const latest = state.reviews[0];
-        let followUpDraft = '';
+        const draftKey = sel.selectedAttempt || '';
         const followUpInput = el('textarea', {
           placeholder: 'Draft your spoken response to the interviewer follow-up questions...',
-          onInput: (e) => { followUpDraft = e.target.value; },
+          value: followUpDrafts.get(draftKey) || '',
+          onInput: (e) => { followUpDrafts.set(draftKey, e.target.value); },
         });
         const fbCard = el('div', { className: 'card stack' },
           el('div', { className: 'row-between' },
@@ -261,7 +293,11 @@
             el('button', {
               className: 'primary',
               disabled: state.running,
-              onClick: () => send({ type: 'submitFollowUp', id: sel.selectedAttempt, answers: followUpDraft }),
+              onClick: () => {
+                const answers = followUpDrafts.get(draftKey) || '';
+                followUpDrafts.delete(draftKey);
+                send({ type: 'submitFollowUp', id: sel.selectedAttempt, answers });
+              },
             }, 'Submit Follow-Up Response')
           ) : null
         );

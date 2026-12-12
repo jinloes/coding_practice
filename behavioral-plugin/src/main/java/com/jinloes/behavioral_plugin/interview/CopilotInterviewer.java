@@ -81,6 +81,7 @@ public final class CopilotInterviewer {
             throw new InterviewException("An interviewer review is already running.");
         }
         Path runDir = null;
+        KillableProcessHandler handler = null;
         try {
             String executable = resolveExecutable(settings.cliPath());
             runDir = runs.resolve("run-" + UUID.randomUUID());
@@ -93,9 +94,9 @@ public final class CopilotInterviewer {
                     .withCharset(StandardCharsets.UTF_8)
                     .withEnvironment(EnvironmentUtil.getEnvironmentMap());
 
-            KillableProcessHandler handler = new KillableProcessHandler(cmd);
-            StringBuilder stdout = new StringBuilder();
-            StringBuilder stderr = new StringBuilder();
+            handler = new KillableProcessHandler(cmd);
+            StringBuffer stdout = new StringBuffer();
+            StringBuffer stderr = new StringBuffer();
             handler.addProcessListener(new ProcessListener() {
                 @Override
                 public void onTextAvailable(ProcessEvent event, Key outputType) {
@@ -108,23 +109,35 @@ public final class CopilotInterviewer {
                 }
             });
             handler.startNotify();
-            try (OutputStream stdin = handler.getProcessInput()) {
-                stdin.write(prompt.getBytes(StandardCharsets.UTF_8));
-                stdin.flush();
-            }
+            OutputStream processInput = handler.getProcessInput();
+            Thread stdinWriter = new Thread(() -> {
+                try (OutputStream stdin = processInput) {
+                    stdin.write(prompt.getBytes(StandardCharsets.UTF_8));
+                    stdin.flush();
+                } catch (IOException ignored) {
+                    // Process may exit early (for example auth error); exit code/stderr reports the cause.
+                }
+            }, "behavioral-copilot-stdin");
+            stdinWriter.setDaemon(true);
+            stdinWriter.start();
 
             long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(Math.max(10, settings.timeoutSeconds()));
             while (!handler.isProcessTerminated()) {
+                if (Thread.currentThread().isInterrupted()) {
+                    terminate(handler);
+                    throw new InterviewException("Review interrupted.");
+                }
                 if (cancelled.getAsBoolean()) {
-                    handler.getProcess().destroyForcibly();
+                    terminate(handler);
                     throw new InterviewException("Review cancelled.");
                 }
                 if (System.nanoTime() > deadline) {
-                    handler.getProcess().destroyForcibly();
+                    terminate(handler);
                     throw new InterviewException("Copilot CLI timed out after " + settings.timeoutSeconds() + "s.");
                 }
                 Thread.sleep(pollMillis);
             }
+            handler.waitFor(2_000);
             Integer exitCode = handler.getExitCode();
             if (exitCode == null || exitCode != 0) {
                 String err = stderr.toString().strip();
@@ -136,8 +149,10 @@ public final class CopilotInterviewer {
             throw new InterviewException("Could not run Copilot CLI: " + exception.getMessage());
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
+            terminate(handler);
             throw new InterviewException("Review interrupted.");
         } finally {
+            terminate(handler);
             RUNNING.set(false);
             if (runDir != null) {
                 try {
@@ -145,6 +160,23 @@ public final class CopilotInterviewer {
                 } catch (IOException ignored) {
                     // Best-effort cleanup of temp run directory.
                 }
+            }
+        }
+    }
+
+    private static void terminate(KillableProcessHandler handler) {
+        if (handler == null || handler.isProcessTerminated()) {
+            return;
+        }
+        Process process = handler.getProcess();
+        process.descendants().forEach(ProcessHandle::destroyForcibly);
+        process.destroyForcibly();
+        boolean wasInterrupted = Thread.interrupted();
+        try {
+            handler.waitFor(2_000);
+        } finally {
+            if (wasInterrupted) {
+                Thread.currentThread().interrupt();
             }
         }
     }

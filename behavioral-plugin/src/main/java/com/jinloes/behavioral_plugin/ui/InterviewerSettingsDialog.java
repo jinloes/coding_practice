@@ -22,7 +22,10 @@ final class InterviewerSettingsDialog extends DialogWrapper {
         this.progress = progress;
         this.cliPathField = new JBTextField(progress.cliPath());
         this.modelField = new JBTextField(progress.model());
-        this.timeoutSpinner = new JSpinner(new SpinnerNumberModel(progress.timeoutSeconds(), 15, 600, 15));
+        int currentTimeout = Math.clamp(progress.timeoutSeconds(),
+                BehavioralProgress.MIN_TIMEOUT_SECONDS, BehavioralProgress.MAX_TIMEOUT_SECONDS);
+        this.timeoutSpinner = new JSpinner(new SpinnerNumberModel(
+                currentTimeout, BehavioralProgress.MIN_TIMEOUT_SECONDS, BehavioralProgress.MAX_TIMEOUT_SECONDS, 15));
         setTitle("Behavioral Interviewer Settings");
         init();
     }

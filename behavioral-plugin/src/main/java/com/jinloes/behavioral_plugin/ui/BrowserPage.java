@@ -18,31 +18,42 @@ final class BrowserPage implements Disposable {
     private final JBCefBrowser browser;
     private final JBCefJSQuery query;
     private boolean loaded;
+    private volatile boolean disposed;
     private String pendingStateJson;
 
     BrowserPage(Consumer<String> onEvent) {
         this.browser = new JBCefBrowser();
         this.query = JBCefJSQuery.create((JBCefBrowserBase) browser);
         query.addHandler(payload -> {
-            ApplicationManager.getApplication().invokeLater(() -> onEvent.accept(payload));
+            ApplicationManager.getApplication().invokeLater(() -> {
+                if (!disposed) {
+                    onEvent.accept(payload);
+                }
+            });
             return null;
         });
         browser.getJBCefClient().addRequestHandler(new WebAssetHandler(() ->
-                ApplicationManager.getApplication().invokeLater(() -> browser.loadURL(WebAssets.INDEX_URL))),
+                ApplicationManager.getApplication().invokeLater(() -> {
+                    if (!disposed) {
+                        browser.loadURL(WebAssets.INDEX_URL);
+                    }
+                })),
                 browser.getCefBrowser());
         browser.getJBCefClient().addLifeSpanHandler(new WebAssetHandler.Popups(), browser.getCefBrowser());
         browser.getJBCefClient().addLoadHandler(new CefLoadHandlerAdapter() {
             @Override
             public void onLoadEnd(CefBrowser cefBrowser, CefFrame frame, int httpStatusCode) {
-                if (!frame.isMain()) {
+                if (!frame.isMain() || disposed) {
                     return;
                 }
                 String bridge = "window.behavioralSend = function(msg) { " + query.inject("msg") + " };";
                 cefBrowser.executeJavaScript(bridge, cefBrowser.getURL(), 0);
                 ApplicationManager.getApplication().invokeLater(() -> {
-                    loaded = true;
-                    if (pendingStateJson != null) {
-                        push(pendingStateJson);
+                    if (!disposed) {
+                        loaded = true;
+                        if (pendingStateJson != null) {
+                            push(pendingStateJson);
+                        }
                     }
                 });
             }
@@ -57,6 +68,9 @@ final class BrowserPage implements Disposable {
     }
 
     void render(String stateJson) {
+        if (disposed) {
+            return;
+        }
         pendingStateJson = stateJson;
         if (loaded) {
             push(stateJson);
@@ -64,6 +78,9 @@ final class BrowserPage implements Disposable {
     }
 
     private void push(String stateJson) {
+        if (disposed) {
+            return;
+        }
         browser.getCefBrowser().executeJavaScript(
                 "if (window.behavioralRender) { window.behavioralRender(" + stateJson + "); }",
                 browser.getCefBrowser().getURL(), 0);
@@ -71,5 +88,6 @@ final class BrowserPage implements Disposable {
 
     @Override
     public void dispose() {
+        disposed = true;
     }
 }

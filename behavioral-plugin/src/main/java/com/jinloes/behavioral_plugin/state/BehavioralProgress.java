@@ -18,6 +18,8 @@ import java.util.Map;
 @State(name = "BehavioralPracticeProgress", storages = @Storage("behavioral-practice.xml"))
 public final class BehavioralProgress implements PersistentStateComponent<BehavioralProgress.Data> {
     public static final int DEFAULT_TIMEOUT_SECONDS = 120;
+    public static final int MIN_TIMEOUT_SECONDS = 15;
+    public static final int MAX_TIMEOUT_SECONDS = 600;
 
     public static final class Data {
         public String selectedQuestion = "";
@@ -44,6 +46,16 @@ public final class BehavioralProgress implements PersistentStateComponent<Behavi
 
     @Override
     public void loadState(@NotNull Data state) {
+        if (state.bestVerdicts == null) {
+            state.bestVerdicts = new LinkedHashMap<>();
+        } else {
+            state.bestVerdicts.entrySet().removeIf(
+                    entry -> entry.getKey() == null || entry.getKey().isBlank()
+                            || entry.getValue() == null || !QuestionCatalog.VERDICTS.contains(entry.getValue()));
+        }
+        if (state.timeoutSeconds < MIN_TIMEOUT_SECONDS || state.timeoutSeconds > MAX_TIMEOUT_SECONDS) {
+            state.timeoutSeconds = DEFAULT_TIMEOUT_SECONDS;
+        }
         this.data = state;
     }
 
@@ -103,9 +115,13 @@ public final class BehavioralProgress implements PersistentStateComponent<Behavi
     }
 
     public void recordVerdict(String questionId, String verdict) {
+        if (questionId == null || questionId.isBlank()
+                || verdict == null || !QuestionCatalog.VERDICTS.contains(verdict)) {
+            return;
+        }
         String existing = data.bestVerdicts.get(questionId);
         if (existing == null || QuestionCatalog.verdictRank(verdict) < QuestionCatalog.verdictRank(existing)) {
-            data.bestVerdicts.put(questionId, verdict == null ? "" : verdict);
+            data.bestVerdicts.put(questionId, verdict);
         }
     }
 
@@ -123,12 +139,14 @@ public final class BehavioralProgress implements PersistentStateComponent<Behavi
     }
 
     public int timeoutSeconds() {
-        return data.timeoutSeconds > 0 ? data.timeoutSeconds : DEFAULT_TIMEOUT_SECONDS;
+        return data.timeoutSeconds >= MIN_TIMEOUT_SECONDS && data.timeoutSeconds <= MAX_TIMEOUT_SECONDS
+                ? data.timeoutSeconds : DEFAULT_TIMEOUT_SECONDS;
     }
 
     public void updateInterviewerSettings(String cliPath, String model, int timeoutSeconds) {
         data.cliPath = cliPath == null ? "" : cliPath.strip();
         data.model = model == null ? "" : model.strip();
-        data.timeoutSeconds = timeoutSeconds > 0 ? timeoutSeconds : DEFAULT_TIMEOUT_SECONDS;
+        data.timeoutSeconds = timeoutSeconds >= MIN_TIMEOUT_SECONDS && timeoutSeconds <= MAX_TIMEOUT_SECONDS
+                ? timeoutSeconds : DEFAULT_TIMEOUT_SECONDS;
     }
 }

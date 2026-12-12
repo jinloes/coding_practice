@@ -22,8 +22,14 @@ import java.util.stream.Collectors;
         value = "algorithm-practice-managed.xml", roamingType = RoamingType.DISABLED))
 public final class ManagedPracticeProgress implements PersistentStateComponent<ManagedPracticeProgress.Data> {
     public static final int DEFAULT_TEST_SECONDS = 5;
+    public static final int MIN_TEST_SECONDS = 1;
+    public static final int MAX_TEST_SECONDS = 300;
     public static final int DEFAULT_SUITE_SECONDS = 60;
+    public static final int MIN_SUITE_SECONDS = 1;
+    public static final int MAX_SUITE_SECONDS = 1800;
     public static final int DEFAULT_HEAP_MB = 256;
+    public static final int MIN_HEAP_MB = 64;
+    public static final int MAX_HEAP_MB = 2048;
     public static final int DEFAULT_COACH_TIMEOUT_SECONDS = 120;
     public static final int MIN_COACH_TIMEOUT_SECONDS = 15;
     public static final int MAX_COACH_TIMEOUT_SECONDS = 600;
@@ -110,6 +116,15 @@ public final class ManagedPracticeProgress implements PersistentStateComponent<M
         }
         if (!validCoachTimeout(state.coachTimeoutSeconds)) {
             state.coachTimeoutSeconds = DEFAULT_COACH_TIMEOUT_SECONDS;
+        }
+        if (state.testSeconds < MIN_TEST_SECONDS || state.testSeconds > MAX_TEST_SECONDS) {
+            state.testSeconds = DEFAULT_TEST_SECONDS;
+        }
+        if (state.suiteSeconds < MIN_SUITE_SECONDS || state.suiteSeconds > MAX_SUITE_SECONDS) {
+            state.suiteSeconds = DEFAULT_SUITE_SECONDS;
+        }
+        if (state.heapMb < MIN_HEAP_MB || state.heapMb > MAX_HEAP_MB) {
+            state.heapMb = DEFAULT_HEAP_MB;
         }
         for (Entry entry : state.attempts.values()) {
             if (entry.coachHistory == null) {
