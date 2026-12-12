@@ -51,6 +51,7 @@ export function renderSample(): void {
         title: 'Core Infrastructure Foundations',
         summary: 'Storage engines, caching, ID generation, and rate limiting.',
         problemIds: ['url-shortener', 'rate-limiter'],
+        recency: null,
       },
     ],
     guides: [

@@ -1,0 +1,21 @@
+{
+  "id": "llm-inference-gateway",
+  "title": "Multi-Tenant LLM Inference Gateway & Model Router",
+  "difficulty": "Hard",
+  "summary": "Route, rate-limit, cache, and fail over streaming LLM requests across global GPU deployments.",
+  "statement": "Design a multi-tenant AI inference gateway that sits between enterprise applications and fleets of hosted foundation models across multiple cloud regions.\n\n## Functional requirements\n- Applications call a unified API supporting both non-streaming and Server-Sent Events (SSE) token streaming.\n- Enforce per-tenant quotas on both requests per minute (RPM) and tokens per minute (TPM), where output token count is only known after generation finishes.\n- Support provisioned dedicated capacity (guaranteed throughput) with automatic spillover to shared pay-as-you-go pools and cross-region failover when a region is overloaded or degraded.\n- Run synchronous/streaming input and output safety filters, optional semantic response caching, and per-tenant cost attribution.\n\n## Scale to assume\n- 50,000 enterprise tenants generating 300,000 requests per second globally across 20 regions.\n- Streaming responses last 2 to 60 seconds with time-to-first-token (TTFT) overhead from the gateway under 30 ms.\n- Strict tenant data isolation: prompts and cached responses must never cross tenant boundaries.",
+  "hints": [
+    "Token-based rate limiting is two-phase: reserve estimated input + max output tokens before dispatching to a GPU backend, then reconcile actual prompt + completion tokens once the stream finishes.",
+    "Keep the gateway stateless and event-driven (non-blocking I/O) to hold millions of concurrent long-lived SSE connections while routing via health-aware, queue-depth-aware load balancing.",
+    "Design multi-region failover with priority tiers (provisioned capacity -> local shared -> remote region within data-residency bounds), circuit breakers on TTFT/5xx spikes, and tenant-scoped semantic cache keys."
+  ],
+  "expectations": [
+    "Designs a non-blocking, streaming-capable proxy architecture that minimizes TTFT overhead while holding millions of concurrent SSE connections.",
+    "Implements two-phase TPM accounting (pre-request reservation using estimated tokens plus post-stream reconciliation of actual tokens) alongside RPM limits.",
+    "Routes traffic across provisioned tenant capacity, shared regional pools, and cross-region failover while respecting data-residency boundaries.",
+    "Integrates input and incremental output content-safety checks without stalling the entire stream until completion.",
+    "Scopes any semantic or prefix caching strictly per tenant (and model/version/temperature) to prevent cross-tenant data leakage.",
+    "Uses backend queue-depth / KV-cache pressure signals and circuit breakers rather than naive round-robin load balancing.",
+    "Emits accurate per-tenant usage metering and distributed traces asynchronously so billing never blocks the hot inference path."
+  ]
+}

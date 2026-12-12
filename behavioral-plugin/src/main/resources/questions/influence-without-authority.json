@@ -1,0 +1,25 @@
+{
+  "id": "influence-without-authority",
+  "title": "Influencing Across Organizations Without Direct Authority",
+  "competency": "Collaboration",
+  "level": "Principal",
+  "summary": "Align multiple independent teams around a shared technical direction when none of them report to you.",
+  "prompt": "Tell me about a time you drove an architectural or operational initiative across multiple teams that did not report to you. How did you build consensus, handle holdouts, and sustain execution?",
+  "hints": [
+    "Show how you earned credibility through data, prototypes, and solving real pain for the partner teams—not just writing a mandate doc.",
+    "Explain how you navigated a skeptical stakeholder or competing roadmap.",
+    "Describe the lightweight governance or shared metrics that kept teams aligned after kickoff."
+  ],
+  "followUps": [
+    "What did you change in your proposal based on partner feedback?",
+    "What happened with the team that was slowest to adopt?",
+    "How did you balance consensus-building with making timely progress?"
+  ],
+  "signals": [
+    "Understands partner incentives and frames proposals in terms of shared value.",
+    "Uses concrete artifacts (data, prototypes, migration paths) to lower adoption friction.",
+    "Incorporates dissenting feedback genuinely rather than bulldozing.",
+    "Establishes clear accountability and metrics across org boundaries.",
+    "Demonstrates Principal-level organizational leverage."
+  ]
+}

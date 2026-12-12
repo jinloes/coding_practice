@@ -1,0 +1,25 @@
+{
+  "id": "lead-through-ambiguity",
+  "title": "Making Forward Progress Under Deep Ambiguity",
+  "competency": "Adaptability",
+  "level": "Principal",
+  "summary": "Turn an underspecified, ambiguous problem space into a crisp architecture, staged roadmap, and aligned execution.",
+  "prompt": "Tell me about a time you took on an ambiguous, ill-defined problem with no clear blueprint. How did you structure the problem, make reversible vs. irreversible decisions, and drive forward progress?",
+  "hints": [
+    "Explain what was genuinely unknown (requirements, market, technology maturity, or org ownership).",
+    "Show how you reduced uncertainty incrementally (prototypes, RFCs, customer discovery, measurable milestones) rather than waiting for certainty.",
+    "Call out the hardest decision you had to make with incomplete data."
+  ],
+  "followUps": [
+    "Which assumptions turned out to be wrong, and how quickly did you detect and pivot?",
+    "How did you keep the team energized while requirements were still moving?",
+    "How did you decide what was a one-way door versus a two-way door?"
+  ],
+  "signals": [
+    "Structures ambiguity into clear hypotheses, risks, and staged milestones.",
+    "Distinguishes reversible experiments from high-commitment architectural bets.",
+    "Creates clarity for others (RFCs, prototypes, crisp success criteria).",
+    "Adapts cleanly when assumptions break without thrashing the team.",
+    "Delivers measurable progress and durable direction."
+  ]
+}

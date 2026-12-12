@@ -34,3 +34,7 @@ practice-plugin/web/node_modules/
 !system-design-plugin/gradle/
 system-design-plugin/.intellijPlatform/
 system-design-plugin/web/node_modules/
+!behavioral-plugin/gradlew
+!behavioral-plugin/gradlew.bat
+!behavioral-plugin/gradle/
+behavioral-plugin/.intellijPlatform/

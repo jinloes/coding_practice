@@ -10,6 +10,8 @@
     "key-value-store",
     "social-graph-search",
     "multi-tenant-crm-search",
-    "search-autocomplete"
+    "search-autocomplete",
+    "enterprise-rag-search",
+    "ai-evaluation-platform"
   ]
 }

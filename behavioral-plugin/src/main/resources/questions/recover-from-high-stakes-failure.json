@@ -1,0 +1,25 @@
+{
+  "id": "recover-from-high-stakes-failure",
+  "title": "Recovering From a Significant Mistake or Failure",
+  "competency": "Growth Mindset",
+  "level": "Principal",
+  "summary": "Own a genuine technical or leadership failure, mitigate the blast radius, and turn it into lasting growth.",
+  "prompt": "Tell me about a time you made a significant technical or judgment mistake that caused real impact. How did you own it, recover from it, and what changed in how you work afterward?",
+  "hints": [
+    "Choose a real failure with real stakes — not a humblebrag disguised as a mistake.",
+    "Own your decision directly without deflecting onto teammates, reviewers, or ambiguous requirements.",
+    "Show how you converted the lesson into a repeatable habit, design check, or org-level safeguard."
+  ],
+  "followUps": [
+    "How did you communicate the mistake to stakeholders and your team?",
+    "How did you prevent the postmortem from becoming blame-oriented?",
+    "Give an example of a later decision where that lesson visibly changed your approach."
+  ],
+  "signals": [
+    "Selects a genuine, substantive mistake proportional to Principal/Senior scope.",
+    "Takes clear personal accountability without excuses or blame-shifting.",
+    "Focuses quickly on customer mitigation and transparent communication.",
+    "Demonstrates concrete behavioral or systemic change afterward.",
+    "Models psychological safety and growth mindset for the broader team."
+  ]
+}

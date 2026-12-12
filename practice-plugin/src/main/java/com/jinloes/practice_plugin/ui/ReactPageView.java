@@ -46,6 +46,7 @@ final class ReactPageView implements PageView {
     private PracticePage shown;
     private boolean loaded;
     private boolean disposed;
+    private int loadGeneration;
     private double lastScale = Double.NaN;
 
     ReactPageView(Disposable parent, Consumer<PageEvent> events) {
@@ -133,7 +134,11 @@ final class ReactPageView implements PageView {
                 push();
             }
         });
-        browser.loadHTML(Html.PAGE);
+        browser.loadHTML(Html.PAGE, nextPageUrl());
+    }
+
+    private String nextPageUrl() {
+        return "https://practice-plugin.local/page-" + (++loadGeneration) + ".html";
     }
 
     @Override
@@ -162,7 +167,7 @@ final class ReactPageView implements PageView {
         loaded = false;
         lastScale = Double.NaN;
         resyncDisplay();
-        browser.loadHTML(Html.PAGE);
+        browser.loadHTML(Html.PAGE, nextPageUrl());
     }
 
     private void syncScreenScale(boolean force) {
@@ -192,7 +197,7 @@ final class ReactPageView implements PageView {
         JComponent comp = browser.getComponent();
         CefBrowser cef = browser.getCefBrowser();
         cef.notifyScreenInfoChanged();
-        cef.wasResized(Math.max(0, comp.getWidth()), Math.max(0, comp.getHeight()));
+        cef.wasResized(0, 0);
         comp.revalidate();
         comp.repaint();
         if (loaded) {
@@ -207,7 +212,7 @@ final class ReactPageView implements PageView {
         resetZoom();
         String state = PageJson.toJson(shown, PageJson.Theme.current());
         CefBrowser cef = browser.getCefBrowser();
-        cef.executeJavaScript("window.practiceRender(" + state + ");", cef.getURL(), 0);
+        cef.executeJavaScript("if (window.practiceRender) { window.practiceRender(" + state + "); }", cef.getURL(), 0);
     }
 
     private void resetZoom() {

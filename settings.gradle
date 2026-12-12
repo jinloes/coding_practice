@@ -5,3 +5,4 @@ include ":regex", ":concurrency", ":reflection", ":cryptography", ":system-desig
 includeBuild("plugin-common")
 includeBuild("practice-plugin")
 includeBuild("system-design-plugin")
+includeBuild("behavioral-plugin")

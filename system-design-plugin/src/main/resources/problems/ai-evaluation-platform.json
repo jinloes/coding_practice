@@ -1,0 +1,20 @@
+{
+  "id": "ai-evaluation-platform",
+  "title": "Continuous AI Evaluation & Experimentation Platform",
+  "difficulty": "Medium",
+  "summary": "Run offline benchmarks and online A/B evaluations to gate prompt, model, and agent rollouts.",
+  "statement": "Design an evaluation and experimentation platform that lets product teams benchmark LLM prompts, model versions, and agent workflows before and after production rollout.\n\n## Functional requirements\n- Teams register versioned golden datasets and run batch evaluation suites comparing candidate models or prompts using deterministic checks and LLM-as-a-judge graders.\n- CI/CD pipelines can block a rollout if quality, safety, latency, or token-cost regressions exceed configured thresholds.\n- Online shadow traffic and A/B experiments capture live user feedback, latency, and cost metrics by variant.\n- Engineers can inspect side-by-side diffs of failed test cases and trace inputs, tool calls, and grader rationales.\n\n## Scale to assume\n- 5,000 engineering teams running 50,000 evaluation jobs per day (up to 100,000 test cases per job).\n- 10 million online inference traces ingested per hour for sampled quality scoring.\n- Results for a 10,000-case evaluation suite should complete within 10 minutes.",
+  "hints": [
+    "Treat batch evaluation as a fan-out/fan-in distributed job: partition dataset rows into shards, rate-limit calls against downstream model endpoints, and checkpoint progress so partial failures resume cleanly.",
+    "Separate immutable dataset/run artifacts (object storage + metadata DB) from high-volume trace analytics (columnar or OLAP store) so side-by-side diffing and slice-by-slice aggregation both stay fast.",
+    "Address grader non-determinism and calibration: pin model versions/seeds, run multi-sample consensus or human calibration sets, and compute statistically valid confidence intervals before gating deploys."
+  ],
+  "expectations": [
+    "Models versioned datasets, evaluation specs, candidate configs, runs, and per-case results with full reproducibility.",
+    "Uses a sharded async worker pool with per-endpoint rate limiting, retries, and checkpointing to finish 10k-case runs in minutes without overwhelming inference backends.",
+    "Combines deterministic evaluators (exact match, schema, safety rules) with calibrated LLM-as-a-judge graders and explains how to control judge variance and bias.",
+    "Supports both offline CI gating (regression thresholds across quality, latency, and cost) and online shadow/A-B evaluation with traffic splitting.",
+    "Separates large prompt/output blobs in object storage from indexed metrics and sliceable dimensions in an analytical store.",
+    "Prevents data leakage between golden test sets and training/prompt-tuning data, and handles PII redaction in sampled online traces."
+  ]
+}

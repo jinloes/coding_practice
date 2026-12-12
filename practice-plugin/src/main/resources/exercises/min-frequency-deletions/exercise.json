@@ -1,0 +1,39 @@
+{
+  "id": "min-frequency-deletions",
+  "title": "Minimum Deletions for Unique Frequencies",
+  "topics": [
+    "Greedy",
+    "Strings",
+    "Hash Maps"
+  ],
+  "difficulty": "Medium",
+  "statement": "Given a string of lowercase ASCII letters, determine the minimum number of character deletions needed so that every remaining distinct character appears a unique number of times.\n\nContract\n- `minDeletions(s)` returns the minimum number of deletions required so no two remaining characters share the same positive frequency.\n- Characters reduced to frequency `0` are removed completely and do not conflict with each other.\n- Return `0` for the empty string.\n- Throw `IllegalArgumentException` if `s` is `null` or contains any character outside `'a'`..`'z'`.\n\nExamples\n1. Input: `\"aab\"`\n   Output: `0` (frequencies are `a:2, b:1`, already unique)\n2. Input: `\"aaabbbcc\"`\n   Output: `2` (frequencies `3, 3, 2` can become `3, 2, 1` or `3, 2, 0`)\n3. Input: `\"ceabaacb\"`\n   Output: `2` (frequencies `a:3, b:2, c:2, e:1` can become `3, 2, 1, 0`)",
+  "examples": [
+    {
+      "input": "aab",
+      "output": "0"
+    },
+    {
+      "input": "aaabbbcc",
+      "output": "2"
+    },
+    {
+      "input": "ceabaacb",
+      "output": "2"
+    }
+  ],
+  "hints": [
+    "Only the multiset of character counts matters, not the order of characters in the string.",
+    "Since there are at most 26 lowercase letters, count each letter's frequency and sort the 26 counts in descending order. Each count must be strictly smaller than the previous kept count (or reduced to 0).",
+    "Walk counts from largest to smallest while tracking maxAllowed = max(0, previousKept - 1). If count > maxAllowed, delete (count - maxAllowed) characters and keep maxAllowed. Intended complexity: O(n) time and O(1) extra space (fixed 26-letter alphabet)."
+  ],
+  "similar": [
+    "sort-chars-by-frequency",
+    "reorganize-adjacent-characters",
+    "longest-diverse-string"
+  ],
+  "inputSyntax": "Input: a lowercase ASCII string, for example: aaabbbcc",
+  "sampleInput": "aaabbbcc",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(1)"
+}

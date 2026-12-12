@@ -1,0 +1,28 @@
+{
+  "id": "microsoft",
+  "title": "Microsoft & CoreAI",
+  "summary": "Approximate hand-curated system design problems reflecting Microsoft, Azure, M365, and CoreAI platform patterns (not an official question list).",
+  "problemIds": [
+    "url-shortener",
+    "feature-flag-service",
+    "rate-limiter",
+    "notification-service",
+    "distributed-cache",
+    "cloud-file-storage",
+    "metrics-monitoring",
+    "audit-log-pipeline",
+    "cicd-build-pipeline",
+    "cloud-secrets-vault",
+    "ai-evaluation-platform",
+    "chat-messaging",
+    "key-value-store",
+    "ticket-booking",
+    "distributed-job-scheduler",
+    "collaborative-document-editor",
+    "multi-tenant-crm-search",
+    "hierarchical-permissions",
+    "llm-inference-gateway",
+    "ai-agent-orchestrator",
+    "enterprise-rag-search"
+  ]
+}

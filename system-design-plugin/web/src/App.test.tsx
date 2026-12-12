@@ -49,12 +49,14 @@ function makeState(overrides: Partial<PageState> = {}): PageState {
         title: 'Core Infrastructure Foundations',
         summary: 'Storage, caching, and rate limiting.',
         problemIds: ['url-shortener'],
+        recency: null,
       },
       {
         id: 'realtime-and-social',
         title: 'Real-Time & High-Fanout Systems',
         summary: 'Live fan-out and feeds.',
         problemIds: ['news-feed'],
+        recency: null,
       },
     ],
     guides: [
@@ -114,6 +116,7 @@ describe('App and InterviewTimer', () => {
 
   beforeEach(() => {
     sent.length = 0;
+    Element.prototype.scrollIntoView = vi.fn();
     window.designSend = vi.fn((raw: string) => {
       sent.push(JSON.parse(raw));
     });
@@ -357,5 +360,76 @@ describe('App and InterviewTimer', () => {
 
     await user.click(screen.getByRole('button', { name: 'Scaling Reads, Writes & Hot Keys' }));
     expect(screen.getByRole('heading', { name: 'Scaling Reads, Writes & Hot Keys' })).toBeInTheDocument();
+  });
+
+  it('shows recency badges and sorts by Most recent when a track has recency ratings', async () => {
+    const user = userEvent.setup();
+    renderDom(<App />);
+    act(() =>
+      renderBridge(
+        makeState({
+          tracks: [
+            {
+              id: 'microsoft',
+              title: 'Microsoft & CoreAI',
+              summary: 'Microsoft system design patterns.',
+              problemIds: ['url-shortener', 'news-feed'],
+              recency: {
+                updatedAt: '2026-12-11',
+                note: 'Approximate study signal.',
+                levels: {
+                  'url-shortener': 'low',
+                  'news-feed': 'high',
+                },
+              },
+            },
+          ],
+          problems: [
+            {
+              id: 'url-shortener',
+              title: 'Link Shortening Service',
+              difficulty: 'Easy',
+              summary: 'Turn long links into short codes.',
+              tracks: ['microsoft'],
+              reviewed: false,
+              verdict: '',
+              selected: false,
+            },
+            {
+              id: 'news-feed',
+              title: 'Social News Feed',
+              difficulty: 'Hard',
+              summary: 'Ranked home feed at scale.',
+              tracks: ['microsoft'],
+              reviewed: false,
+              verdict: '',
+              selected: false,
+            },
+          ],
+        }),
+      ),
+    );
+
+    const sortInput = screen.getByDisplayValue('Default order');
+    expect(sortInput).toBeDisabled();
+
+    await user.click(screen.getByDisplayValue('All tracks'));
+    await user.click(screen.getByText('Microsoft & CoreAI'));
+
+    expect(sortInput).toBeEnabled();
+    expect(screen.getByLabelText('Track recency note')).toHaveTextContent('Approximate study signal.');
+    expect(screen.getByLabelText('Recency: Recent')).toBeInTheDocument();
+    expect(screen.getByLabelText('Recency: Older')).toBeInTheDocument();
+
+    const beforeSort = screen.getAllByRole('listitem').map((el) => el.textContent);
+    expect(beforeSort[0]).toContain('Link Shortening Service');
+    expect(beforeSort[1]).toContain('Social News Feed');
+
+    await user.click(sortInput);
+    await user.click(screen.getByText('Most recent'));
+
+    const afterSort = screen.getAllByRole('listitem').map((el) => el.textContent);
+    expect(afterSort[0]).toContain('Social News Feed');
+    expect(afterSort[1]).toContain('Link Shortening Service');
   });
 });

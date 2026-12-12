@@ -1,0 +1,14 @@
+{
+  "id": "principal-leadership",
+  "title": "Principal / Staff+ Scope & Influence",
+  "summary": "Multi-team ambiguity, technical strategy, organizational leverage, and raising the engineering bar.",
+  "questionIds": [
+    "lead-through-ambiguity",
+    "one-microsoft-cross-org",
+    "influence-without-authority",
+    "technical-decision-under-pressure",
+    "ai-adoption-or-bet",
+    "raise-engineering-bar",
+    "push-back-customer-impact"
+  ]
+}

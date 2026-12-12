@@ -19,6 +19,7 @@ Use the Gradle wrapper from the repository root (requires JDK 25 for the Gradle 
 ./gradlew :practice-plugin:test --tests "com.jinloes.practice_plugin.catalog.ExerciseCatalogTest" -PcatalogOnly=pair-sum
 python3 practice-plugin/scripts/catalog_tool.py validate
 ./gradlew :system-design-plugin:check
+./gradlew :behavioral-plugin:check
 bash ./gradlew :concurrency:check :cryptography:check :reflection:check :regex:check :system-design:check --no-daemon --console=plain
 ```
 

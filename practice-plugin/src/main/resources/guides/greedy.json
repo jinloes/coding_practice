@@ -25,6 +25,8 @@
     "text-line-justification",
     "longest-buildable-palindrome",
     "employee-free-time",
-    "rearrange-k-distance-apart"
+    "rearrange-k-distance-apart",
+    "min-frequency-deletions",
+    "longest-diverse-string"
   ]
 }

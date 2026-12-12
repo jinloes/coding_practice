@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 250" width="420" height="250">
+  <title>3x3 Tic-Tac-Toe board from Example 1 with O(1) signed row, column, and diagonal counters showing Player 1 winning on row 2</title>
+  <rect width="420" height="250" rx="8" fill="#f8f9fa"/>
+  <text x="210" y="24" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#1e293b">Example 1: O(1) Signed Counters (+1 for P1, -1 for P2)</text>
+  <g transform="translate(90, 44)" font-family="monospace" font-size="16" font-weight="bold" text-anchor="middle">
+    <!-- Row 0: X . O -->
+    <rect x="0" y="0" width="52" height="48" fill="#dbeafe" stroke="#475569" stroke-width="1.5"/>
+    <text x="26" y="30" fill="#1d4ed8">P1</text>
+    <rect x="52" y="0" width="52" height="48" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+    <text x="78" y="30" fill="#94a3b8">.</text>
+    <rect x="104" y="0" width="52" height="48" fill="#fee2e2" stroke="#475569" stroke-width="1.5"/>
+    <text x="130" y="30" fill="#b91c1c">P2</text>
+    <!-- Row 1: O O . -->
+    <rect x="0" y="48" width="52" height="48" fill="#fee2e2" stroke="#475569" stroke-width="1.5"/>
+    <text x="26" y="78" fill="#b91c1c">P2</text>
+    <rect x="52" y="48" width="52" height="48" fill="#fee2e2" stroke="#475569" stroke-width="1.5"/>
+    <text x="78" y="78" fill="#b91c1c">P2</text>
+    <rect x="104" y="48" width="52" height="48" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+    <text x="130" y="78" fill="#94a3b8">.</text>
+    <!-- Row 2: X X X (win) -->
+    <rect x="0" y="96" width="52" height="48" fill="#bbf7d0" stroke="#15803d" stroke-width="2.5"/>
+    <text x="26" y="126" fill="#14532d">P1</text>
+    <rect x="52" y="96" width="52" height="48" fill="#bbf7d0" stroke="#15803d" stroke-width="2.5"/>
+    <text x="78" y="126" fill="#14532d">P1</text>
+    <rect x="104" y="96" width="52" height="48" fill="#bbf7d0" stroke="#15803d" stroke-width="2.5"/>
+    <text x="130" y="126" fill="#14532d">P1</text>
+    <!-- Row counters -->
+    <text x="196" y="29" font-size="13" fill="#334155">rows[0] = 0</text>
+    <text x="196" y="77" font-size="13" fill="#334155">rows[1] = -2</text>
+    <text x="200" y="125" font-size="13" fill="#15803d">rows[2] = +3 ✓</text>
+    <!-- Column counters -->
+    <text x="26" y="168" font-size="12" fill="#334155">c0:+1</text>
+    <text x="78" y="168" font-size="12" fill="#334155">c1:0</text>
+    <text x="130" y="168" font-size="12" fill="#334155">c2:0</text>
+  </g>
+  <text x="210" y="236" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#334155">diag = +1, antiDiag = -1 — first counter hitting ±n wins immediately</text>
+</svg>

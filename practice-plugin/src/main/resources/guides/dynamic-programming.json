@@ -44,6 +44,7 @@
     "count-longest-increasing-subsequences",
     "unique-chars-across-substrings",
     "concatenated-words",
-    "knapsack-max-value"
+    "knapsack-max-value",
+    "maximal-square"
   ]
 }

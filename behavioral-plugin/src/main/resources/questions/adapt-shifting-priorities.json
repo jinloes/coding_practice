@@ -1,0 +1,25 @@
+{
+  "id": "adapt-shifting-priorities",
+  "title": "Adapting When Strategy or Priorities Shift Mid-Flight",
+  "competency": "Adaptability",
+  "level": "Senior",
+  "summary": "Pivot cleanly when executive strategy, customer needs, or platform constraints change mid-project.",
+  "prompt": "Tell me about a time priorities or strategic direction shifted sharply while your team was mid-flight on a major deliverable. How did you re-evaluate sunk work, realign the team, and deliver value under the new direction?",
+  "hints": [
+    "Show that you resisted sunk-cost fallacy and evaluated what could be salvaged vs. cleanly sunset.",
+    "Explain how you helped teammates process the pivot and reconnect to the new customer goal.",
+    "Quantify how quickly you re-baselined and shipped under the new priorities."
+  ],
+  "followUps": [
+    "What did you explicitly decide to drop or deprecate, and how did you communicate that?",
+    "How did you handle teammates who were frustrated by the change in direction?",
+    "How did you design the new work so future pivots would be less costly?"
+  ],
+  "signals": [
+    "Avoids sunk-cost bias and makes clear-eyed cut/reuse decisions.",
+    "Communicates the 'why' behind the pivot constructively rather than undermining leadership.",
+    "Re-aligns dependencies and stakeholders quickly with minimal thrash.",
+    "Delivers tangible value under the revised priorities.",
+    "Reflects on how modularity or staged milestones improve adaptability."
+  ]
+}

@@ -33,6 +33,7 @@
     "rearrange-k-distance-apart",
     "k-smallest-sum-pairs",
     "kth-smallest-sorted-matrix",
-    "sliding-window-median"
+    "sliding-window-median",
+    "longest-diverse-string"
   ]
 }

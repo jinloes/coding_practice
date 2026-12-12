@@ -1,0 +1,25 @@
+{
+  "id": "push-back-customer-impact",
+  "title": "Pushing Back With Customer Impact in Mind",
+  "competency": "Customer Obsession",
+  "level": "Principal",
+  "summary": "Challenge a leadership or product decision using customer evidence to steer toward a better outcome.",
+  "prompt": "Recall a time you pushed back on or influenced a significant technical or product decision with customer impact in mind. What evidence did you bring, how did you handle resistance, and what happened?",
+  "hints": [
+    "Anchor your pushback in concrete customer pain (telemetry, support tickets, latency, reliability, or user interviews) rather than personal preference.",
+    "Show empathy for the opposing constraint (launch date, revenue, org pressure) and propose a viable alternative.",
+    "Explain how you measured customer impact after the decision landed."
+  ],
+  "followUps": [
+    "What would you have done if leadership had still overruled your recommendation?",
+    "How did you validate that your alternative actually solved the customer's problem?",
+    "How did that disagreement affect your working relationship afterward?"
+  ],
+  "signals": [
+    "Grounds pushback in verified customer evidence rather than opinion.",
+    "Constructively proposes options and trade-offs instead of simply saying no.",
+    "Demonstrates courage and respectful influence across senior stakeholders.",
+    "Quantifies the resulting customer improvement.",
+    "Shows humility and openness to being wrong if new evidence emerged."
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "longest-diverse-string",
+  "title": "Longest Diverse String",
+  "topics": [
+    "Greedy",
+    "Heaps",
+    "Strings"
+  ],
+  "difficulty": "Medium",
+  "statement": "Construct the longest possible string using at most `a` copies of `'a'`, `b` copies of `'b'`, and `c` copies of `'c'` such that no three consecutive characters are identical.\n\nContract\n- `buildLongest(a, b, c)` returns a maximum-length string containing only `'a'`, `'b'`, and `'c'` whose counts do not exceed `a`, `b`, and `c` respectively, and that never contains `\"aaa\"`, `\"bbb\"`, or `\"ccc\"`.\n- Throw `IllegalArgumentException` if any of `a`, `b`, or `c` is negative.\n- Return `\"\"` when `a == 0 && b == 0 && c == 0`.\n- When multiple maximum-length valid strings exist, any valid answer is accepted.\n\nExamples\n1. Input: `a = 1, b = 1, c = 7`\n   Output: `\"ccaccbcc\"` (length `8`, any valid length-8 string accepted)\n2. Input: `a = 7, b = 1, c = 0`\n   Output: `\"aabaa\"` (length `5`)\n3. Input: `a = 2, b = 2, c = 1`\n   Output: `\"aabbc\"` (length `5`, any valid length-5 string accepted)",
+  "examples": [
+    {
+      "input": "1, 1, 7",
+      "output": "ccaccbcc"
+    },
+    {
+      "input": "7, 1, 0",
+      "output": "aabaa"
+    },
+    {
+      "input": "2, 2, 1",
+      "output": "aabbc"
+    }
+  ],
+  "hints": [
+    "Always try to spend the character with the largest remaining count so it does not get stranded at the end without separators.",
+    "At each step, check whether appending the most frequent remaining character would create three identical characters in a row. If so, pick the second most frequent remaining character instead (using a max-heap or picking among the 3 counts).",
+    "Stop as soon as no legal character remains. Each appended character takes O(1) work (only 3 letter types), giving O(n) time and O(n) space for output length n."
+  ],
+  "similar": [
+    "reorganize-adjacent-characters",
+    "min-frequency-deletions",
+    "task-cooldown-schedule"
+  ],
+  "inputSyntax": "Input: three non-negative integers a,b,c, for example: 1,1,7",
+  "sampleInput": "1,1,7",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(n)"
+}

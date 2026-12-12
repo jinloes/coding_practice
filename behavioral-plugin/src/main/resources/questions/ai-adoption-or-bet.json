@@ -1,0 +1,25 @@
+{
+  "id": "ai-adoption-or-bet",
+  "title": "Driving a New Technology or AI Platform Bet",
+  "competency": "Growth Mindset",
+  "level": "Principal",
+  "summary": "Evaluate, de-risk, and land adoption of a fast-moving technology (such as AI/LLM workflows or a new platform) responsibly.",
+  "prompt": "Tell me about a time you championed or evaluated a fast-moving new technology—such as an AI/ML capability or major platform shift—from early experimentation to production impact. How did you separate hype from real customer value?",
+  "hints": [
+    "Explain how you defined measurable evaluation criteria (quality, latency, cost, safety, developer productivity) before scaling.",
+    "Highlight how you handled skepticism, governance/security concerns, or early prototype failures.",
+    "Quantify real production adoption and what you learned about operating the new capability."
+  ],
+  "followUps": [
+    "Where did the new technology fall short of expectations, and how did you bound its use?",
+    "How did you measure ROI rather than just novelty?",
+    "How did you upskill the rest of the team to own and operate it?"
+  ],
+  "signals": [
+    "Grounds technology bets in concrete customer problems and measurable evaluation bars.",
+    "Runs disciplined experiments before making expensive platform commitments.",
+    "Addresses reliability, safety, privacy, and cost early rather than as an afterthought.",
+    "Enables broader team adoption through tooling, docs, and clear patterns.",
+    "Shows intellectual honesty about limitations and trade-offs."
+  ]
+}

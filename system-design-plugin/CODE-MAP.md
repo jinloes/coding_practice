@@ -6,7 +6,7 @@ Package root: `src/main/java/com/jinloes/system_design_plugin/`.
 
 | Package | Key classes |
 |---|---|
-| `catalog` | `DesignCatalog` (problem order from `problems/index.txt`, `LEVELS`, rubric `DIMENSIONS`, `VERDICTS`, `HINT_COUNT`, manifest validation, notes template), `TrackCatalog` (domain tracks and problem-to-track index), `GuideCatalog` (concept and delivery guides) |
+| `catalog` | `DesignCatalog` (problem order from `problems/index.txt`, `LEVELS`, rubric `DIMENSIONS`, `VERDICTS`, `HINT_COUNT`, manifest validation, notes template), `TrackCatalog` (domain/company tracks and problem-to-track index), `TrackRecency` (optional per-track Green/Yellow/Red recency ratings from `~/.system-design-plugin/recency/<id>.json` or bundled `/recency/<id>.json`), `GuideCatalog` (concept and delivery guides) |
 | `workspace` | `DesignWorkspace` (attempts, symlink-safe `delete` via `plugin-common`'s `OwnedDirectory`, `ownerOfDiagram`, `isAttemptsPath`, immutable `ReviewInput` capture with legacy-byte fingerprint and staleness, feedback history) |
 | `state` | `DesignProgress` (persistent selections, custom attempt labels, creation timestamps, hints, target level, monotonic best verdicts, strongest-verdict per-problem dimension scores paired with `scoresVerdict`, change subscriptions, interviewer settings) |
 | `interview` | `DiagramLabels` (spatial `T`-tool label attachment and arrow redirection), `DiagramSummary`, `InterviewPrompt` (level calibration and follow-up probe fencing), `InterviewFeedback` (schema, parsing, stored round/level/follow-up metadata), `CopilotInterviewer` (CLI process; uses `plugin-common`'s `CopilotModels`) |
@@ -14,7 +14,8 @@ Package root: `src/main/java/com/jinloes/system_design_plugin/`.
 | `ui` | `DesignToolWindowFactory`, `DesignController` (thin EDT/VFS/JCEF adapter over `DesignSession`), `BrowserPage` and `WebAssetHandler` (JCEF page and request filter), `DiagramEditorProvider` and `DiagramEditor`, `InterviewerSettingsDialog`, `IdeTheme` |
 
 Resources: `src/main/resources/problems/index.txt`, `problems/<id>.json`,
-`tracks/index.txt`, `tracks/<id>.json`, `guides/index.txt`, `guides/<id>.json`,
+`tracks/index.txt`, `tracks/<id>.json`, `recency/<trackId>.json`,
+`guides/index.txt`, `guides/<id>.json`,
 `notes-template.md`, and `META-INF/plugin.xml`.
 
 ## Web pages

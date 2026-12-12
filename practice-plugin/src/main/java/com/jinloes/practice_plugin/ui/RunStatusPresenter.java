@@ -80,8 +80,7 @@ final class RunStatusPresenter {
         switch (event) {
             case RunEvent.Started started -> {
                 if (started.attemptId().isEmpty() || attemptBar.matches(started.attemptId())) {
-                    results.showRunning();
-                    results.showOutput(started.text());
+                    results.showRunning(started.text());
                     if (AttemptFiles.hasUnsavedChanges(attemptBar.selected())) {
                         results.markStale("there are unsaved changes. Check again after saving.");
                     }
@@ -98,8 +97,11 @@ final class RunStatusPresenter {
                 updateButtons.run();
                 var entry = progress.entry(finished.attemptId(), finished.exerciseId());
                 if (attemptBar.matches(finished.attemptId())) {
-                    results.showStatus(entry);
-                    showSelectedRunFinished(finished.text());
+                    results.showCheckFinished(entry, finished.text());
+                    if (AttemptFiles.hasUnsavedChanges(attemptBar.selected())) {
+                        results.markStale("there are unsaved changes. Check again after saving.");
+                    }
+                    status.setText("Run finished; see Results.");
                 } else {
                     status.setText("Check finished for " + finished.attemptId() + ": "
                             + ResultsView.label(entry.status));

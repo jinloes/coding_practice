@@ -1,0 +1,38 @@
+{
+  "id": "tic-tac-toe-game",
+  "title": "Constant-Time Tic-Tac-Toe",
+  "topics": [
+    "Data Structures",
+    "Matrices"
+  ],
+  "difficulty": "Medium",
+  "statement": "Design an `n x n` Tic-Tac-Toe game between Player 1 and Player 2 that determines whether each move wins the game in `O(1)` time.\n\nContract\n- `new Solution(n)` initializes an empty `n x n` board. Throw `IllegalArgumentException` when `n < 1`.\n- `move(row, col, player)` places `player`'s mark (`1` or `2`) at `(row, col)` where `0 <= row, col < n`.\n- Returns `player` if this move completes an entire row, column, main diagonal (`row == col`), or anti-diagonal (`row + col == n - 1`) of `n` marks by `player`; otherwise returns `0`.\n- Throw `IllegalArgumentException` if `row` or `col` is out of bounds, if `player` is neither `1` nor `2`, or if `(row, col)` is already occupied.\n- Throw `IllegalStateException` if a move is attempted after a player has already won.\n- Each `move` must run in `O(1)` average time.\n\nExamples\n1. Input: `n = 3`: `(0,0,1), (0,2,2), (2,2,1), (1,1,2), (2,0,1), (1,0,2), (2,1,1)`\n   Output: `0, 0, 0, 0, 0, 0, 1` (Player 1 completes row 2)\n2. Input: `n = 2`: `(0,1,2), (0,0,1), (1,0,2)`\n   Output: `0, 0, 2` (Player 2 completes the anti-diagonal)\n3. Input: `n = 1`: `(0,0,1)`\n   Output: `1` (Player 1 wins immediately on a 1x1 board)",
+  "examples": [
+    {
+      "input": "n 3: 0 0 1, 0 2 2, 2 2 1, 1 1 2, 2 0 1, 1 0 2, 2 1 1",
+      "output": "0, 0, 0, 0, 0, 0, 1"
+    },
+    {
+      "input": "n 2: 0 1 2, 0 0 1, 1 0 2",
+      "output": "0, 0, 2"
+    },
+    {
+      "input": "n 1: 0 0 1",
+      "output": "1"
+    }
+  ],
+  "hints": [
+    "Scanning the entire row, column, and diagonals after every move takes O(n) time. Instead, track a running summary per line.",
+    "Maintain signed counters: rows[n], cols[n], diag, and antiDiag. Add +1 for Player 1 and -1 for Player 2. A move wins as soon as any affected counter reaches +n or -n.",
+    "Use a HashSet<Long> packing ((long) row << 32) | col to reject duplicate cells without allocating an O(n^2) board, and store a winner flag to reject moves after game end. Intended complexity: O(1) time per move, so n moves take O(n) total (the probe measures a whole run of n moves), and O(n) space."
+  ],
+  "similar": [
+    "grid-snake-game",
+    "sudoku-board-check",
+    "zero-matrix-lines"
+  ],
+  "inputSyntax": "Input: n <size> followed by comma-separated 'row col player' moves, for example: n 3, 0 0 1, 0 2 2, 2 2 1, 1 1 2, 2 0 1, 1 0 2, 2 1 1",
+  "sampleInput": "n 3, 0 0 1, 0 2 2, 2 2 1, 1 1 2, 2 0 1, 1 0 2, 2 1 1",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(n)"
+}

@@ -1,0 +1,25 @@
+{
+  "id": "customer-obsession-deep-dive",
+  "title": "Anticipating an Unspoken Customer Need",
+  "competency": "Customer Obsession",
+  "level": "Senior",
+  "summary": "Go directly to customers or telemetry to uncover a deeper root need and ship a solution that delights them.",
+  "prompt": "Tell me about a time you went beyond what a customer or stakeholder explicitly asked for to uncover and solve the deeper problem behind their request.",
+  "hints": [
+    "Show how you listened with empathy (shadowing users, reading raw tickets, analyzing drop-offs or failures).",
+    "Contrast the surface feature request with the underlying job-to-be-done.",
+    "Quantify how customer behavior, retention, reliability, or satisfaction moved."
+  ],
+  "followUps": [
+    "How did you avoid gold-plating or building something customers didn't actually want?",
+    "How did you validate your insight before committing engineering weeks?",
+    "How did you bring product and design along with your findings?"
+  ],
+  "signals": [
+    "Seeks direct customer signal rather than relying solely on secondhand specs.",
+    "Diagnoses the true root need behind a surface request.",
+    "Validates quickly and iteratively with real users.",
+    "Measures success in customer outcomes, not just shipped code.",
+    "Shares customer insights broadly so the team builds empathy too."
+  ]
+}

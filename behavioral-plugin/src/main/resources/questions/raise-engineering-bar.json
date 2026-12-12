@@ -1,0 +1,25 @@
+{
+  "id": "raise-engineering-bar",
+  "title": "Raising the Engineering Bar & Growing Others",
+  "competency": "One Microsoft",
+  "level": "Principal",
+  "summary": "Multiply an organization's effectiveness by mentoring engineers, improving systems, or elevating quality standards.",
+  "prompt": "Tell me about a time you significantly raised the technical bar or accelerated the growth of engineers across your team or organization. How did you make the improvement stick without becoming a bottleneck yourself?",
+  "hints": [
+    "Highlight systemic leverage: design review standards, automated guardrails, golden paths, or structured mentorship that outlasted your direct involvement.",
+    "Include a concrete story of helping a specific engineer or team level up.",
+    "Measure the before-and-after impact (incident rate, cycle time, promotions, onboarding speed, or quality metrics)."
+  ],
+  "followUps": [
+    "How did you avoid turning new standards into heavy bureaucracy?",
+    "How did you handle pushback from engineers who felt the bar slowed them down?",
+    "How did you hand off ownership so the practice continued after you moved on?"
+  ],
+  "signals": [
+    "Focuses on force multiplication rather than individual heroics.",
+    "Pairs high standards with empathy, coaching, and practical tooling.",
+    "Measures durable org-level improvements (reliability, velocity, engineer growth).",
+    "Actively delegates ownership and celebrates others' success.",
+    "Models Microsoft's Growth Mindset and One Microsoft values."
+  ]
+}

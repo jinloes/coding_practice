@@ -1,0 +1,25 @@
+{
+  "id": "difficult-partner-team",
+  "title": "Navigating a Difficult Partner or Team",
+  "competency": "Collaboration",
+  "level": "Principal",
+  "summary": "Turn a tense or misaligned cross-team partnership into productive shared execution.",
+  "prompt": "Describe a time you had to work with a difficult partner or team with conflicting priorities or working styles. How did you build trust, resolve the friction, and deliver together?",
+  "hints": [
+    "Avoid painting the other team as the villain; explain their incentives, pressures, and why their position made sense from their seat.",
+    "Detail the concrete mechanisms you used to bridge the gap (shared goals, interface contracts, escalation norms, 1:1 listening).",
+    "Highlight both the delivered outcome and how the ongoing relationship improved."
+  ],
+  "followUps": [
+    "At what point did you consider escalating, and why did you choose to handle it the way you did?",
+    "What feedback did you receive about your own role in the friction?",
+    "How did you ensure the partnership stayed healthy after that milestone?"
+  ],
+  "signals": [
+    "Demonstrates empathy and frames the partner's constraints fairly.",
+    "Takes proactive ownership to bridge incentives and establish clear working agreements.",
+    "Balances relationship-building with firm accountability on deliverables.",
+    "Avoids passive-aggressive workarounds or unilateral escalation without prior alignment.",
+    "Reflects honestly on what they adapted in their own communication style."
+  ]
+}

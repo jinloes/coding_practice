@@ -1,0 +1,28 @@
+{
+  "trackId": "microsoft",
+  "updatedAt": "2026-12-11",
+  "note": "Approximate study signal synthesized from public 2025-2026 community reports for Microsoft and CoreAI system design interviews; not an official Microsoft list.",
+  "levels": {
+    "llm-inference-gateway": "high",
+    "ai-agent-orchestrator": "high",
+    "enterprise-rag-search": "high",
+    "ai-evaluation-platform": "high",
+    "cloud-secrets-vault": "high",
+    "chat-messaging": "high",
+    "collaborative-document-editor": "high",
+    "cloud-file-storage": "high",
+    "notification-service": "high",
+    "distributed-job-scheduler": "high",
+    "hierarchical-permissions": "high",
+    "metrics-monitoring": "medium",
+    "rate-limiter": "medium",
+    "distributed-cache": "medium",
+    "key-value-store": "medium",
+    "multi-tenant-crm-search": "medium",
+    "cicd-build-pipeline": "medium",
+    "audit-log-pipeline": "medium",
+    "feature-flag-service": "medium",
+    "ticket-booking": "low",
+    "url-shortener": "low"
+  }
+}

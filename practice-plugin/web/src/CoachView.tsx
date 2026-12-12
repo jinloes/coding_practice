@@ -183,8 +183,8 @@ export function CoachView({ coach }: { coach: Coach }) {
           )}
 
           {coach.running && (
-            <Group gap="xs">
-              <Loader size="xs" />
+            <Group gap="xs" wrap="nowrap" align="center" style={{ contain: 'layout paint' }}>
+              <Loader size="xs" style={{ flexShrink: 0 }} />
               <Text size="sm" c="dimmed">
                 AI Coach is analyzing your attempt...
               </Text>

@@ -1,0 +1,21 @@
+{
+  "trackId": "microsoft-core-values",
+  "updatedAt": "2026-12-11",
+  "note": "Approximate study signal aligned with Microsoft Principal CoreAI interview prep (Grit, Adaptability, Growth Mindset, Collaboration, Customer Obsession, One Microsoft).",
+  "levels": {
+    "course-correct-off-track-project": "high",
+    "push-back-customer-impact": "high",
+    "difficult-partner-team": "high",
+    "recover-from-high-stakes-failure": "high",
+    "lead-through-ambiguity": "high",
+    "one-microsoft-cross-org": "high",
+    "customer-obsession-deep-dive": "high",
+    "growth-mindset-feedback": "high",
+    "grit-under-high-stakes": "medium",
+    "adapt-shifting-priorities": "medium",
+    "technical-decision-under-pressure": "medium",
+    "ai-adoption-or-bet": "medium",
+    "influence-without-authority": "medium",
+    "raise-engineering-bar": "low"
+  }
+}

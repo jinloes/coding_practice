@@ -10,6 +10,8 @@ import com.jinloes.system_design_plugin.catalog.GuideCatalog;
 import com.jinloes.system_design_plugin.catalog.GuideCatalog.Guide;
 import com.jinloes.system_design_plugin.catalog.TrackCatalog;
 import com.jinloes.system_design_plugin.catalog.TrackCatalog.Track;
+import com.jinloes.system_design_plugin.catalog.TrackRecency;
+import com.jinloes.system_design_plugin.catalog.TrackRecency.Recency;
 import com.jinloes.system_design_plugin.interview.InterviewFeedback;
 
 import java.util.List;
@@ -166,9 +168,20 @@ public final class PageState {
             item.addProperty("title", track.title());
             item.addProperty("summary", track.summary());
             item.add("problemIds", GSON.toJsonTree(track.problemIds()));
+            item.add("recency", TrackRecency.forTrack(track.id()).map(PageState::recency).orElse(null));
             array.add(item);
         }
         return array;
+    }
+
+    private static JsonObject recency(Recency recency) {
+        JsonObject object = new JsonObject();
+        object.addProperty("updatedAt", recency.updatedAt());
+        object.addProperty("note", recency.note());
+        JsonObject levels = new JsonObject();
+        recency.levels().forEach((problemId, level) -> levels.addProperty(problemId, level.key()));
+        object.add("levels", levels);
+        return object;
     }
 
     private static JsonArray guides() {

@@ -1,0 +1,20 @@
+{
+  "id": "enterprise-rag-search",
+  "title": "Permission-Aware Enterprise RAG & Hybrid Search",
+  "difficulty": "Hard",
+  "summary": "Index enterprise documents for hybrid keyword + vector retrieval with strict per-user ACL enforcement.",
+  "statement": "Design a retrieval-augmented generation (RAG) search platform that grounds an enterprise AI assistant on internal documents, wikis, emails, and chats while strictly respecting each user's access permissions.\n\n## Functional requirements\n- Continuously ingest, parse, chunk, and embed documents from multiple enterprise connectors (file drives, wikis, messaging) as files are created, edited, or deleted.\n- Answer queries using hybrid retrieval (lexical BM25 + dense vector similarity) followed by semantic reranking and grounded citation links.\n- Never retrieve or expose a chunk from a document the querying user is not authorized to read, even when permissions change rapidly.\n- Support thousands of enterprise tenants with isolated data and predictable latency.\n\n## Scale to assume\n- 10 billion indexed chunks across 50,000 enterprise tenants (largest tenants have 500M+ chunks).\n- 50,000 retrieval queries per second with p99 retrieval + rerank latency under 250 ms.\n- Document edits must be searchable within 2 minutes; permission revocations must take effect within seconds.",
+  "hints": [
+    "Think carefully about where ACL filtering happens in vector search: post-filtering after top-K ANN can return zero results for restricted users, while pre-filtering requires inverted/bitmap ACL indexes integrated with HNSW or IVF traversal.",
+    "Decouple high-churn permission updates from expensive document re-embedding: store ACLs/group memberships separately or verify candidate doc IDs against a fast real-time authorization service before returning chunks.",
+    "Handle multi-tenancy with tiered shard placement: pack small tenants into shared shards with mandatory server-side tenant filters, and give huge tenants dedicated shards or indexes to prevent noisy neighbors."
+  ],
+  "expectations": [
+    "Designs an incremental ingestion pipeline (change-feed connectors, document parsing, chunking with metadata, async embedding workers, and tombstones for deletes).",
+    "Combines lexical (BM25) and dense vector retrieval (for example via Reciprocal Rank Fusion) plus a cross-encoder/semantic reranker over the top candidates.",
+    "Addresses the pre-filter vs. post-filter trade-off for ACL-aware ANN search and adds real-time permission verification so revoked access takes effect within seconds without re-embedding.",
+    "Designs a multi-tenant sharding strategy (shared shards with mandatory server-side tenant filters for small tenants, dedicated shards for large tenants).",
+    "Explains embedding model versioning and zero-downtime re-indexing (dual-index or blue/green backfill).",
+    "Ensures grounded citations with chunk provenance, freshness SLAs, and protection against indirect prompt injection from retrieved documents."
+  ]
+}

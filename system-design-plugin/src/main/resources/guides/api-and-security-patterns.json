@@ -9,6 +9,9 @@
     "webhook-delivery",
     "online-code-judge",
     "audit-log-pipeline",
-    "hierarchical-permissions"
+    "hierarchical-permissions",
+    "cloud-secrets-vault",
+    "llm-inference-gateway",
+    "ai-agent-orchestrator"
   ]
 }

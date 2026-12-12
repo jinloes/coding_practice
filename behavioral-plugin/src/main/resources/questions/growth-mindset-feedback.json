@@ -1,0 +1,25 @@
+{
+  "id": "growth-mindset-feedback",
+  "title": "Acting on Tough, Constructive Feedback",
+  "competency": "Growth Mindset",
+  "level": "Senior",
+  "summary": "Receive hard feedback without defensiveness, internalize the blind spot, and demonstrate visible growth.",
+  "prompt": "Tell me about a time you received critical feedback that was hard to hear—or sought out feedback in an area where you were weak. How did you respond, and how did you measure whether you actually improved?",
+  "hints": [
+    "Avoid picking a trivial or cosmetic piece of feedback; pick something that genuinely stretched your leadership or technical style.",
+    "Describe your honest initial reaction and how you separated ego from signal.",
+    "Name the concrete behavioral changes you practiced and how others noticed the difference."
+  ],
+  "followUps": [
+    "Did you initially disagree with any part of the feedback? How did you handle that?",
+    "How do you actively invite candid feedback from peers and junior engineers today?",
+    "What is one growth area you are intentionally working on right now?"
+  ],
+  "signals": [
+    "Receives critical feedback with curiosity rather than defensiveness.",
+    "Identifies a real, non-trivial blind spot.",
+    "Translates feedback into specific habits and follow-up check-ins.",
+    "Provides observable evidence of improvement over time.",
+    "Demonstrates ongoing self-awareness and openness to learning."
+  ]
+}

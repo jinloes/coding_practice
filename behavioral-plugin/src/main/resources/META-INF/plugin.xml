@@ -1,0 +1,19 @@
+<idea-plugin>
+    <id>com.jinloes.behavioral</id>
+    <name>Behavioral Interview Practice</name>
+    <vendor>jinloes</vendor>
+    <description><![CDATA[
+      Practice behavioral and leadership interview stories using STAR+R structure,
+      calibrated to Microsoft Core Values and Principal/Staff+ scope. Draft stories
+      in Markdown, track competency coverage, and ask GitHub Copilot (through your
+      own Copilot CLI, with every tool disabled) for interviewer-style feedback and
+      follow-up probing.
+    ]]></description>
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.jcef</depends>
+    <extensions defaultExtensionNs="com.intellij">
+        <toolWindow id="Behavioral Practice" anchor="right"
+                    factoryClass="com.jinloes.behavioral_plugin.ui.BehavioralToolWindowFactory"/>
+        <notificationGroup id="Behavioral Interview Practice" displayType="BALLOON"/>
+    </extensions>
+</idea-plugin>

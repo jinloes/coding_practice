@@ -142,7 +142,7 @@ final class BrowserPage implements Disposable {
         JComponent comp = browser.getComponent();
         CefBrowser cef = browser.getCefBrowser();
         cef.notifyScreenInfoChanged();
-        cef.wasResized(Math.max(0, comp.getWidth()), Math.max(0, comp.getHeight()));
+        cef.wasResized(0, 0);
         comp.revalidate();
         comp.repaint();
         if (loaded) {

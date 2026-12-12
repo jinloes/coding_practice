@@ -1,0 +1,25 @@
+{
+  "id": "grit-under-high-stakes",
+  "title": "Sustaining Grit Through a Complex, High-Stakes Challenge",
+  "competency": "Grit",
+  "level": "Principal",
+  "summary": "Persevere through sustained technical obstacles, setbacks, and pressure to land a mission-critical outcome.",
+  "prompt": "Tell me about the most technically complex, high-stakes challenge you have led where progress stalled repeatedly. How did you keep momentum, make tough calls under pressure, and see it through?",
+  "hints": [
+    "Focus on a multi-week or multi-quarter effort with real setbacks (broken assumptions, production incidents, scaling walls), not just long hours.",
+    "Show disciplined problem-solving (isolating hypotheses, cutting non-essential scope, protecting team sustainability) rather than heroics alone.",
+    "Close with the durable technical outcome and lessons on managing risk earlier."
+  ],
+  "followUps": [
+    "How did you keep the team from burning out during the hardest stretch?",
+    "Was there a point where you considered pivoting or stopping? How did you evaluate that?",
+    "What structural change prevented a similar bottleneck later?"
+  ],
+  "signals": [
+    "Demonstrates resilience paired with disciplined engineering judgment, not blind persistence.",
+    "Breaks down seemingly intractable blockers into testable steps.",
+    "Maintains calm communication with executives and protects team morale.",
+    "Lands a verifiable, high-stakes result.",
+    "Reflects on how to spot and de-risk similar challenges earlier."
+  ]
+}

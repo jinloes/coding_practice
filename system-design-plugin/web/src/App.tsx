@@ -19,9 +19,10 @@ import { send, snapshot, subscribe } from './bridge';
 import { GuideView } from './GuideView';
 import { difficultyColor, ProblemView, SectionLabel } from './ProblemView';
 import { ReadinessPanel } from './ReadinessPanel';
-import type { ProblemItem, Theme, TrackItem } from './types';
+import type { ProblemItem, RecencyLevel, Theme, TrackItem, TrackRecency } from './types';
 
 type Tab = 'practice' | 'guides';
+type SortOrder = 'default' | 'recent';
 
 const PASSING_VERDICTS = new Set(['Strong hire', 'Hire']);
 const RETRY_VERDICTS = new Set(['Lean no hire', 'No hire', '']);
@@ -33,6 +34,17 @@ const VERDICT_BADGE_COLORS: Record<string, string> = {
   'Lean no hire': 'orange',
   'No hire': 'red',
 };
+
+const RECENCY_META: Record<RecencyLevel, { label: string; color: string; rank: number }> = {
+  high: { label: 'Recent', color: 'green', rank: 0 },
+  medium: { label: 'Moderate', color: 'yellow', rank: 1 },
+  low: { label: 'Older', color: 'red', rank: 2 },
+};
+
+function recencyRank(recency: TrackRecency, problemId: string): number {
+  const level = recency.levels[problemId];
+  return level ? RECENCY_META[level].rank : 3;
+}
 
 function needsRetry(problem: ProblemItem): boolean {
   return problem.reviewed && RETRY_VERDICTS.has(problem.verdict);
@@ -47,6 +59,7 @@ export function App() {
   const [trackFilter, setTrackFilter] = useState('all');
   const [difficultyFilter, setDifficultyFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [sortOrder, setSortOrder] = useState<SortOrder>('default');
 
   const theme = state?.theme;
   const mantine = useMemo(() => (theme ? mantineTheme(theme) : undefined), [theme]);
@@ -64,9 +77,13 @@ export function App() {
   }, [selectedId, tab]);
 
   const problems = state?.problems ?? [];
+  const activeTrack: TrackItem | undefined = (state?.tracks ?? []).find((track) => track.id === trackFilter);
+  const activeRecency: TrackRecency | null = activeTrack?.recency ?? null;
+  const effectiveSort: SortOrder = activeRecency ? sortOrder : 'default';
+
   const filteredProblems = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
-    return problems.filter((problem) => {
+    const matched = problems.filter((problem) => {
       if (trackFilter !== 'all' && !problem.tracks.includes(trackFilter)) {
         return false;
       }
@@ -90,12 +107,15 @@ export function App() {
       }
       return true;
     });
-  }, [problems, query, trackFilter, difficultyFilter, statusFilter]);
+    if (effectiveSort === 'recent' && activeRecency) {
+      return [...matched].sort((a, b) => recencyRank(activeRecency, a.id) - recencyRank(activeRecency, b.id));
+    }
+    return matched;
+  }, [problems, query, trackFilter, difficultyFilter, statusFilter, effectiveSort, activeRecency]);
 
   if (!state || !theme) {
     return null;
   }
-  const activeTrack: TrackItem | undefined = state.tracks.find((track) => track.id === trackFilter);
   const showProblemList = !state.selected || !listCollapsed;
   const reviewedCount = state.problems.filter((problem) => problem.reviewed).length;
   const passingCount = state.problems.filter((problem) => PASSING_VERDICTS.has(problem.verdict)).length;
@@ -235,13 +255,32 @@ export function App() {
                         { value: 'reviewed', label: 'Reviewed' },
                       ]}
                     />
+                    <Select
+                      aria-label="Sort order"
+                      size="xs"
+                      allowDeselect={false}
+                      disabled={!activeRecency}
+                      value={effectiveSort}
+                      onChange={(value) => value && setSortOrder(value as SortOrder)}
+                      data={[
+                        { value: 'default', label: 'Default order' },
+                        { value: 'recent', label: 'Most recent' },
+                      ]}
+                    />
                   </Group>
                   {activeTrack && (
-                    <Text size="xs" c="dimmed">
-                      {activeTrack.summary}
-                    </Text>
+                    <Stack gap={2}>
+                      <Text size="xs" c="dimmed">
+                        {activeTrack.summary}
+                      </Text>
+                      {activeRecency && (
+                        <Text size="xs" c="dimmed" aria-label="Track recency note">
+                          {`${activeRecency.note} (Updated ${activeRecency.updatedAt})`}
+                        </Text>
+                      )}
+                    </Stack>
                   )}
-                  <ProblemList problems={filteredProblems} />
+                  <ProblemList problems={filteredProblems} recency={activeRecency} />
                 </Stack>
               )}
 
@@ -260,7 +299,7 @@ export function App() {
   );
 }
 
-function ProblemList({ problems }: { problems: ProblemItem[] }) {
+function ProblemList({ problems, recency }: { problems: ProblemItem[]; recency: TrackRecency | null }) {
   if (problems.length === 0) {
     return (
       <Paper withBorder p="sm">
@@ -272,36 +311,50 @@ function ProblemList({ problems }: { problems: ProblemItem[] }) {
   }
   return (
     <Paper withBorder className="problem-list" role="list" aria-label="Problems">
-      {problems.map((problem) => (
-        <div key={problem.id} role="listitem">
-          <NavLink
-            component="button"
-            active={problem.selected}
-            aria-current={problem.selected ? 'true' : undefined}
-            variant="light"
-            label={problem.title}
-            description={problem.summary}
-            onClick={() => send({ type: 'selectProblem', id: problem.id })}
-            rightSection={
-              <Group gap={4} wrap="nowrap">
-                {problem.reviewed && (
-                  <Badge
-                    color={VERDICT_BADGE_COLORS[problem.verdict] ?? 'gray'}
-                    variant="light"
-                    size="xs"
-                    aria-label={problem.verdict ? `Verdict: ${problem.verdict}` : 'Reviewed (unparsed)'}
-                  >
-                    {problem.verdict || 'Reviewed'}
+      {problems.map((problem) => {
+        const recencyLevel = recency?.levels[problem.id];
+        const recencyBadge = recencyLevel ? RECENCY_META[recencyLevel] : undefined;
+        return (
+          <div key={problem.id} role="listitem">
+            <NavLink
+              component="button"
+              active={problem.selected}
+              aria-current={problem.selected ? 'true' : undefined}
+              variant="light"
+              label={problem.title}
+              description={problem.summary}
+              onClick={() => send({ type: 'selectProblem', id: problem.id })}
+              rightSection={
+                <Group gap={4} wrap="nowrap">
+                  {recencyBadge && (
+                    <Badge
+                      color={recencyBadge.color}
+                      variant="light"
+                      size="xs"
+                      aria-label={`Recency: ${recencyBadge.label}`}
+                    >
+                      {recencyBadge.label}
+                    </Badge>
+                  )}
+                  {problem.reviewed && (
+                    <Badge
+                      color={VERDICT_BADGE_COLORS[problem.verdict] ?? 'gray'}
+                      variant="light"
+                      size="xs"
+                      aria-label={problem.verdict ? `Verdict: ${problem.verdict}` : 'Reviewed (unparsed)'}
+                    >
+                      {problem.verdict || 'Reviewed'}
+                    </Badge>
+                  )}
+                  <Badge color={difficultyColor(problem.difficulty)} variant="light" size="xs">
+                    {problem.difficulty}
                   </Badge>
-                )}
-                <Badge color={difficultyColor(problem.difficulty)} variant="light" size="xs">
-                  {problem.difficulty}
-                </Badge>
-              </Group>
-            }
-          />
-        </div>
-      ))}
+                </Group>
+              }
+            />
+          </div>
+        );
+      })}
     </Paper>
   );
 }

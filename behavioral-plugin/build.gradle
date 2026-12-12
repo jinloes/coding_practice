@@ -1,0 +1,140 @@
+plugins {
+    id 'java'
+    id 'jacoco'
+    alias(libs.plugins.intellij.platform)
+}
+
+group = 'com.jinloes.swe_interview_prep'
+version = '1.0-SNAPSHOT'
+
+repositories {
+    mavenCentral()
+    intellijPlatform {
+        defaultRepositories()
+    }
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+def idePath = providers.gradleProperty('idePath').filter { !it.isBlank() }
+
+dependencies {
+    intellijPlatform {
+        if (idePath.isPresent()) {
+            local(idePath.get())
+        } else {
+            intellijIdea(libs.versions.intellij.idea.get())
+        }
+        bundledPlugins('com.intellij.modules.jcef')
+    }
+    implementation 'com.jinloes.swe_interview_prep:plugin-common'
+    testImplementation platform(libs.junit.bom)
+    testImplementation libs.junit.jupiter
+    testImplementation libs.junit.platform.launcher
+    testImplementation libs.assertj.core
+}
+
+intellijPlatform {
+    sandboxContainer = layout.buildDirectory.dir('sandbox')
+    buildSearchableOptions = false
+    pluginConfiguration {
+        ideaVersion {
+            sinceBuild = '262.10968.63'
+            untilBuild = provider { null }
+        }
+    }
+    pluginVerification {
+        ides {
+            current()
+        }
+    }
+}
+
+class WinpArgumentProvider implements CommandLineArgumentProvider {
+    @Internal
+    final Provider<Directory> winpDir
+
+    WinpArgumentProvider(Provider<Directory> winpDir) {
+        this.winpDir = winpDir
+    }
+
+    @Override
+    Iterable<String> asArguments() {
+        def dir = winpDir.get().asFile
+        dir.mkdirs()
+        return ["-Dwinp.folder.preferred=${dir.absolutePath}".toString()]
+    }
+}
+
+def winpArgumentProvider = new WinpArgumentProvider(layout.buildDirectory.dir('winp'))
+tasks.withType(JavaExec).configureEach {
+    jvmArgumentProviders.add(winpArgumentProvider)
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+    jvmArgumentProviders.add(winpArgumentProvider)
+    jacoco {
+        includeNoLocationClasses = true
+        excludes = ['jdk.internal.*']
+    }
+    finalizedBy 'jacocoTestReport'
+}
+
+jacoco {
+    toolVersion = libs.versions.jacoco.get()
+}
+
+def coverageExclusions = [
+        'com/jinloes/behavioral_plugin/ui/**',
+]
+
+def coverageClasses = files(tasks.named('instrumentCode')).asFileTree.matching {
+    exclude coverageExclusions
+}
+
+tasks.withType(JacocoReportBase).configureEach {
+    classDirectories.setFrom(coverageClasses)
+}
+
+tasks.named('jacocoTestReport', JacocoReport) {
+    reports {
+        xml.required = true
+        html.required = true
+    }
+}
+
+def coverageVerification = tasks.named('jacocoTestCoverageVerification', JacocoCoverageVerification) {
+    executionData.setFrom(layout.buildDirectory.file('jacoco/test.exec'))
+    mustRunAfter 'test'
+    violationRules {
+        rule {
+            limit {
+                counter = 'LINE'
+                minimum = 0.85
+            }
+            limit {
+                counter = 'BRANCH'
+                minimum = 0.80
+            }
+        }
+    }
+}
+
+tasks.named('check') {
+    dependsOn coverageVerification
+}
+
+ext {
+    sandboxProjectName = 'Behavioral Practice Sandbox'
+    sandboxToolWindowId = 'Behavioral Practice'
+}
+apply from: '../gradle/local-sandbox.gradle'

@@ -1,0 +1,20 @@
+{
+  "id": "ai-agent-orchestrator",
+  "title": "Enterprise AI Agent Orchestration Platform",
+  "difficulty": "Hard",
+  "summary": "Execute durable, multi-step AI agent workflows with sandboxed tools, memory, and human approvals.",
+  "statement": "Design a multi-tenant platform that runs autonomous and semi-autonomous AI agents capable of planning, calling external APIs, executing code, and pausing for human approval over long-running sessions.\n\n## Functional requirements\n- Users or triggers start agent runs that loop through LLM reasoning, tool calls (REST APIs, database queries, code execution), and state updates until completion.\n- Workflows can run for seconds or pause for hours waiting on human-in-the-loop approval or async webhooks, resuming reliably after worker crashes.\n- Tool invocations must run with least-privilege, on-behalf-of user identity and isolated sandboxes for untrusted code execution.\n- Enforce hard guardrails: max step counts, token/dollar budgets, loop detection, and full step-by-step audit trails.\n\n## Scale to assume\n- 1 million concurrent active agent runs across 20,000 enterprise tenants (most waiting on I/O, LLM responses, or human approval).\n- 100,000 tool invocations per second at peak.\n- Zero silent loss of approved side-effecting actions and strict isolation between tenants.",
+  "hints": [
+    "Model each agent run as a durable state machine (event-sourced execution log or workflow engine) so waiting runs consume zero worker threads and crashes replay cleanly from the last checkpoint.",
+    "Separate the orchestration control loop from isolated tool-execution sandboxes (microVMs/containers with egress policies) and pass idempotency keys on every external side-effecting tool call.",
+    "Treat security as a first-class boundary: never trust tenant IDs or permissions emitted by the model; enforce on-behalf-of OAuth scopes, policy checks, and budget/step limits outside the LLM."
+  ],
+  "expectations": [
+    "Uses durable workflow execution (event log / checkpointed state machine) so long-running or human-paused runs survive worker crashes without holding active compute.",
+    "Isolates untrusted code and tool execution in ephemeral sandboxes (microVMs/containers) with CPU/memory/time limits and restricted network egress.",
+    "Enforces least-privilege on-behalf-of authentication and server-side RBAC/policy checks independently of LLM-generated arguments to mitigate prompt injection.",
+    "Uses idempotency keys and step-level commit markers so retrying a crashed orchestrator step does not duplicate external side effects.",
+    "Separates short-term thread state, compacted conversation context, and long-term tenant-isolated memory stores.",
+    "Implements deterministic guardrails (step caps, token/cost budgets, cycle detection, and human-approval gates for high-risk tools) with full trace observability."
+  ]
+}

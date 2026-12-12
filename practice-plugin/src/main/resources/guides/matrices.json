@@ -27,6 +27,8 @@
     "grid-snake-game",
     "reshape-1d-to-2d",
     "sudoku-solver",
-    "kth-smallest-sorted-matrix"
+    "kth-smallest-sorted-matrix",
+    "maximal-square",
+    "tic-tac-toe-game"
   ]
 }

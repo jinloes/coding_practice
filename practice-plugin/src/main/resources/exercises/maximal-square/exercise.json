@@ -1,0 +1,54 @@
+{
+  "id": "maximal-square",
+  "title": "Maximal All-Ones Square",
+  "topics": [
+    "Dynamic Programming",
+    "Matrices"
+  ],
+  "difficulty": "Medium",
+  "statement": "Given a rectangular binary grid containing `'0'` and `'1'` characters, return the area of the largest axis-aligned square made exclusively of `'1'` cells.\n\nContract\n- `largestSquareArea(grid)` returns `side * side` for the largest all-`'1'` square in `grid`.\n- Return `0` when `grid` is `null`, has `0` rows, or has `0` columns.\n- Throw `IllegalArgumentException` if any row is `null`, if rows do not all share the same length, or if any cell is neither `'0'` nor `'1'`.\n- Do not mutate `grid`.\n\nExamples\n1. Input: `[\"10100\", \"10111\", \"11111\", \"10010\"]`\n   Output: `4` (a 2x2 square of `'1'`s occupies rows 1..2, cols 2..3)\n2. Input: `[\"01\", \"10\"]`\n   Output: `1`\n3. Input: `[\"00\", \"00\"]`\n   Output: `0`",
+  "examples": [
+    {
+      "input": "10100;10111;11111;10010",
+      "output": "4"
+    },
+    {
+      "input": "01;10",
+      "output": "1"
+    },
+    {
+      "input": "00;00",
+      "output": "0"
+    }
+  ],
+  "hints": [
+    "Think about the largest all-'1' square whose bottom-right corner sits at cell (r, c). Its side length depends only on three immediate neighbors.",
+    "Let dp[r][c] be the side length of the largest all-'1' square ending at (r, c). When grid[r][c] == '1', dp[r][c] = 1 + min(dp[r-1][c], dp[r][c-1], dp[r-1][c-1]); otherwise 0.",
+    "Track the maximum side length seen across all cells and return maxSide * maxSide in O(n) time and O(n) space for n total cells. Bonus optimal: keep only a single rolling row plus one previous-diagonal variable to reduce extra space to O(cols)."
+  ],
+  "approaches": [
+    {
+      "name": "2D DP Table",
+      "tier": "interview-accepted",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Compute the largest all-'1' square side ending at each cell (r, c) from its top, left, and top-left neighbors."
+    },
+    {
+      "name": "Rolling Row DP",
+      "tier": "optimal",
+      "time": "O(n)",
+      "space": "O(cols)",
+      "summary": "Compress the DP table to a single row array plus one saved diagonal value."
+    }
+  ],
+  "similar": [
+    "largest-island-area",
+    "max-grid-path-sum",
+    "grid-paths"
+  ],
+  "inputSyntax": "Input: rows of 0/1 separated by semicolons, for example: 10100;10111;11111;10010",
+  "sampleInput": "10100;10111;11111;10010",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(n)"
+}

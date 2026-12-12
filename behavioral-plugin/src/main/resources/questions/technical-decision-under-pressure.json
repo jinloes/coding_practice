@@ -1,0 +1,25 @@
+{
+  "id": "technical-decision-under-pressure",
+  "title": "Justifying a High-Impact Technical Decision Under Pressure",
+  "competency": "Principal Leadership",
+  "level": "Principal",
+  "summary": "Make and defend a consequential architecture or build-vs-buy decision with incomplete data and tight timelines.",
+  "prompt": "Tell me about a time you had to make and justify a major technical decision under intense time or business pressure with incomplete information. What options did you weigh, and how did it play out?",
+  "hints": [
+    "Frame the decision around explicit evaluation criteria (latency, reliability, time-to-market, operational cost, reversibility).",
+    "Show what you intentionally traded off and how you mitigated the downside risk.",
+    "Be honest about what worked well AND what debt or surprises showed up later."
+  ],
+  "followUps": [
+    "What was the strongest argument for the runner-up option?",
+    "What data did you wish you had, and how did you decide not to wait for it?",
+    "Knowing what you know now, would you make the same call again?"
+  ],
+  "signals": [
+    "Articulates clear decision criteria and genuine alternatives rather than a strawman.",
+    "Balances speed of decision with risk mitigation and reversibility.",
+    "Communicates trade-offs crisply to both engineers and non-technical leaders.",
+    "Owns the downstream consequences (including any technical debt created).",
+    "Demonstrates calibrated judgment under uncertainty."
+  ]
+}

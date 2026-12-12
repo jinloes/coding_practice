@@ -1,0 +1,25 @@
+{
+  "id": "one-microsoft-cross-org",
+  "title": "One Microsoft: Optimizing for the Broader Organization",
+  "competency": "One Microsoft",
+  "level": "Principal",
+  "summary": "Build on or contribute to another team's platform—or sacrifice local team credit—for the common good.",
+  "prompt": "Tell me about a time you contributed to another team's success or made a decision that prioritized the broader company or platform over your immediate team's short-term goals.",
+  "hints": [
+    "Think of cases where you adopted/contributed to a shared platform instead of building a silo, or gave away scope/credit to unblock a bigger company goal.",
+    "Explain the tension between local team KPIs and global company value.",
+    "Show how you convinced your own team and leadership that the shared path was worth it."
+  ],
+  "followUps": [
+    "What did your own team have to give up or delay to make that work?",
+    "How did you prevent the shared platform from becoming a bottleneck for your roadmap?",
+    "How did you measure whether the cross-org investment paid off?"
+  ],
+  "signals": [
+    "Explicitly weighs local team incentives against broader organizational impact.",
+    "Builds on others' work or enables other teams rather than reinventing in a silo.",
+    "Shares credit generously and elevates partner teams.",
+    "Establishes clear ownership and contribution models so shared work scales.",
+    "Demonstrates long-term platform thinking expected at Principal level."
+  ]
+}

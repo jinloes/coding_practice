@@ -1,0 +1,21 @@
+{
+  "id": "microsoft-core-values",
+  "title": "Microsoft Core Values & CoreAI",
+  "summary": "Behavioral prompts mapped to Microsoft's Core Values (Grit, Adaptability, Growth Mindset, Collaboration, Customer Obsession, One Microsoft) at Principal scope.",
+  "questionIds": [
+    "course-correct-off-track-project",
+    "push-back-customer-impact",
+    "difficult-partner-team",
+    "recover-from-high-stakes-failure",
+    "lead-through-ambiguity",
+    "one-microsoft-cross-org",
+    "customer-obsession-deep-dive",
+    "growth-mindset-feedback",
+    "grit-under-high-stakes",
+    "adapt-shifting-priorities",
+    "technical-decision-under-pressure",
+    "ai-adoption-or-bet",
+    "influence-without-authority",
+    "raise-engineering-bar"
+  ]
+}

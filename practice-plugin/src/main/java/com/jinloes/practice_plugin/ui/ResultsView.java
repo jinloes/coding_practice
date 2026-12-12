@@ -139,12 +139,32 @@ final class ResultsView {
         render();
     }
 
+    /** Atomically updates status, timestamps, and final check output in a single render. */
+    void showCheckFinished(ManagedPracticeProgress.Entry entry, String text) {
+        displayedResult = !entry.checkedFingerprint.isEmpty();
+        stale = false;
+        staleReason = "";
+        tone = toneForStatus(entry.status);
+        banner = label(entry.status);
+        checkedAt = nonBlank(entry.checkedAt);
+        lastPassedAt = nonBlank(entry.lastPassedAt);
+        output = text == null ? "" : text;
+        aiComplexity = cachedAiComplexity(entry);
+        render();
+    }
+
     void showRunning() {
+        showRunning(output);
+    }
+
+    /** Atomically marks the view as running with its initial status output in a single render. */
+    void showRunning(String text) {
         displayedResult = false;
         stale = false;
         staleReason = "";
         tone = "running";
         banner = "Running...";
+        output = text == null ? "" : text;
         aiComplexity = null;
         render();
     }

@@ -1,0 +1,25 @@
+{
+  "id": "course-correct-off-track-project",
+  "title": "Course-Correcting an Off-Track Project",
+  "competency": "Grit",
+  "level": "Principal",
+  "summary": "Diagnose why a critical initiative slipped, reset scope or architecture, and bring it back to a healthy delivery.",
+  "prompt": "Tell me about a time a high-stakes project went off-track and you had to step in to course-correct it. How did you diagnose the root cause, align stakeholders on a new plan, and land the outcome?",
+  "hints": [
+    "Pick a real example from the last 2–4 years with multi-team stakes, not a minor sprint slip.",
+    "Distinguish symptoms (missed dates) from root causes (unclear ownership, wrong technical bet, hidden dependency).",
+    "Close with measurable recovery metrics AND what systemic process or architectural guardrail you left behind."
+  ],
+  "followUps": [
+    "What early warning signs did you miss before it went off-track?",
+    "Who disagreed with your reset plan, and how did you earn their buy-in?",
+    "What would you change in week one if you ran that project again?"
+  ],
+  "signals": [
+    "Clearly states personal leadership role rather than hiding behind 'we'.",
+    "Identifies concrete root causes rather than blaming another team.",
+    "Makes explicit trade-offs (scope, architecture, sequencing) and communicates transparently to leadership.",
+    "Quantifies the recovery outcome (schedule, reliability, adoption, or customer impact).",
+    "Demonstrates honest reflection on what they learned and changed permanently."
+  ]
+}

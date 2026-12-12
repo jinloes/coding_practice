@@ -368,3 +368,7 @@ mutable-range-sum
 bipartite-graph-check
 knapsack-max-value
 critical-network-bridges
+maximal-square
+min-frequency-deletions
+longest-diverse-string
+tic-tac-toe-game

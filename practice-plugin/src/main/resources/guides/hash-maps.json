@@ -52,6 +52,7 @@
     "any-downward-path-sum-count",
     "maximum-frequency-stack",
     "longest-buildable-word",
-    "prefix-suffix-word-filter"
+    "prefix-suffix-word-filter",
+    "min-frequency-deletions"
   ]
 }

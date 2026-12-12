@@ -181,9 +181,9 @@ export function ResultsView({ results }: { results: Results }) {
 function AiComplexitySection({ ai }: { ai: AiComplexity }) {
   if (ai.status === 'loading') {
     return (
-      <Paper withBorder p="sm" radius="sm">
-        <Group gap="xs" wrap="nowrap">
-          <Loader size="xs" />
+      <Paper withBorder p="sm" radius="sm" style={{ contain: 'layout paint' }}>
+        <Group gap="xs" wrap="nowrap" align="center">
+          <Loader size="xs" style={{ flexShrink: 0 }} />
           <Text size="sm" c="dimmed">
             Analyzing Big-O complexity with AI{ai.model ? ` (${ai.model})` : ''}...
           </Text>
@@ -410,7 +410,11 @@ function ToneIcon({ tone }: { tone: string }) {
     case 'stale':
       return <IconAlertTriangle size={20} />;
     case 'running':
-      return <Loader size={18} />;
+      return (
+        <Box style={{ display: 'inline-flex', alignItems: 'center', contain: 'layout paint' }}>
+          <Loader size={18} style={{ flexShrink: 0 }} />
+        </Box>
+      );
     case 'info':
       return <IconInfoCircle size={20} />;
     default:

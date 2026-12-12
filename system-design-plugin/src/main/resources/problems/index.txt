@@ -19,6 +19,8 @@ audit-log-pipeline
 cross-product-tagging
 incident-alerting-escalation
 cicd-build-pipeline
+cloud-secrets-vault
+ai-evaluation-platform
 news-feed
 chat-messaging
 video-streaming
@@ -33,3 +35,6 @@ collaborative-document-editor
 multi-tenant-crm-search
 issue-tracker-board
 hierarchical-permissions
+llm-inference-gateway
+ai-agent-orchestrator
+enterprise-rag-search

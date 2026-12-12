@@ -11,11 +11,20 @@ export type Theme = {
   fontSize: number;
 };
 
+export type RecencyLevel = 'high' | 'medium' | 'low';
+
+export type TrackRecency = {
+  updatedAt: string;
+  note: string;
+  levels: Record<string, RecencyLevel>;
+};
+
 export type TrackItem = {
   id: string;
   title: string;
   summary: string;
   problemIds: string[];
+  recency: TrackRecency | null;
 };
 
 export type GuideItem = {
